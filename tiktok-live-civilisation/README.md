@@ -1,0 +1,92 @@
+# 🌍 Civilisation Live : ton LIVE TikTok 24h/24
+
+Un village en pixel art qui grandit tout seul et que **tes spectateurs pilotent** depuis le chat de ton LIVE TikTok.
+Chaque commentaire fait apparaître un villageois au nom du spectateur. Les likes remplissent la jauge du festival, et les cadeaux construisent des bâtiments, des statues ou déclenchent l'Âge d'or.
+
+## Ce que font les spectateurs
+
+| Action sur TikTok | Effet dans le jeu |
+|---|---|
+| 💬 N'importe quel commentaire | Le villageois du spectateur apparaît, avec son pseudo et une bulle de dialogue |
+| `bois`, `pierre`, `blé`, `or` | Le villageois change de métier : bûcheron, mineur, fermier ou orpailleur |
+| `construire` | Le village construit tout de suite s'il a les ressources |
+| `pluie` | Une averse fait pousser les champs plus vite |
+| `danse` | Le villageois danse |
+| ❤ Likes | Remplissent la jauge : à 1000 likes, **festival** avec ressources et feux d'artifice |
+| ➕ Follow | Le villageois devient citoyen d'honneur ⭐ |
+| ↗ Partage | 2 voyageurs rejoignent le village |
+| 🌹 Petit cadeau (1 à 4 💎) | Des fleurs poussent et le village gagne des ressources |
+| 🎁 5 à 29 💎 | Festin, les villageois dansent |
+| 🍩 30 à 99 💎 | Un bâtiment offert, avec le nom du donateur |
+| 🎩 100 à 499 💎 | **Une statue dorée au nom du donateur**, qui reste pour toujours |
+| 👑 500 💎 et plus | **Âge d'or** : récolte ×3 pendant 3 minutes et +200 de chaque ressource |
+
+Le village passe par 6 ères : Âge de pierre, Âge du bronze, Moyen Âge, Renaissance, Âge d'or et Ère des légendes.
+Des bâtiments se débloquent à chaque ère : hutte, ferme, maison, puits, mine d'or, forge, moulin, tour, marché, temple, château et phare doré.
+Le jeu a aussi un cycle jour/nuit, de la pluie, des événements aléatoires et un classement des meilleurs bâtisseurs.
+**Le monde est sauvegardé** toutes les 30 secondes dans `sauvegarde.json` : si tu redémarres, le village reprend où il en était.
+
+## Installation (une seule fois)
+
+1. Installe [Node.js](https://nodejs.org) (version 18 ou plus).
+2. Dans ce dossier :
+
+```bash
+npm install
+```
+
+## Tester sans être en live
+
+```bash
+npm run demo
+```
+
+Ouvre ensuite http://localhost:3000 : de faux spectateurs commentent et envoient des cadeaux.
+
+## Lancer sur ton vrai LIVE
+
+```bash
+node server.js @ton_pseudo_tiktok
+```
+
+Le serveur attend que tu sois en live et se reconnecte tout seul (il réessaie toutes les 30 secondes).
+Le petit carré en haut à droite du jeu passe au **vert** quand il est connecté à ton live.
+
+## Diffuser le jeu sur TikTok
+
+Le jeu fait **1080 × 1920**, le format vertical de TikTok.
+
+**Avec TikTok LIVE Studio** (PC) :
+1. Ajoute une source **Lien / Navigateur** (ou une **Capture de fenêtre** d'un navigateur ouvert sur le jeu).
+2. URL : `http://localhost:3000`, largeur 1080, hauteur 1920.
+3. Passe la scène en mode **portrait**, puis lance le LIVE.
+
+**Avec OBS** (avec une clé de stream TikTok, si ton compte y a accès) :
+1. Source → **Navigateur** → URL `http://localhost:3000`, largeur 1080, hauteur 1920.
+2. Paramètres → Vidéo : résolution de base et de sortie 1080 × 1920.
+
+## Tourner 24h/24
+
+- Garde le PC allumé : désactive la mise en veille. Tu peux aussi utiliser un petit serveur ou VPS Windows avec LIVE Studio.
+- Pour relancer le serveur automatiquement s'il plante :
+
+```bash
+npm install -g pm2
+```
+
+```bash
+pm2 start server.js --name civilisation -- @ton_pseudo_tiktok
+```
+
+- Pour repartir d'un monde neuf, ouvre `http://localhost:3000/?reset` une fois, ou supprime `sauvegarde.json`.
+
+> ⚠️ Les règles de TikTok sur les lives évoluent, et un live sans personne derrière peut être signalé comme « contenu non original » ou « live passif ».
+> Pour limiter le risque, passe de temps en temps répondre au chat, mets ta voix ou une musique libre de droits, et relis les règles LIVE de TikTok.
+
+## Astuces
+
+- Une clé [Euler Stream](https://www.eulerstream.com) rend la connexion à TikTok plus fiable : `EULER_API_KEY=ta_cle node server.js @pseudo`.
+- Port différent : `PORT=8080 node server.js @pseudo`.
+- Pour tester un événement à la main dans la console du navigateur (F12) :
+  `civ.event({type:'gift', user:{id:'moi', name:'Moi'}, name:'Lion', diamonds:500, count:1})`
+- Pour personnaliser le jeu : les seuils des cadeaux sont dans `onGift` dans `public/game.js`, les bâtiments dans `BUILDINGS` et les textes dans `public/index.html`.

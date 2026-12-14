@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Civilisation Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="row title-row">
+      <div class="title">CIVILISATION <span class="live">● LIVE</span></div>
+      <div id="status" class="status off" title="Connexion TikTok"></div>
+    </div>
+    <div class="row era-row">
+      <div id="era">Âge de pierre</div>
+      <div id="day">Jour 1</div>
+    </div>
+    <div class="row res-row">
+      <div class="res"><i class="ico wood"></i><b id="r-bois">0</b></div>
+      <div class="res"><i class="ico stone"></i><b id="r-pierre">0</b></div>
+      <div class="res"><i class="ico wheat"></i><b id="r-ble">0</b></div>
+      <div class="res"><i class="ico gold"></i><b id="r-or">0</b></div>
+      <div class="res"><i class="ico pop"></i><b id="r-pop">0</b></div>
+    </div>
+    <div class="bars">
+      <div class="bar"><span class="lbl">❤ FESTIVAL</span><div class="track"><div id="like-fill" class="fill like"></div></div><span id="like-txt" class="val">0/1000</span></div>
+      <div class="bar"><span class="lbl">⚑ ÈRE</span><div class="track"><div id="era-fill" class="fill era"></div></div><span id="era-txt" class="val">0%</span></div>
+    </div>
+  </header>
+
+  <main id="world-wrap">
+    <canvas id="world" width="216" height="252"></canvas>
+    <canvas id="overlay" width="1080" height="1260"></canvas>
+    <div id="feed"></div>
+    <div id="banner"></div>
+    <div id="goldage" class="hidden">✦ ÂGE D'OR ✦ <span id="goldage-t"></span></div>
+  </main>
+
+  <footer id="bottom">
+    <div class="howto">
+      <h2>COMMENT JOUER</h2>
+      <ul>
+        <li><b>💬 Écris un message</b> → ton villageois apparaît</li>
+        <li><b>bois · pierre · blé · or</b> → choisis ton métier</li>
+        <li><b>construire</b> → bâtir maintenant · <b>pluie</b> · <b>danse</b></li>
+        <li><b>❤ Likes</b> → jauge du festival</li>
+        <li><b>➕ Follow</b> → villageois ⭐ · <b>↗ Partage</b> → voyageurs</li>
+        <li><b>🌹 Rose</b> fleurs · <b>🍩 30💎</b> bâtiment · <b>🎩 100💎</b> ta statue · <b>👑 500💎</b> Âge d'or</li>
+      </ul>
+    </div>
+    <div class="top">
+      <h2>BÂTISSEURS</h2>
+      <ol id="leaders"></ol>
+    </div>
+  </footer>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

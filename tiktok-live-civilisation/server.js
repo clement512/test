@@ -1,0 +1,146 @@
+// Serveur du LIVE "Civilisation pixel" :
+//  - se connecte à ton LIVE TikTok (commentaires, likes, cadeaux, follows, partages)
+//  - renvoie chaque événement à la page du jeu via WebSocket
+//  - sert la page du jeu sur http://localhost:3000
+//
+// Usage :
+//   node server.js @ton_pseudo      -> branché sur ton vrai LIVE TikTok
+//   node server.js --demo           -> faux spectateurs pour tester sans être en live
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+
+const PORT = Number(process.env.PORT || 3000);
+const args = process.argv.slice(2);
+const DEMO = args.includes('--demo');
+const USERNAME = (args.find(a => !a.startsWith('--')) || process.env.TIKTOK_USERNAME || '').replace(/^@/, '');
+const SAVE_FILE = path.join(__dirname, 'sauvegarde.json');
+
+// ---------- Serveur HTTP (fichiers statiques + sauvegarde) ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://x');
+
+  // Sauvegarde du monde côté serveur : le live survit à un redémarrage du PC / navigateur.
+  if (url.pathname === '/api/save') {
+    if (req.method === 'GET') {
+      fs.readFile(SAVE_FILE, (err, data) => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(err ? 'null' : data);
+      });
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', c => { body += c; if (body.length > 5e6) req.destroy(); });
+      req.on('end', () => {
+        try { JSON.parse(body); fs.writeFile(SAVE_FILE, body, () => {}); res.writeHead(204); res.end(); }
+        catch { res.writeHead(400); res.end(); }
+      });
+      return;
+    }
+  }
+
+  const file = path.normalize(path.join(__dirname, 'public', url.pathname === '/' ? 'index.html' : url.pathname));
+  if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); return res.end('404'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+const wss = new WebSocketServer({ server });
+function broadcast(event) {
+  const msg = JSON.stringify(event);
+  for (const c of wss.clients) if (c.readyState === 1) c.send(msg);
+}
+let status = { connected: false, mode: DEMO ? 'demo' : 'tiktok', username: USERNAME };
+wss.on('connection', ws => ws.send(JSON.stringify({ type: 'status', ...status })));
+function setStatus(patch) { status = { ...status, ...patch }; broadcast({ type: 'status', ...status }); }
+
+const user = u => ({
+  id: String(u?.uniqueId || u?.userId || 'anonyme'),
+  name: String(u?.nickname || u?.uniqueId || 'Anonyme').slice(0, 18),
+});
+
+// ---------- Connexion TikTok ----------
+async function startTikTok() {
+  const { TikTokLiveConnection, WebcastEvent } = require('tiktok-live-connector');
+  const conn = new TikTokLiveConnection(USERNAME, {
+    enableExtendedGiftInfo: true,
+    ...(process.env.EULER_API_KEY ? { apiKey: process.env.EULER_API_KEY } : {}),
+  });
+
+  conn.on(WebcastEvent.CHAT, d => broadcast({ type: 'chat', user: user(d.user), text: String(d.comment || '') }));
+  conn.on(WebcastEvent.LIKE, d => broadcast({ type: 'like', user: user(d.user), count: d.likeCount || 1 }));
+  conn.on(WebcastEvent.FOLLOW, d => broadcast({ type: 'follow', user: user(d.user) }));
+  conn.on(WebcastEvent.SHARE, d => broadcast({ type: 'share', user: user(d.user) }));
+  conn.on(WebcastEvent.MEMBER, d => broadcast({ type: 'join', user: user(d.user) }));
+  conn.on(WebcastEvent.ROOM_USER, d => broadcast({ type: 'viewers', count: d.viewerCount || d.total || 0 }));
+  conn.on(WebcastEvent.GIFT, d => {
+    const gift = d.gift || d.giftDetails || d.extendedGiftInfo || {};
+    const streakable = (gift.type ?? gift.giftType) === 1;
+    if (streakable && !d.repeatEnd) return; // on attend la fin du combo pour compter le total
+    broadcast({
+      type: 'gift',
+      user: user(d.user),
+      name: String(gift.name || gift.giftName || 'Cadeau'),
+      diamonds: Number(gift.diamondCount || gift.diamond_count || 1),
+      count: Number(d.repeatCount || 1),
+    });
+  });
+  conn.on(WebcastEvent.STREAM_END, () => { setStatus({ connected: false }); retry(); });
+  conn.on(WebcastEvent.DISCONNECTED, () => { setStatus({ connected: false }); retry(); });
+
+  let retrying = false;
+  async function connect() {
+    try {
+      const state = await conn.connect();
+      console.log(`✅ Connecté au LIVE de @${USERNAME} (room ${state.roomId})`);
+      setStatus({ connected: true });
+    } catch (e) {
+      console.log(`⏳ Pas encore en live / connexion impossible (${e.message || e}). Nouvel essai dans 30 s…`);
+      setStatus({ connected: false });
+      retry();
+    }
+  }
+  function retry() {
+    if (retrying) return;
+    retrying = true;
+    setTimeout(() => { retrying = false; connect(); }, 30000);
+  }
+  connect();
+}
+
+// ---------- Mode démo : faux spectateurs ----------
+function startDemo() {
+  setStatus({ connected: true });
+  const names = ['Lina', 'Mehdi', 'Zoé', 'Hugo', 'Inès', 'Noah', 'Jade', 'Rayan', 'Léa', 'Adam', 'Chloé', 'Yanis', 'Manon', 'Sami', 'Emma'];
+  const words = ['bois', 'pierre', 'blé', 'maison', 'pluie', 'fête', 'salut !', 'trop bien', 'arbre', 'feu', 'or', 'tour', 'nuit', 'jour'];
+  const gifts = [['Rose', 1], ['TikTok', 1], ['Cœur', 5], ['Donut', 30], ['Chapeau', 99], ['Couronne', 299], ['Lion', 29999]];
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const u = () => { const n = rnd(names); return { id: n.toLowerCase(), name: n }; };
+  setInterval(() => {
+    const r = Math.random();
+    if (r < 0.55) broadcast({ type: 'chat', user: u(), text: rnd(words) });
+    else if (r < 0.8) broadcast({ type: 'like', user: u(), count: 1 + Math.floor(Math.random() * 15) });
+    else if (r < 0.92) { const g = rnd(gifts.slice(0, Math.random() < 0.97 ? 6 : 7)); broadcast({ type: 'gift', user: u(), name: g[0], diamonds: g[1], count: 1 }); }
+    else if (r < 0.97) broadcast({ type: 'follow', user: u() });
+    else broadcast({ type: 'share', user: u() });
+    if (Math.random() < 0.05) broadcast({ type: 'viewers', count: 20 + Math.floor(Math.random() * 200) });
+  }, 1200);
+}
+
+server.listen(PORT, () => {
+  console.log(`🌍 Jeu disponible sur http://localhost:${PORT}`);
+  if (DEMO) { console.log('🧪 Mode démo : faux spectateurs'); startDemo(); }
+  else if (USERNAME) startTikTok();
+  else {
+    console.log('⚠️  Aucun pseudo TikTok. Lance : node server.js @ton_pseudo   (ou --demo pour tester)');
+    setStatus({ connected: false });
+  }
+});
