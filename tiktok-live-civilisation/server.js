@@ -112,6 +112,12 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ server });
 function broadcast(event) {
+  // journal dans la fenêtre noire : permet de vérifier que les likes et commentaires arrivent bien
+  if (!DEMO && event.user) {
+    const n = event.user.name;
+    const txt = { chat: `💬 ${n} : ${event.text}`, like: `❤ ${n} +${event.count} like${event.count > 1 ? 's' : ''}`, gift: `🎁 ${n} : ${event.name} x${event.count}`, follow: `⭐ ${n} s'abonne`, share: `↗ ${n} partage`, join: `👋 ${n} arrive` }[event.type];
+    if (txt) console.log(new Date().toLocaleTimeString('fr-FR'), txt);
+  }
   if (bot && event.user) {
     if (event.type === 'join' || event.type === 'chat') bot.join(event.user);
     else if (event.type === 'like') bot.like(event.user);

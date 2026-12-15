@@ -73,7 +73,7 @@ function onEvent(e) {
       const n = Math.max(1, e.count || 1) * REGLAGES.blocsParLike;
       addPoints(u, n * POINTS.bloc);
       enqueue(u, n, 'normal');
-      if (n >= 5) feed(`❤ ${u.name} pose ${n} blocs`);
+      feed(`❤ ${u.name} pose ${n} bloc${n > 1 ? 's' : ''}`);
       break;
     }
     case 'chat': {
@@ -81,6 +81,7 @@ function onEvent(e) {
       if (/s[ei]+sme|seisme|quake|tremblement/.test(t)) { voteQuake(u); break; }
       addPoints(u, POINTS.message);
       enqueue(u, REGLAGES.blocsParMessage, 'normal');
+      feed(`💬 ${u.name} : ${e.text}`);
       break;
     }
     case 'join': feed(`👋 ${u.name} arrive sur le chantier`); break;
@@ -95,7 +96,10 @@ function onEvent(e) {
       feed(`↗ ${u.name} partage : +${REGLAGES.blocsParPartage} blocs`);
       break;
     case 'gift': gift(u, e.name, (e.diamonds || 1) * (e.count || 1)); break;
-    case 'status': $('status').className = 'status ' + (e.connected ? 'on' : 'off'); break;
+    case 'status':
+      $('status').className = 'status ' + (e.connected ? 'on' : 'off');
+      if (e.mode === 'tiktok') feed(e.connected ? `✅ Connecté au LIVE de @${e.username}` : `⏳ En attente du LIVE de @${e.username}…`, e.connected ? 'gold' : 'red');
+      break;
     case 'resetScores': S.scores = {}; S.contrib = {}; feed('🏆 Classement remis à zéro !'); save(); break;
     case 'resetWorld': S = newGame(); queue.length = 0; debris = []; phase = 'build'; banner('🗼 NOUVELLE TOUR !<small>Chaque like pose un bloc à ton nom</small>'); save(); break;
   }
