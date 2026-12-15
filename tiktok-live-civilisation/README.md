@@ -1,8 +1,8 @@
 # 🌍 Civilisation Live : ton LIVE TikTok 24h/24
 
-> 2 jeux au choix : **le village** (`npm start`) et **la Guerre des Royaumes** (`npm run guerre`).
+> 3 jeux au choix : **le village** (`npm start`), **la Guerre des Royaumes** (`npm run guerre`) et **la Tour Infinie** (`npm run tour`).
 
-> **Sur Windows, le plus simple :** double-clique sur `lancer-village.bat` ou `lancer-guerre.bat`. Les modules s'installent tout seuls la première fois.
+> **Sur Windows, le plus simple :** double-clique sur `lancer-village.bat`, `lancer-guerre.bat` ou `lancer-tour.bat`. Les modules s'installent tout seuls la première fois.
 
 Un village en pixel art qui grandit tout seul et que **tes spectateurs pilotent** depuis le chat de ton LIVE TikTok.
 Chaque commentaire fait apparaître un villageois au nom du spectateur. Les likes remplissent la jauge du festival, et les cadeaux construisent des bâtiments, des statues ou déclenchent l'Âge d'or.
@@ -205,3 +205,31 @@ pm2 start server.js --name civilisation -- @clemitch
 - Pour tester un événement à la main dans la console du navigateur (F12) :
   `civ.event({type:'gift', user:{id:'moi', name:'Moi'}, name:'Lion', diamonds:500, count:1})`
 - Pour personnaliser le jeu : les seuils des cadeaux sont dans `onGift` dans `public/game.js`, les bâtiments dans `BUILDINGS` et les textes dans `public/index.html`.
+
+## 🗼 La Tour Infinie
+
+Le chat construit ensemble une tour géante. **Chaque bloc porte le nom de celui qui l'a posé.** Plus la tour monte, plus elle penche… jusqu'à l'effondrement !
+
+```
+npm run tour        (ou double-clic sur lancer-tour.bat)
+npm run demo-tour   (test avec de faux spectateurs)
+```
+
+| Action | Effet |
+|---|---|
+| ❤ 1 like | 1 bloc à ton nom |
+| 💬 message | 2 blocs |
+| ➕ abonnement | 20 blocs dorés |
+| ↗ partage | 15 blocs |
+| 🎁 petit cadeau | ciment : la tour redevient plus stable |
+| 🎁 30 💎 et + | fondations en béton : tour protégée 30 s |
+| 🎁 100 💎 et + | +100 m dorés, protégée 1 min |
+| 🎁 500 💎 et + | méga grue : +500 m, stabilité à 100 %, protégée 2 min |
+| écrire **SÉISME** | quand assez de personnes l'écrivent, la tour est secouée 😈 |
+
+- La **stabilité** baisse à chaque bloc. En dessous de 30 %, chaque nouveau bloc peut faire tomber la tour.
+- Des **rafales de vent** arrivent de temps en temps. Un **ouvrier** pose un bloc toutes les 6 s pour que la tour bouge même sans spectateur.
+- Quand la tour tombe : le nom du **bloc fatal** et du **meilleur bâtisseur** s'affichent, le **record** est mis à jour, puis on reconstruit.
+- Le décor change avec l'altitude : nuages, oiseaux, avions, espace, Lune…
+
+Pour régler le jeu, ouvre le haut du fichier `public/tour.js`. La partie est sauvegardée dans `sauvegarde-tour.json`. Les liens `/reset-scores` et `/reset-monde` marchent aussi.

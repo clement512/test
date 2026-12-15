@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Tour Infinie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="row">
+      <div class="title">🗼 LA TOUR INFINIE <span class="live">● LIVE</span></div>
+      <div id="status" class="status off"></div>
+    </div>
+
+    <div class="row height-row">
+      <div id="height"><span id="h-num">0</span><small> m</small></div>
+      <div class="side">
+        <div id="record">🏆 RECORD <b id="rec-num">0 m</b></div>
+        <div id="tower-num">Tour n°1</div>
+      </div>
+    </div>
+
+    <div class="bar-row">
+      <div class="bar-label">STABILITÉ</div>
+      <div class="bar"><div id="stab-fill"></div><span id="stab-txt">100 %</span></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label quake">😈 SÉISME</div>
+      <div class="bar small"><div id="quake-fill"></div><span id="quake-txt">0 / 3</span></div>
+    </div>
+    <div id="feed"></div>
+  </header>
+
+  <main id="field-wrap">
+    <canvas id="field"></canvas>
+    <canvas id="overlay" width="1080" height="1260"></canvas>
+    <div id="banner"></div>
+    <div id="shield" class="hidden">🛡 TOUR PROTÉGÉE <span id="shield-t">30</span>s</div>
+  </main>
+
+  <footer id="bottom">
+    <div class="howto">
+      <h2>COMMENT JOUER</h2>
+      <ul>
+        <li><b>❤ 1 like</b> = 1 bloc à <b>ton nom</b></li>
+        <li><b>💬 message</b> = 2 blocs</li>
+        <li><b>➕ Follow</b> = 20 blocs dorés</li>
+        <li><b>🎁 cadeau</b> = ciment anti-chute</li>
+        <li><b>30💎</b> bouclier · <b>100💎</b> +100 m</li>
+        <li>Écris <b class="red">SÉISME</b> pour la secouer 😈</li>
+      </ul>
+    </div>
+    <div class="builders">
+      <h2>🧱 BÂTISSEURS</h2>
+      <ol id="top-list"></ol>
+    </div>
+  </footer>
+</div>
+<script>window.MUSIC_BPM = 100;</script>
+<script src="tour.js"></script>
+<script src="music.js"></script>
+</body>
+</html>

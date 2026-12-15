@@ -7,7 +7,9 @@
     "start": "node server.js @clemitch",
     "guerre": "node server.js @clemitch --guerre",
     "demo": "node server.js --demo",
-    "demo-guerre": "node server.js --demo --guerre"
+    "demo-guerre": "node server.js --demo --guerre",
+    "tour": "node server.js @clemitch --tour",
+    "demo-tour": "node server.js --demo --tour"
   },
   "author": "",
   "license": "ISC",
