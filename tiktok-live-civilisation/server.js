@@ -6,6 +6,7 @@
 // Usage :
 //   node server.js @ton_pseudo      -> branché sur ton vrai LIVE TikTok
 //   node server.js --demo           -> faux spectateurs pour tester sans être en live
+//   ajoute --guerre                 -> jeu « Guerre des Royaumes » au lieu du village
 
 const http = require('http');
 const fs = require('fs');
@@ -16,7 +17,20 @@ const PORT = Number(process.env.PORT || 3000);
 const args = process.argv.slice(2);
 const DEMO = args.includes('--demo');
 const USERNAME = (args.find(a => !a.startsWith('--')) || process.env.TIKTOK_USERNAME || '').replace(/^@/, '');
-const SAVE_FILE = path.join(__dirname, 'sauvegarde.json');
+const GUERRE = args.includes('--guerre');
+const SAVE_FILES = { village: path.join(__dirname, 'sauvegarde.json'), guerre: path.join(__dirname, 'sauvegarde-guerre.json') };
+const SAVE_FILE = SAVE_FILES[GUERRE ? 'guerre' : 'village'];
+const saveFileFor = url => SAVE_FILES[url.searchParams.get('jeu') === 'guerre' ? 'guerre' : 'village'];
+
+// textes du chat propres à la Guerre des Royaumes
+const TEXTES_GUERRE = {
+  bienvenue: noms => `⚔ Bienvenue ${noms} ! Écris 1 pour 🔥 FEU ou 2 pour ❄️ GLACE et rejoins la guerre !`,
+  likes: noms => `❤ Merci ${noms} ! Chaque like recrute un soldat pour votre royaume ⚔`,
+  abonnement: noms => `⭐ Merci ${noms} pour l'abonnement ! Te voilà capitaine de ton royaume`,
+  cadeau: liste => `🎁 Merci ${liste} ! Renforts envoyés sur le champ de bataille 🐉`,
+  partage: noms => `↗ Merci ${noms} pour le partage ! Des renforts arrivent`,
+  rappel: () => `⚔ Écris 1 pour 🔥 FEU ou 2 pour ❄️ GLACE ! ❤ Like = 1 soldat · 🎁 cadeaux = dragons et titans`,
+};
 
 // Identifiants pour écrire dans le chat (facultatif) : fichier secret.json, jamais partagé ni envoyé sur GitHub.
 let SECRET = {};
@@ -37,7 +51,7 @@ const server = http.createServer((req, res) => {
   // Sauvegarde du monde côté serveur : le live survit à un redémarrage du PC / navigateur.
   if (url.pathname === '/api/save') {
     if (req.method === 'GET') {
-      fs.readFile(SAVE_FILE, (err, data) => {
+      fs.readFile(saveFileFor(url), (err, data) => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(err ? 'null' : data);
       });
@@ -47,7 +61,7 @@ const server = http.createServer((req, res) => {
       let body = '';
       req.on('data', c => { body += c; if (body.length > 5e6) req.destroy(); });
       req.on('end', () => {
-        try { JSON.parse(body); fs.writeFile(SAVE_FILE, body, () => {}); res.writeHead(204); res.end(); }
+        try { JSON.parse(body); fs.writeFile(saveFileFor(url), body, () => {}); res.writeHead(204); res.end(); }
         catch { res.writeHead(400); res.end(); }
       });
       return;
@@ -64,15 +78,15 @@ const server = http.createServer((req, res) => {
     } else {
       fs.rmSync(SAVE_FILE, { force: true });
     }
-    console.log(scoresOnly ? '🏆 Classement remis à zéro' : '🌱 Nouveau monde créé');
+    console.log(scoresOnly ? '🏆 Classement remis à zéro' : '🌱 Nouvelle partie créée');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(`<body style="font-family:sans-serif;background:#14121f;color:#f4ecd6;padding:40px;font-size:22px">
-      ✅ ${scoresOnly ? 'Le classement des bâtisseurs a été remis à zéro.' : 'Le village a été remis à zéro : un nouveau monde commence.'}
+      ✅ ${scoresOnly ? 'Le classement a été remis à zéro.' : 'Le jeu a été remis à zéro : une nouvelle partie commence.'}
       <br><br>Tu peux fermer cette page.</body>`);
     return;
   }
 
-  const file = path.normalize(path.join(__dirname, 'public', url.pathname === '/' ? 'index.html' : url.pathname));
+  const file = path.normalize(path.join(__dirname, 'public', url.pathname === '/' ? (GUERRE ? 'guerre.html' : 'index.html') : url.pathname));
   if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('404'); }
@@ -94,7 +108,13 @@ function broadcast(event) {
   for (const c of wss.clients) if (c.readyState === 1) c.send(msg);
 }
 let status = { connected: false, mode: DEMO ? 'demo' : 'tiktok', username: USERNAME };
-wss.on('connection', ws => ws.send(JSON.stringify({ type: 'status', ...status })));
+wss.on('connection', ws => {
+  ws.send(JSON.stringify({ type: 'status', ...status }));
+  // le jeu peut demander d'annoncer un résultat dans le chat (ex. fin de bataille)
+  ws.on('message', m => {
+    try { const e = JSON.parse(m); if (e.type === 'annonce' && bot && typeof e.text === 'string') bot.annonce(e.text.slice(0, 150)); } catch {}
+  });
+});
 function setStatus(patch) { status = { ...status, ...patch }; broadcast({ type: 'status', ...status }); }
 
 const user = u => ({
@@ -111,7 +131,7 @@ async function startTikTok() {
     ...(CHAT_ON ? { authenticateWs: true, session: { cookie: { type: 'cookie', value: { sessionId: SESSION_ID, ttTargetIdc: TARGET_IDC } } } } : {}),
   });
   if (CHAT_ON) {
-    bot = createChatBot(text => conn.sendMessage(text), { owner: USERNAME });
+    bot = createChatBot(text => conn.sendMessage(text), { owner: USERNAME, textes: GUERRE ? TEXTES_GUERRE : {} });
     console.log('💬 Messages automatiques dans le chat : activés');
   } else {
     console.log('💬 Messages automatiques dans le chat : désactivés (voir secret.json dans le README)');
@@ -162,9 +182,9 @@ async function startTikTok() {
 function startDemo() {
   setStatus({ connected: true });
   // en démo, les messages qui seraient envoyés dans le chat s'affichent seulement dans le terminal
-  bot = createChatBot(async text => console.log('   (démo, rien n\'est envoyé sur TikTok)'), { owner: 'moi' });
+  bot = createChatBot(async text => console.log('   (démo, rien n\'est envoyé sur TikTok)'), { owner: 'moi', textes: GUERRE ? TEXTES_GUERRE : {} });
   const names = ['Lina', 'Mehdi', 'Zoé', 'Hugo', 'Inès', 'Noah', 'Jade', 'Rayan', 'Léa', 'Adam', 'Chloé', 'Yanis', 'Manon', 'Sami', 'Emma'];
-  const words = ['bois', 'pierre', 'blé', 'maison', 'pluie', 'fête', 'salut !', 'trop bien', 'arbre', 'feu', 'or', 'tour', 'nuit', 'jour'];
+  const words = GUERRE ? ['1', '2', 'feu', 'glace', 'allez les rouges', 'go ❄️', 'on va gagner', '1', '2', 'trop fort'] : ['bois', 'pierre', 'blé', 'maison', 'pluie', 'fête', 'salut !', 'trop bien', 'arbre', 'feu', 'or', 'tour', 'nuit', 'jour'];
   const gifts = [['Rose', 1], ['TikTok', 1], ['Cœur', 5], ['Donut', 30], ['Chapeau', 99], ['Couronne', 299], ['Lion', 29999]];
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const u = () => { const n = rnd(names); return { id: n.toLowerCase(), name: n }; };
@@ -181,7 +201,7 @@ function startDemo() {
 }
 
 server.listen(PORT, () => {
-  console.log(`🌍 Jeu disponible sur http://localhost:${PORT}`);
+  console.log(`${GUERRE ? '⚔ Guerre des Royaumes' : '🌍 Village'} disponible sur http://localhost:${PORT}`);
   if (DEMO) { console.log('🧪 Mode démo : faux spectateurs'); startDemo(); }
   else if (USERNAME) startTikTok();
   else {

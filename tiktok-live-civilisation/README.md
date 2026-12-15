@@ -1,5 +1,7 @@
 # 🌍 Civilisation Live : ton LIVE TikTok 24h/24
 
+> 2 jeux au choix : **le village** (`npm start`) et **la Guerre des Royaumes** (`npm run guerre`).
+
 Un village en pixel art qui grandit tout seul et que **tes spectateurs pilotent** depuis le chat de ton LIVE TikTok.
 Chaque commentaire fait apparaître un villageois au nom du spectateur. Les likes remplissent la jauge du festival, et les cadeaux construisent des bâtiments, des statues ou déclenchent l'Âge d'or.
 
@@ -48,6 +50,47 @@ Le village passe par 6 ères : Âge de pierre, Âge du bronze, Moyen Âge, Renai
 Des bâtiments se débloquent à chaque ère : hutte, ferme, maison, puits, mine d'or, forge, moulin, tour, marché, temple, château et phare doré.
 Le jeu a aussi un cycle jour/nuit, de la pluie, des événements aléatoires et un classement des meilleurs bâtisseurs.
 **Le monde est sauvegardé** toutes les 30 secondes dans `sauvegarde.json` : si tu redémarres, le village reprend où il en était.
+
+## ⚔ Deuxième jeu : la Guerre des Royaumes
+
+Un jeu plus compétitif : les spectateurs se battent en deux équipes, 🔥 **FEU** contre ❄️ **GLACE**.
+
+**Lancer** (à la place du village) :
+```bash
+npm run guerre
+```
+Pour tester sans être en live :
+```bash
+npm run demo-guerre
+```
+L'adresse est la même pour LIVE Studio ou OBS : `http://localhost:3000`.
+
+**Déroulement d'une manche (environ 4 minutes)**
+1. **Recrutement (3 min)** : chacun choisit son camp en écrivant **1** (🔥 FEU) ou **2** (❄️ GLACE). Quelqu'un qui like ou commente sans choisir est placé dans l'équipe qui a le moins de guerriers.
+2. **Bataille (45 s)** : les deux armées s'affrontent au milieu de l'écran, et la ligne de front avance selon la puissance de chaque camp. **Les likes comptent jusqu'à la dernière seconde.**
+3. **Victoire (12 s)** : le royaume le plus puissant marque un point, et le MVP (le meilleur contributeur) est affiché.
+
+**Puissance de l'armée**
+
+| Action | Effet |
+|---|---|
+| ❤ 1 like | +1 puissance (1 soldat) |
+| 💬 1 message | +5 |
+| ↗ Partage | +30 |
+| ➕ Abonnement | +50, et le spectateur devient **capitaine** (casque doré) |
+| 🎁 Cadeau | +20 par diamant, plus une unité spéciale : 1 💎 chevalier, 30 💎 catapulte, 100 💎 dragon, 500 💎 titan |
+
+**Ce qui garde le jeu vivant**
+- Chaque spectateur qui participe apparaît comme **héros avec son nom** devant son armée.
+- **Rage** : un royaume qui perd 2 manches d'affilée gagne +25 % à la manche suivante, pour que ça reste serré.
+- **Saisons** : le premier royaume à **10 victoires** gagne la saison, puis une nouvelle saison commence.
+- Les **châteaux s'embellissent** au fil des victoires : drapeaux, bannières, dorures.
+- Une **petite garnison** se renforce toute seule : il y a toujours une bataille, même avec très peu de spectateurs.
+- Si les messages automatiques sont activés, le jeu **annonce dans le chat** le début de chaque bataille et le vainqueur, avec le MVP.
+- La musique est plus rapide que dans le village.
+
+Pour régler les durées, les points ou le nombre de victoires par saison, ouvre le haut du fichier `public/guerre.js`.
+La partie est sauvegardée dans `sauvegarde-guerre.json`. Les liens `/reset-scores` et `/reset-monde` marchent aussi pour la guerre.
 
 ## 🎵 Musique de fond
 

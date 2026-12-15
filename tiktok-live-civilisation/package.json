@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js @clemitch",
-    "demo": "node server.js --demo"
+    "guerre": "node server.js @clemitch --guerre",
+    "demo": "node server.js --demo",
+    "demo-guerre": "node server.js --demo --guerre"
   },
   "author": "",
   "license": "ISC",

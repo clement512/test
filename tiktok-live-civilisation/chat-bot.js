@@ -38,7 +38,9 @@ function listeNoms(noms) {
   return uniques.slice(0, CONFIG.pseudosMax).join(', ') + ` et ${autres} autre${autres > 1 ? 's' : ''}`;
 }
 
-function createChatBot(send, { owner = '' } = {}) {
+function createChatBot(send, { owner = '', textes = {} } = {}) {
+  const T = { ...CONFIG.textes, ...textes }; // textes propres à chaque jeu
+  const annonces = []; // annonces du jeu (résultats de bataille…), prioritaires
   const pending = { bienvenue: [], likes: [], abonnement: [], cadeau: [], partage: [] };
   const dejaAccueillis = new Set();
   const dejaRemerciesLikes = new Map(); // id -> date du dernier merci
@@ -47,6 +49,7 @@ function createChatBot(send, { owner = '' } = {}) {
   const estMoi = u => u.id.toLowerCase() === owner.toLowerCase();
 
   const api = {
+    annonce(text) { annonces.push(String(text)); if (annonces.length > 2) annonces.shift(); },
     join(u) { if (!estMoi(u) && !dejaAccueillis.has(u.id)) { dejaAccueillis.add(u.id); pending.bienvenue.push(u.name); } },
     like(u) {
       if (estMoi(u)) return;
@@ -68,16 +71,17 @@ function createChatBot(send, { owner = '' } = {}) {
     return true;
   }
   function prochainMessage(now) {
+    if (annonces.length) return annonces.shift();
     for (let i = 0; i < ordre.length; i++) {
       const type = ordre[(tour + i) % ordre.length];
       if (!pret(type, now)) continue;
       tour = (tour + i + 1) % ordre.length;
       if (type === 'bienvenue') dernierBienvenue = now;
       if (type === 'likes') dernierLikes = now;
-      return CONFIG.textes[type](listeNoms(pending[type].splice(0)));
+      return T[type](listeNoms(pending[type].splice(0)));
     }
     if (CONFIG.rappelToutesLes && now - dernierRappel > CONFIG.rappelToutesLes * 1000) {
-      dernierRappel = now; return CONFIG.textes.rappel();
+      dernierRappel = now; return T.rappel();
     }
     return null;
   }

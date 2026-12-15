@@ -33,7 +33,7 @@ async function start() {
 }
 
 // ---------- Composition ----------
-const BPM = 92, STEP = 60 / BPM / 2;      // croches
+const BPM = window.MUSIC_BPM || 92, STEP = 60 / BPM / 2;      // croches
 const midi = n => 440 * Math.pow(2, (n - 69) / 12);
 // progressions (degrés en demi-tons depuis do), 4 mesures chacune
 const PROGS = [

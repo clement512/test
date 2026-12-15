@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guerre des Royaumes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guerre.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="row title-row">
+      <div class="title">⚔ GUERRE DES ROYAUMES <span class="live">● LIVE</span></div>
+      <div id="status" class="status off"></div>
+    </div>
+
+    <div class="row score-row">
+      <div class="team fire"><span class="tname">🔥 FEU</span><b id="wins-feu">0</b></div>
+      <div id="phase">
+        <div id="phase-name">RECRUTEMENT</div>
+        <div id="phase-time">3:00</div>
+      </div>
+      <div class="team ice"><b id="wins-glace">0</b><span class="tname">GLACE ❄️</span></div>
+    </div>
+
+    <div class="tug">
+      <div id="tug-fire" class="tug-fire"><span id="pow-feu">0</span></div>
+      <div id="tug-ice" class="tug-ice"><span id="pow-glace">0</span></div>
+      <div id="tug-mark" class="tug-mark"></div>
+    </div>
+
+    <div class="row info-row">
+      <div id="members-feu">🔥 0 guerrier</div>
+      <div id="season">Manche 1 · Saison 1 · premier à 10</div>
+      <div id="members-glace">0 guerrier ❄️</div>
+    </div>
+    <div id="feed"></div>
+  </header>
+
+  <main id="field-wrap">
+    <canvas id="field"></canvas>
+    <canvas id="overlay" width="1080" height="1260"></canvas>
+    <div id="banner"></div>
+    <div id="countdown"></div>
+    <div id="rage-feu" class="rage fire hidden">🔥 RAGE +25%</div>
+    <div id="rage-glace" class="rage ice hidden">❄️ RAGE +25%</div>
+  </main>
+
+  <footer id="bottom">
+    <div class="howto">
+      <h2>COMMENT JOUER</h2>
+      <ul>
+        <li>Écris <b class="f">1</b> → 🔥 FEU · <b class="i">2</b> → ❄️ GLACE</li>
+        <li><b>❤ 1 like</b> = 1 soldat · <b>💬 message</b> = +5</li>
+        <li><b>➕ Follow</b> = capitaine +50 · <b>↗ Partage</b> +30</li>
+        <li><b>🎁 1💎</b> chevalier · <b>30💎</b> catapulte</li>
+        <li><b>100💎</b> dragon · <b>500💎</b> titan</li>
+        <li>Les likes comptent jusqu'à <b>la fin</b> !</li>
+      </ul>
+    </div>
+    <div class="heroes">
+      <div class="col fire"><h2>🔥 HÉROS</h2><ol id="top-feu"></ol></div>
+      <div class="col ice"><h2>❄️ HÉROS</h2><ol id="top-glace"></ol></div>
+    </div>
+  </footer>
+</div>
+<script>window.MUSIC_BPM = 116;</script>
+<script src="guerre.js"></script>
+<script src="music.js"></script>
+</body>
+</html>
