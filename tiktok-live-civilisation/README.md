@@ -2,6 +2,8 @@
 
 > 2 jeux au choix : **le village** (`npm start`) et **la Guerre des Royaumes** (`npm run guerre`).
 
+> **Sur Windows, le plus simple :** double-clique sur `lancer-village.bat` ou `lancer-guerre.bat`. Les modules s'installent tout seuls la première fois.
+
 Un village en pixel art qui grandit tout seul et que **tes spectateurs pilotent** depuis le chat de ton LIVE TikTok.
 Chaque commentaire fait apparaître un villageois au nom du spectateur. Les likes remplissent la jauge du festival, et les cadeaux construisent des bâtiments, des statues ou déclenchent l'Âge d'or.
 
