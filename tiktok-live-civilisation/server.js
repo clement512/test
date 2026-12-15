@@ -18,6 +18,16 @@ const DEMO = args.includes('--demo');
 const USERNAME = (args.find(a => !a.startsWith('--')) || process.env.TIKTOK_USERNAME || '').replace(/^@/, '');
 const SAVE_FILE = path.join(__dirname, 'sauvegarde.json');
 
+// Identifiants pour écrire dans le chat (facultatif) : fichier secret.json, jamais partagé ni envoyé sur GitHub.
+let SECRET = {};
+try { SECRET = JSON.parse(fs.readFileSync(path.join(__dirname, 'secret.json'), 'utf8')); } catch {}
+const EULER_API_KEY = process.env.EULER_API_KEY || SECRET.eulerApiKey || '';
+const SESSION_ID = process.env.TIKTOK_SESSIONID || SECRET.sessionId || '';
+const TARGET_IDC = process.env.TIKTOK_TT_TARGET_IDC || SECRET.ttTargetIdc || '';
+const CHAT_ON = !!(EULER_API_KEY && SESSION_ID && TARGET_IDC) && !args.includes('--sans-chat');
+const { createChatBot } = require('./chat-bot');
+let bot = null;
+
 // ---------- Serveur HTTP (fichiers statiques + sauvegarde) ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
 
@@ -73,6 +83,13 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ server });
 function broadcast(event) {
+  if (bot && event.user) {
+    if (event.type === 'join' || event.type === 'chat') bot.join(event.user);
+    else if (event.type === 'like') bot.like(event.user);
+    else if (event.type === 'follow') bot.follow(event.user);
+    else if (event.type === 'share') bot.share(event.user);
+    else if (event.type === 'gift') bot.gift(event.user, event.name, event.count);
+  }
   const msg = JSON.stringify(event);
   for (const c of wss.clients) if (c.readyState === 1) c.send(msg);
 }
@@ -90,8 +107,15 @@ async function startTikTok() {
   const { TikTokLiveConnection, WebcastEvent } = require('tiktok-live-connector');
   const conn = new TikTokLiveConnection(USERNAME, {
     enableExtendedGiftInfo: true,
-    ...(process.env.EULER_API_KEY ? { apiKey: process.env.EULER_API_KEY } : {}),
+    ...(EULER_API_KEY ? { apiKey: EULER_API_KEY } : {}),
+    ...(CHAT_ON ? { authenticateWs: true, session: { cookie: { type: 'cookie', value: { sessionId: SESSION_ID, ttTargetIdc: TARGET_IDC } } } } : {}),
   });
+  if (CHAT_ON) {
+    bot = createChatBot(text => conn.sendMessage(text), { owner: USERNAME });
+    console.log('💬 Messages automatiques dans le chat : activés');
+  } else {
+    console.log('💬 Messages automatiques dans le chat : désactivés (voir secret.json dans le README)');
+  }
 
   conn.on(WebcastEvent.CHAT, d => broadcast({ type: 'chat', user: user(d.user), text: String(d.comment || '') }));
   conn.on(WebcastEvent.LIKE, d => broadcast({ type: 'like', user: user(d.user), count: d.likeCount || 1 }));
@@ -137,6 +161,8 @@ async function startTikTok() {
 // ---------- Mode démo : faux spectateurs ----------
 function startDemo() {
   setStatus({ connected: true });
+  // en démo, les messages qui seraient envoyés dans le chat s'affichent seulement dans le terminal
+  bot = createChatBot(async text => console.log('   (démo, rien n\'est envoyé sur TikTok)'), { owner: 'moi' });
   const names = ['Lina', 'Mehdi', 'Zoé', 'Hugo', 'Inès', 'Noah', 'Jade', 'Rayan', 'Léa', 'Adam', 'Chloé', 'Yanis', 'Manon', 'Sami', 'Emma'];
   const words = ['bois', 'pierre', 'blé', 'maison', 'pluie', 'fête', 'salut !', 'trop bien', 'arbre', 'feu', 'or', 'tour', 'nuit', 'jour'];
   const gifts = [['Rose', 1], ['TikTok', 1], ['Cœur', 5], ['Donut', 30], ['Chapeau', 99], ['Couronne', 299], ['Lion', 29999]];
@@ -144,7 +170,8 @@ function startDemo() {
   const u = () => { const n = rnd(names); return { id: n.toLowerCase(), name: n }; };
   setInterval(() => {
     const r = Math.random();
-    if (r < 0.55) broadcast({ type: 'chat', user: u(), text: rnd(words) });
+    if (r < 0.1) broadcast({ type: 'join', user: u() });
+    else if (r < 0.55) broadcast({ type: 'chat', user: u(), text: rnd(words) });
     else if (r < 0.8) broadcast({ type: 'like', user: u(), count: 1 + Math.floor(Math.random() * 15) });
     else if (r < 0.92) { const g = rnd(gifts.slice(0, Math.random() < 0.97 ? 6 : 7)); broadcast({ type: 'gift', user: u(), name: g[0], diamonds: g[1], count: 1 }); }
     else if (r < 0.97) broadcast({ type: 'follow', user: u() });

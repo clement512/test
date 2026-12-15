@@ -46,6 +46,41 @@ Le jeu joue en boucle une **musique chiptune 8-bit générée par le code**. Ell
 - **Dans TikTok LIVE Studio ou OBS**, le son de la source navigateur passe directement dans le live. Dans OBS, coche « Contrôler l'audio via OBS » dans la source pour régler son volume.
 - **Dans un navigateur normal** (Chrome), il faut cliquer une fois sur la page pour activer le son : un bouton jaune « Clique pour activer la musique » s'affiche.
 
+## 💬 Messages automatiques dans le chat TikTok (facultatif)
+
+Le jeu peut écrire tout seul dans le chat de ton live, avec ton compte :
+- 👋 bienvenue aux nouveaux arrivants ;
+- ❤ merci pour les likes ;
+- ⭐ merci pour les abonnements ;
+- 🎁 merci pour les cadeaux ;
+- ↗ merci pour les partages ;
+- un rappel des commandes toutes les 10 minutes.
+
+**Les messages sont regroupés et espacés** : au moins 20 secondes entre deux messages, une seule bienvenue groupée par minute, un merci groupé pour les likes toutes les 2 minutes, et chaque type de message passe à son tour. Envoyer trop de messages peut faire bloquer ton compte, donc évite de baisser ces délais.
+Pour modifier les textes ou les délais, ouvre `chat-bot.js` : tout est en haut du fichier.
+
+### Mise en place
+Il faut 3 informations, à mettre dans un fichier `secret.json`.
+
+1. **Une clé Euler Stream** : crée un compte sur https://www.eulerstream.com et copie ta clé API. Elle est obligatoire pour envoyer des messages. Regarde sur leur site si l'offre gratuite suffit.
+2. **Les cookies de ton compte TikTok** :
+   1. Sur ton PC, ouvre https://www.tiktok.com dans Chrome, connecté à ton compte.
+   2. Appuie sur **F12**, onglet **Application**, puis **Cookies** → `https://www.tiktok.com`.
+   3. Copie la valeur de `sessionid` et celle de `tt-target-idc`.
+3. Dans le dossier du jeu, copie `secret.example.json`, renomme la copie en `secret.json` et colle les 3 valeurs dedans.
+4. Relance avec `npm start`. Le terminal doit afficher « Messages automatiques dans le chat : activés », puis chaque message envoyé.
+
+Pour tester sans rien envoyer : `npm run demo` affiche dans le terminal les messages qui seraient envoyés.
+Pour lancer le live sans les messages : `node server.js @clemitch --sans-chat`.
+
+> ⚠️ **Sécurité** :
+> - Le cookie `sessionid` donne accès à ton compte TikTok, comme un mot de passe. Ne le partage avec personne et ne l'envoie jamais dans une conversation.
+> - Le fichier `secret.json` est exclu de GitHub, il reste sur ton PC.
+> - Pour envoyer les messages, ce cookie est transmis au service Euler Stream, qui signe les requêtes.
+> - Si tu te déconnectes de TikTok dans le navigateur, le cookie ne marche plus : il faudra recopier un nouveau `sessionid`.
+>
+> Les messages automatiques ne sont pas un outil officiel de TikTok. Utilise-les avec modération.
+
 ## Installation (une seule fois)
 
 1. Installe [Node.js](https://nodejs.org) (version 18 ou plus).
