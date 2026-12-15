@@ -26,6 +26,16 @@ Des bâtiments se débloquent à chaque ère : hutte, ferme, maison, puits, mine
 Le jeu a aussi un cycle jour/nuit, de la pluie, des événements aléatoires et un classement des meilleurs bâtisseurs.
 **Le monde est sauvegardé** toutes les 30 secondes dans `sauvegarde.json` : si tu redémarres, le village reprend où il en était.
 
+## 🎵 Musique de fond
+
+Le jeu joue en boucle une **musique chiptune 8-bit générée par le code**. Elle est 100 % originale, donc libre de droits, et change de mélodie toutes les 40 secondes environ pour ne pas lasser pendant un live de 24h.
+
+- **Volume** : ajoute `?volume=0.2` à l'adresse (de 0 à 1, 0.35 par défaut), par exemple `http://localhost:3000/?volume=0.2`.
+- **Couper la musique** : `http://localhost:3000/?muet`.
+- **Mettre ta propre musique** : dépose un fichier `musique.mp3` dans le dossier `public/`. Il sera joué en boucle à la place. Prends une musique vraiment libre de droits (par exemple la bibliothèque audio de YouTube ou Pixabay Music), sinon TikTok peut couper le son du live.
+- **Dans TikTok LIVE Studio ou OBS**, le son de la source navigateur passe directement dans le live. Dans OBS, coche « Contrôler l'audio via OBS » dans la source pour régler son volume.
+- **Dans un navigateur normal** (Chrome), il faut cliquer une fois sur la page pour activer le son : un bouton jaune « Clique pour activer la musique » s'affiche.
+
 ## Installation (une seule fois)
 
 1. Installe [Node.js](https://nodejs.org) (version 18 ou plus).
