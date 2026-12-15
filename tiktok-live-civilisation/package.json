@@ -4,11 +4,11 @@
   "description": "LIVE TikTok 24h/24 : civilisation pixel art pilotée par les spectateurs",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js @clemitch",
-    "guerre": "node server.js @clemitch --guerre",
+    "start": "node server.js @lepopee.animee",
+    "guerre": "node server.js @lepopee.animee --guerre",
     "demo": "node server.js --demo",
     "demo-guerre": "node server.js --demo --guerre",
-    "tour": "node server.js @clemitch --tour",
+    "tour": "node server.js @lepopee.animee --tour",
     "demo-tour": "node server.js --demo --tour"
   },
   "author": "",

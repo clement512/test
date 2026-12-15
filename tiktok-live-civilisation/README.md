@@ -129,7 +129,7 @@ Il faut 3 informations, à mettre dans un fichier `secret.json`.
 4. Relance avec `npm start`. Le terminal doit afficher « Messages automatiques dans le chat : activés », puis chaque message envoyé.
 
 Pour tester sans rien envoyer : `npm run demo` affiche dans le terminal les messages qui seraient envoyés.
-Pour lancer le live sans les messages : `node server.js @clemitch --sans-chat`.
+Pour lancer le live sans les messages : `node server.js @lepopee.animee --sans-chat`.
 
 > ⚠️ **Sécurité** :
 > - Le cookie `sessionid` donne accès à ton compte TikTok, comme un mot de passe. Ne le partage avec personne et ne l'envoie jamais dans une conversation.
@@ -188,7 +188,7 @@ npm install -g pm2
 ```
 
 ```bash
-pm2 start server.js --name civilisation -- @clemitch
+pm2 start server.js --name civilisation -- @lepopee.animee
 ```
 
 - **Remettre le classement à zéro** (le village est gardé) : pendant que le jeu tourne, ouvre http://localhost:3000/reset-scores dans n'importe quel navigateur.
@@ -200,8 +200,8 @@ pm2 start server.js --name civilisation -- @clemitch
 
 ## Astuces
 
-- Une clé [Euler Stream](https://www.eulerstream.com) rend la connexion à TikTok plus fiable : `EULER_API_KEY=ta_cle node server.js @clemitch`.
-- Port différent : `PORT=8080 node server.js @clemitch`.
+- Une clé [Euler Stream](https://www.eulerstream.com) rend la connexion à TikTok plus fiable : `EULER_API_KEY=ta_cle node server.js @lepopee.animee`.
+- Port différent : `PORT=8080 node server.js @lepopee.animee`.
 - Pour tester un événement à la main dans la console du navigateur (F12) :
   `civ.event({type:'gift', user:{id:'moi', name:'Moi'}, name:'Lion', diamonds:500, count:1})`
 - Pour personnaliser le jeu : les seuils des cadeaux sont dans `onGift` dans `public/game.js`, les bâtiments dans `BUILDINGS` et les textes dans `public/index.html`.

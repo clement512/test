@@ -577,6 +577,6 @@ addEventListener('resize', fit); fit();
   connect();
   feed('🗼 Like pour poser un bloc à ton nom !');
   updateUI();
-  window.tour = { S: () => S, event: onEvent, crash: () => collapse('un test', 'Clemitch') };
+  window.tour = { S: () => S, event: onEvent, crash: () => collapse('un test', 'Test') };
   requestAnimationFrame(loop);
 })();
