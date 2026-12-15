@@ -9,7 +9,9 @@
     "demo": "node server.js --demo",
     "demo-guerre": "node server.js --demo --guerre",
     "tour": "node server.js @lepopee.animee --tour",
-    "demo-tour": "node server.js --demo --tour"
+    "demo-tour": "node server.js --demo --tour",
+    "epopee": "node server.js @lepopee.animee --epopee",
+    "demo-epopee": "node server.js --demo --epopee"
   },
   "author": "",
   "license": "ISC",

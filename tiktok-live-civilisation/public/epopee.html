@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'Épopée</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="epopee.css">
+</head>
+<body>
+<div id="stage">
+  <div id="screen">
+    <canvas id="game"></canvas>
+    <canvas id="overlay" width="1000" height="1300"></canvas>
+
+    <div id="hud">
+      <div class="hp-box"><span class="heart"></span><div id="hp" class="seg-bar"></div></div>
+      <div class="coins"><span class="coin"></span><b id="coins">000</b></div>
+    </div>
+    <div id="info">
+      <span id="world">🚉 LA GARE</span>
+      <span id="dist">0 m</span>
+      <span id="best">🏆 0 m</span>
+    </div>
+    <div id="feed"></div>
+    <div id="prompt"></div>
+    <div id="banner"></div>
+    <div id="power"></div>
+    <div id="energy-wrap"><div id="energy" class="seg-bar blue"></div><b id="speed">x1.0</b></div>
+    <div class="crt"></div>
+  </div>
+
+  <div id="panel">
+    <div class="brand">
+      <span class="logo">L'ÉPOPÉE</span>
+      <span class="live">● LIVE</span>
+      <span class="grow"></span>
+      <span class="btn b">B</span><span class="btn a">A</span>
+      <span id="status" class="led off"></span>
+    </div>
+    <div class="lcds">
+      <div class="lcd howto">
+        <h2>COMMENT JOUER</h2>
+        <ul>
+          <li>Écris <b>SAUTE</b> quand un <b>!</b> arrive</li>
+          <li><b>❤ like</b> = vitesse + pièces</li>
+          <li><b>💬 message</b> = tu marches avec Pop</li>
+          <li><b>🎁 1💎</b> soin · <b>5💎</b> skate</li>
+          <li><b>30💎</b> jetpack · <b>100💎</b> téléport</li>
+        </ul>
+      </div>
+      <div class="lcd top">
+        <h2>🏅 AVENTURIERS</h2>
+        <ol id="top"></ol>
+      </div>
+    </div>
+  </div>
+</div>
+<script>window.MUSIC_BPM = 120;</script>
+<script src="epopee.js"></script>
+<script src="music.js"></script>
+</body>
+</html>

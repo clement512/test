@@ -8,6 +8,7 @@
 //   node server.js --demo           -> faux spectateurs pour tester sans être en live
 //   ajoute --guerre                 -> jeu « Guerre des Royaumes » au lieu du village
 //   ajoute --tour                   -> jeu « La Tour Infinie » au lieu du village
+//   ajoute --epopee                 -> jeu « L'Épopée » au lieu du village
 
 const http = require('http');
 const fs = require('fs');
@@ -18,13 +19,12 @@ const PORT = Number(process.env.PORT || 3000);
 const args = process.argv.slice(2);
 const DEMO = args.includes('--demo');
 const USERNAME = (args.find(a => !a.startsWith('--')) || process.env.TIKTOK_USERNAME || '').replace(/^@/, '');
-const GUERRE = args.includes('--guerre');
-const TOUR = !GUERRE && args.includes('--tour');
-const JEU = GUERRE ? 'guerre' : TOUR ? 'tour' : 'village';
-const SAVE_FILES = { village: path.join(__dirname, 'sauvegarde.json'), guerre: path.join(__dirname, 'sauvegarde-guerre.json'), tour: path.join(__dirname, 'sauvegarde-tour.json') };
+const JEU = ['guerre', 'tour', 'epopee'].find(j => args.includes('--' + j)) || 'village';
+const GUERRE = JEU === 'guerre', TOUR = JEU === 'tour', EPOPEE = JEU === 'epopee';
+const SAVE_FILES = { village: path.join(__dirname, 'sauvegarde.json'), guerre: path.join(__dirname, 'sauvegarde-guerre.json'), tour: path.join(__dirname, 'sauvegarde-tour.json'), epopee: path.join(__dirname, 'sauvegarde-epopee.json') };
 const SAVE_FILE = SAVE_FILES[JEU];
 const saveFileFor = url => SAVE_FILES[url.searchParams.get('jeu')] || SAVE_FILES.village;
-const PAGES = { village: 'index.html', guerre: 'guerre.html', tour: 'tour.html' };
+const PAGES = { village: 'index.html', guerre: 'guerre.html', tour: 'tour.html', epopee: 'epopee.html' };
 
 // textes du chat propres à la Guerre des Royaumes
 const TEXTES_GUERRE = {
@@ -45,7 +45,16 @@ const TEXTES_TOUR = {
   partage: noms => `↗ Merci ${noms} pour le partage ! +15 blocs pour la tour`,
   rappel: () => `🗼 Like = 1 bloc à ton nom · 🎁 cadeau = ciment anti-chute · écris SÉISME pour secouer la tour 😈`,
 };
-const TEXTES = { village: {}, guerre: TEXTES_GUERRE, tour: TEXTES_TOUR }[JEU];
+// textes du chat propres à L'Épopée
+const TEXTES_EPOPEE = {
+  bienvenue: noms => `🎒 Bienvenue ${noms} ! Écris SAUTE quand un obstacle arrive pour aider Pop dans son épopée !`,
+  likes: noms => `❤ Merci ${noms} ! Vos likes font courir Pop ⚡`,
+  abonnement: noms => `⭐ Merci ${noms} pour l'abonnement ! Tu marches maintenant aux côtés de Pop`,
+  cadeau: liste => `🎁 Merci ${liste} ! Super pouvoir activé 🚀`,
+  partage: noms => `↗ Merci ${noms} pour le partage ! Pluie de pièces 🪙`,
+  rappel: () => `🎒 Écris SAUTE quand un ! arrive · ❤ like = Pop court · 🎁 cadeaux = skate, jetpack, téléportation`,
+};
+const TEXTES = { village: {}, guerre: TEXTES_GUERRE, tour: TEXTES_TOUR, epopee: TEXTES_EPOPEE }[JEU];
 
 // Identifiants pour écrire dans le chat (facultatif) : fichier secret.json, jamais partagé ni envoyé sur GitHub.
 let SECRET = {};
@@ -219,7 +228,7 @@ function startDemo() {
   // en démo, les messages qui seraient envoyés dans le chat s'affichent seulement dans le terminal
   bot = createChatBot(async text => console.log('   (démo, rien n\'est envoyé sur TikTok)'), { owner: 'moi', textes: TEXTES });
   const names = ['Lina', 'Mehdi', 'Zoé', 'Hugo', 'Inès', 'Noah', 'Jade', 'Rayan', 'Léa', 'Adam', 'Chloé', 'Yanis', 'Manon', 'Sami', 'Emma'];
-  const words = TOUR ? ['allez !', 'plus haut', 'séisme', 'record !', 'ça penche 😱', 'go go go', 'SÉISME', 'elle va tomber', 'construisez !'] : GUERRE ? ['1', '2', 'feu', 'glace', 'allez les rouges', 'go ❄️', 'on va gagner', '1', '2', 'trop fort'] : ['bois', 'pierre', 'blé', 'maison', 'pluie', 'fête', 'salut !', 'trop bien', 'arbre', 'feu', 'or', 'tour', 'nuit', 'jour'];
+  const words = EPOPEE ? ['saute', 'SAUTE', 'saute !', 'allez Pop', 'saute', 'trop mignon', 'hop', 'go go', 'saute'] : TOUR ? ['allez !', 'plus haut', 'séisme', 'record !', 'ça penche 😱', 'go go go', 'SÉISME', 'elle va tomber', 'construisez !'] : GUERRE ? ['1', '2', 'feu', 'glace', 'allez les rouges', 'go ❄️', 'on va gagner', '1', '2', 'trop fort'] : ['bois', 'pierre', 'blé', 'maison', 'pluie', 'fête', 'salut !', 'trop bien', 'arbre', 'feu', 'or', 'tour', 'nuit', 'jour'];
   const gifts = [['Rose', 1], ['TikTok', 1], ['Cœur', 5], ['Donut', 30], ['Chapeau', 99], ['Couronne', 299], ['Lion', 29999]];
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const u = () => { const n = rnd(names); return { id: n.toLowerCase(), name: n }; };
@@ -236,7 +245,7 @@ function startDemo() {
 }
 
 server.listen(PORT, () => {
-  console.log(`${{ village: '🌍 Village', guerre: '⚔ Guerre des Royaumes', tour: '🗼 Tour Infinie' }[JEU]} disponible sur http://localhost:${PORT}`);
+  console.log(`${{ village: '🌍 Village', guerre: '⚔ Guerre des Royaumes', tour: '🗼 Tour Infinie', epopee: "🎒 L'Épopée" }[JEU]} disponible sur http://localhost:${PORT}`);
   if (DEMO) { console.log('🧪 Mode démo : faux spectateurs'); startDemo(); }
   else if (USERNAME) startTikTok();
   else {

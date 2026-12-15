@@ -1,8 +1,8 @@
 # 🌍 Civilisation Live : ton LIVE TikTok 24h/24
 
-> 3 jeux au choix : **le village** (`npm start`), **la Guerre des Royaumes** (`npm run guerre`) et **la Tour Infinie** (`npm run tour`).
+> 4 jeux au choix : **le village** (`npm start`), **la Guerre des Royaumes** (`npm run guerre`), **la Tour Infinie** (`npm run tour`) et **L'Épopée** (`npm run epopee`).
 
-> **Sur Windows, le plus simple :** double-clique sur `lancer-village.bat`, `lancer-guerre.bat` ou `lancer-tour.bat`. Les modules s'installent tout seuls la première fois.
+> **Sur Windows, le plus simple :** double-clique sur `lancer-village.bat`, `lancer-guerre.bat`, `lancer-tour.bat` ou `lancer-epopee.bat`. Les modules s'installent tout seuls la première fois.
 
 Un village en pixel art qui grandit tout seul et que **tes spectateurs pilotent** depuis le chat de ton LIVE TikTok.
 Chaque commentaire fait apparaître un villageois au nom du spectateur. Les likes remplissent la jauge du festival, et les cadeaux construisent des bâtiments, des statues ou déclenchent l'Âge d'or.
@@ -233,3 +233,30 @@ npm run demo-tour   (test avec de faux spectateurs)
 - Le décor change avec l'altitude : nuages, oiseaux, avions, espace, Lune…
 
 Pour régler le jeu, ouvre le haut du fichier `public/tour.js`. La partie est sauvegardée dans `sauvegarde-tour.json`. Les liens `/reset-scores` et `/reset-monde` marchent aussi.
+
+## 🎒 L'Épopée
+
+Pop, une petite aventurière en pixel art, marche à travers le monde dans un écran de vieille console : la gare, la rue, le parc, la plage, puis la ville la nuit… et on recommence le tour du monde. **Le chat l'aide à aller le plus loin possible.**
+
+```
+npm run epopee        (ou double-clic sur lancer-epopee.bat)
+npm run demo-epopee   (test avec de faux spectateurs)
+```
+
+| Action | Effet |
+|---|---|
+| écrire **SAUTE** quand un **!** arrive | Pop saute par-dessus l'obstacle (+10 points pour celui qui l'a sauvée) |
+| ❤ like | Pop accélère et des pièces apparaissent sur sa route |
+| 💬 message | tu apparais et tu marches derrière Pop avec ton nom |
+| ➕ abonnement | énergie à fond, +3 ❤ et une étoile au-dessus de ton personnage |
+| ↗ partage | pluie de pièces |
+| 🎁 1 à 4 💎 | soin |
+| 🎁 5 💎 et + | skate 20 s : Pop fonce et saute tout toute seule |
+| 🎁 30 💎 et + | jetpack 25 s : Pop vole au-dessus des obstacles |
+| 🎁 100 💎 et + | téléportation dans le monde suivant + vie pleine |
+| 🎁 500 💎 et + | mode légende : Pop dorée et invincible 1 min |
+
+- Si personne n'écrit SAUTE, Pop trébuche et perd de la vie. À 0, c'est **game over** : la distance, le record et le **sauveur** (celui qui l'a fait sauter le plus) s'affichent, puis une nouvelle partie commence.
+- Elle regagne un peu de vie avec le temps et saute parfois toute seule (réflexe), donc le jeu continue même avec peu de spectateurs.
+
+Pour régler le jeu, ouvre le haut du fichier `public/epopee.js`. La partie est sauvegardée dans `sauvegarde-epopee.json`. Les liens `/reset-scores` et `/reset-monde` marchent aussi.
