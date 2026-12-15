@@ -118,7 +118,7 @@ async function startTikTok() {
   }
 
   conn.on(WebcastEvent.CHAT, d => broadcast({ type: 'chat', user: user(d.user), text: String(d.comment || '') }));
-  conn.on(WebcastEvent.LIKE, d => broadcast({ type: 'like', user: user(d.user), count: d.likeCount || 1 }));
+  conn.on(WebcastEvent.LIKE, d => broadcast({ type: 'like', user: user(d.user), count: Number(d.count ?? d.likeCount ?? 1) || 1 })); // TikTok envoie les likes par paquets
   conn.on(WebcastEvent.FOLLOW, d => broadcast({ type: 'follow', user: user(d.user) }));
   conn.on(WebcastEvent.SHARE, d => broadcast({ type: 'share', user: user(d.user) }));
   conn.on(WebcastEvent.MEMBER, d => broadcast({ type: 'join', user: user(d.user) }));

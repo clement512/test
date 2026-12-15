@@ -230,7 +230,7 @@ function deposit(v) {
   const n = v.carry.n * mult;
   S.res[v.carry.job] += n;
   floatText(v.x, v.y - 8, '+' + n, RES_COLOR[v.carry.job]);
-  if (!v.npc) addScore(v, 0.5);
+  if (!v.npc) addScore(v, POINTS.recolte);
   v.carry = null;
   // de temps en temps, le villageois change de métier selon les besoins
   if (!v.chosen && rand() < 0.25) v.job = autoJob();
@@ -323,6 +323,8 @@ function checkEra() {
 }
 
 // ---------- Scores ----------
+// barème du classement : chaque like compte
+const POINTS = { like: 1, commentaire: 5, recolte: 1, abonnement: 50, partage: 30, diamant: 20 };
 function addScore(user, n) {
   const s = (S.scores[user.id] ??= { name: user.name, score: 0 });
   s.name = user.name; s.score += n;
@@ -349,7 +351,7 @@ function onEvent(e) {
 function onChat(user, text) {
   S.totals.comments++;
   const v = getVillager(user);
-  addScore(user, 1);
+  addScore(user, POINTS.commentaire);
   const t = text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const job = /\b(bois|wood|arbre|bucheron)\b/.test(t) ? 'bois'
     : /\b(pierre|stone|roche|caillou|mineur)\b/.test(t) ? 'pierre'
@@ -376,7 +378,7 @@ function onLike(user, n) {
   S.likes += n;
   S.love += n;
   likeHeat += n;
-  addScore(user, n * 0.1);
+  addScore(user, n * POINTS.like);
   // chaque like fait aussi apparaître le villageois du spectateur, avec un cœur
   const v = getVillager(user, false);
   v.heartUntil = Date.now() + 1500;
@@ -468,7 +470,7 @@ function passiveProduction() {
 function onGift(user, name, diamonds, count) {
   S.totals.diamonds += diamonds;
   const v = getVillager(user, false);
-  addScore(user, diamonds * 10);
+  addScore(user, diamonds * POINTS.diamant);
   S.prestige += diamonds;
   if (diamonds >= 500) {
     S.goldUntil = Math.max(S.goldUntil, Date.now()) + 3 * 60000;
@@ -511,7 +513,7 @@ function onFollow(user) {
   const v = getVillager(user, false);
   v.star = true;
   S.prestige += 10;
-  addScore(user, 20);
+  addScore(user, POINTS.abonnement);
   feed(`⭐ ${user.name} s'abonne et devient citoyen d'honneur !`, 'follow');
   fireworks(1, v.x, v.y - 20);
 }
@@ -519,7 +521,7 @@ function onFollow(user) {
 function onShare(user) {
   S.totals.shares++;
   getVillager(user, false);
-  addScore(user, 15);
+  addScore(user, POINTS.partage);
   S.prestige += 8;
   for (let k = 0; k < 2; k++) {
     const n = makeVillager('pnj-' + Date.now() + k, '', { npc: true });

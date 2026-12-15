@@ -31,6 +31,19 @@ Chaque commentaire fait apparaître un villageois au nom du spectateur. Les like
   - des fleurs et des arbres poussent autour du village.
 - Chaque spectateur qui like **fait apparaître son villageois** avec un petit cœur au-dessus de la tête, et gagne des points au classement.
 
+### 🏆 Classement des bâtisseurs
+
+| Action | Points |
+|---|---|
+| ❤ 1 like | 1 point (chaque like compte) |
+| 💬 1 commentaire | 5 points |
+| 🪵 1 ressource rapportée par son villageois | 1 point |
+| ↗ Partage | 30 points |
+| ➕ Abonnement | 50 points |
+| 🎁 Cadeau | 20 points par diamant 💎 |
+
+Pour changer le barème, modifie `POINTS` dans `public/game.js`.
+
 Le village passe par 6 ères : Âge de pierre, Âge du bronze, Moyen Âge, Renaissance, Âge d'or et Ère des légendes.
 Des bâtiments se débloquent à chaque ère : hutte, ferme, maison, puits, mine d'or, forge, moulin, tour, marché, temple, château et phare doré.
 Le jeu a aussi un cycle jour/nuit, de la pluie, des événements aléatoires et un classement des meilleurs bâtisseurs.
