@@ -4,7 +4,7 @@
   "description": "LIVE TikTok 24h/24 : civilisation pixel art pilotée par les spectateurs",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node server.js @clemitch",
     "demo": "node server.js --demo"
   },
   "author": "",

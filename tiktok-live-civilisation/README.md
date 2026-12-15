@@ -46,7 +46,7 @@ Ouvre ensuite http://localhost:3000 : de faux spectateurs commentent et envoient
 ## Lancer sur ton vrai LIVE
 
 ```bash
-node server.js @ton_pseudo_tiktok
+npm start
 ```
 
 Le serveur attend que tu sois en live et se reconnecte tout seul (il réessaie toutes les 30 secondes).
@@ -75,7 +75,7 @@ npm install -g pm2
 ```
 
 ```bash
-pm2 start server.js --name civilisation -- @ton_pseudo_tiktok
+pm2 start server.js --name civilisation -- @clemitch
 ```
 
 - Pour repartir d'un monde neuf, ouvre `http://localhost:3000/?reset` une fois, ou supprime `sauvegarde.json`.
@@ -85,8 +85,8 @@ pm2 start server.js --name civilisation -- @ton_pseudo_tiktok
 
 ## Astuces
 
-- Une clé [Euler Stream](https://www.eulerstream.com) rend la connexion à TikTok plus fiable : `EULER_API_KEY=ta_cle node server.js @pseudo`.
-- Port différent : `PORT=8080 node server.js @pseudo`.
+- Une clé [Euler Stream](https://www.eulerstream.com) rend la connexion à TikTok plus fiable : `EULER_API_KEY=ta_cle node server.js @clemitch`.
+- Port différent : `PORT=8080 node server.js @clemitch`.
 - Pour tester un événement à la main dans la console du navigateur (F12) :
   `civ.event({type:'gift', user:{id:'moi', name:'Moi'}, name:'Lion', diamonds:500, count:1})`
 - Pour personnaliser le jeu : les seuils des cadeaux sont dans `onGift` dans `public/game.js`, les bâtiments dans `BUILDINGS` et les textes dans `public/index.html`.
