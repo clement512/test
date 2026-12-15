@@ -88,7 +88,9 @@ npm install -g pm2
 pm2 start server.js --name civilisation -- @clemitch
 ```
 
-- Pour repartir d'un monde neuf, ouvre `http://localhost:3000/?reset` une fois, ou supprime `sauvegarde.json`.
+- **Remettre le classement à zéro** (le village est gardé) : pendant que le jeu tourne, ouvre http://localhost:3000/reset-scores dans n'importe quel navigateur.
+- **Recommencer un monde neuf** (tout est effacé) : ouvre http://localhost:3000/reset-monde.
+- Ces deux liens marchent même pendant le live : le jeu affiché dans LIVE Studio se met à jour tout seul.
 
 > ⚠️ Les règles de TikTok sur les lives évoluent, et un live sans personne derrière peut être signalé comme « contenu non original » ou « live passif ».
 > Pour limiter le risque, passe de temps en temps répondre au chat, mets ta voix ou une musique libre de droits, et relis les règles LIVE de TikTok.

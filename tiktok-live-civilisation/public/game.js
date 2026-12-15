@@ -340,6 +340,8 @@ function onEvent(e) {
     case 'follow': onFollow(e.user); break;
     case 'share': onShare(e.user); break;
     case 'viewers': viewers = e.count; break;
+    case 'resetScores': S.scores = {}; feed('🏆 Nouveau classement : à vous de jouer !', 'event'); save(); updateUI(); break;
+    case 'resetWorld': S = newWorld(); terrainDirty = true; parts.length = floats.length = 0; banner('🌱 UN NOUVEAU MONDE<small>Écris un message pour fonder le village</small>'); save(); updateUI(); break;
   }
 }
 

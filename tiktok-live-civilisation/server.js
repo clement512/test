@@ -44,6 +44,24 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  // Remises à zéro : ouvrir ces adresses dans n'importe quel navigateur, même pendant le live.
+  if (url.pathname === '/reset-scores' || url.pathname === '/reset-monde') {
+    const scoresOnly = url.pathname === '/reset-scores';
+    broadcast({ type: scoresOnly ? 'resetScores' : 'resetWorld' });
+    // au cas où le jeu n'est ouvert nulle part, on corrige aussi la sauvegarde
+    if (scoresOnly) {
+      try { const s = JSON.parse(fs.readFileSync(SAVE_FILE, 'utf8')); if (s) { s.scores = {}; fs.writeFileSync(SAVE_FILE, JSON.stringify(s)); } } catch {}
+    } else {
+      fs.rmSync(SAVE_FILE, { force: true });
+    }
+    console.log(scoresOnly ? '🏆 Classement remis à zéro' : '🌱 Nouveau monde créé');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<body style="font-family:sans-serif;background:#14121f;color:#f4ecd6;padding:40px;font-size:22px">
+      ✅ ${scoresOnly ? 'Le classement des bâtisseurs a été remis à zéro.' : 'Le village a été remis à zéro : un nouveau monde commence.'}
+      <br><br>Tu peux fermer cette page.</body>`);
+    return;
+  }
+
   const file = path.normalize(path.join(__dirname, 'public', url.pathname === '/' ? 'index.html' : url.pathname));
   if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
