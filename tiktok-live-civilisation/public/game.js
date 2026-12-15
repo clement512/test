@@ -602,7 +602,7 @@ function updateUI() {
   const g = S.goldUntil - Date.now();
   $('goldage').classList.toggle('hidden', g <= 0);
   if (g > 0) $('goldage-t').textContent = Math.ceil(g / 1000) + 's';
-  const top = Object.values(S.scores).sort((a, b) => b.score - a.score).slice(0, 7);
+  const top = Object.values(S.scores).sort((a, b) => b.score - a.score).slice(0, 5);
   $('leaders').innerHTML = top.length
     ? top.map((s, i) => `<li><span>${i + 1}. ${esc(s.name)}</span><span>${fmt(s.score)}</span></li>`).join('')
     : '<li><span>Sois le premier !</span></li>';
