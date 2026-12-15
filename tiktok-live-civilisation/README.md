@@ -12,7 +12,7 @@ Chaque commentaire fait apparaître un villageois au nom du spectateur. Les like
 | `construire` | Le village construit tout de suite s'il a les ressources |
 | `pluie` | Une averse fait pousser les champs plus vite |
 | `danse` | Le villageois danse |
-| ❤ Likes | Remplissent la jauge : à 1000 likes, **festival** avec ressources et feux d'artifice |
+| ❤ Likes | **Améliorent le village** (voir ci-dessous) et remplissent la jauge du festival : à 1000 likes, festival avec ressources et feux d'artifice |
 | ➕ Follow | Le villageois devient citoyen d'honneur ⭐ |
 | ↗ Partage | 2 voyageurs rejoignent le village |
 | 🌹 Petit cadeau (1 à 4 💎) | Des fleurs poussent et le village gagne des ressources |
@@ -20,6 +20,16 @@ Chaque commentaire fait apparaître un villageois au nom du spectateur. Les like
 | 🍩 30 à 99 💎 | Un bâtiment offert, avec le nom du donateur |
 | 🎩 100 à 499 💎 | **Une statue dorée au nom du donateur**, qui reste pour toujours |
 | 👑 500 💎 et plus | **Âge d'or** : récolte ×3 pendant 3 minutes et +200 de chaque ressource |
+
+### ❤ Ce que font les likes
+
+- **Boost de vitesse** : les likes récents accélèrent tous les villageois, jusqu'à **×2**. « ⚡ VITESSE ×1.6 » s'affiche en haut, et le boost retombe doucement quand les likes s'arrêtent.
+- **Jauge AMÉLIO** : à chaque palier (100 likes, puis un peu plus à chaque fois, 400 au maximum) :
+  - un bâtiment **monte de niveau**, jusqu'au niveau 5 : jardinières fleuries (niv. 2), drapeau sur le toit (niv. 3), lanternes allumées la nuit (niv. 4), finitions dorées qui brillent (niv. 5) ;
+  - à partir du niveau 2, le bâtiment **produit des ressources tout seul** toutes les 20 secondes : bois pour les maisons, blé pour les fermes, pierre pour la forge, or pour la mine, etc. ;
+  - une **route se pave** entre la place et les bâtiments, et la **place du village s'agrandit** ;
+  - des fleurs et des arbres poussent autour du village.
+- Chaque spectateur qui like **fait apparaître son villageois** avec un petit cœur au-dessus de la tête, et gagne des points au classement.
 
 Le village passe par 6 ères : Âge de pierre, Âge du bronze, Moyen Âge, Renaissance, Âge d'or et Ère des légendes.
 Des bâtiments se débloquent à chaque ère : hutte, ferme, maison, puits, mine d'or, forge, moulin, tour, marché, temple, château et phare doré.

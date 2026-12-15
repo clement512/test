@@ -95,6 +95,7 @@ function newWorld() {
     scores: {},
     prestige: 0, era: 0,
     likes: 0, likeGoal: 1000, festivals: 0,
+    love: 0, upgradeGoal: 100, upgrades: 0, // likes -> améliorations du village
     totals: { comments: 0, likes: 0, diamonds: 0, follows: 0, shares: 0 },
     goldUntil: 0, rainUntil: 0,
   };
@@ -189,7 +190,7 @@ function findTarget(v) {
 }
 
 function updateVillager(v, dt) {
-  const speed = (S.goldUntil > Date.now() ? 16 : 9) * (v.star ? 1.2 : 1);
+  const speed = (S.goldUntil > Date.now() ? 16 : 9) * (v.star ? 1.2 : 1) * likeBoost();
   if (v.dance > 0) { v.dance -= dt; return; }
 
   if (v.state === 'idle') {
@@ -209,7 +210,7 @@ function updateVillager(v, dt) {
     }
   }
   if (v.state === 'work') {
-    v.work -= dt * (S.goldUntil > Date.now() ? 2 : 1);
+    v.work -= dt * (S.goldUntil > Date.now() ? 2 : 1) * likeBoost();
     if (v.work <= 0) {
       const t = v.target, i = idx(t.x, t.y);
       let got = 0;
@@ -272,7 +273,7 @@ function slotFree(x, y, size) {
   for (let j = -1; j <= size; j++) for (let i = -1; i <= size; i++) {
     const t = tileAt(x + i, y + j);
     const edge = i < 0 || j < 0 || i === size || j === size;
-    if (t === TILE.WATER || t === TILE.BUILT || (!edge && t === TILE.FIELD)) return false;
+    if (t === TILE.WATER || t === TILE.BUILT || (!edge && (t === TILE.FIELD || t === TILE.PATH))) return false;
     if (edge && t === TILE.BUILT) return false;
   }
   return true;
@@ -341,7 +342,7 @@ function onEvent(e) {
     case 'share': onShare(e.user); break;
     case 'viewers': viewers = e.count; break;
     case 'resetScores': S.scores = {}; feed('🏆 Nouveau classement : à vous de jouer !', 'event'); save(); updateUI(); break;
-    case 'resetWorld': S = newWorld(); terrainDirty = true; parts.length = floats.length = 0; banner('🌱 UN NOUVEAU MONDE<small>Écris un message pour fonder le village</small>'); save(); updateUI(); break;
+    case 'resetWorld': S = newWorld(); likeHeat = 0; terrainDirty = true; parts.length = floats.length = 0; banner('🌱 UN NOUVEAU MONDE<small>Écris un message pour fonder le village</small>'); save(); updateUI(); break;
   }
 }
 
@@ -373,9 +374,19 @@ const JOB_LABEL = { bois: 'bûcheron', pierre: 'mineur', ble: 'fermier', or: 'or
 function onLike(user, n) {
   S.totals.likes += n;
   S.likes += n;
-  addScore(user, n * 0.05);
-  if (rand() < 0.3) S.res.ble += 1;
+  S.love += n;
+  likeHeat += n;
+  addScore(user, n * 0.1);
+  // chaque like fait aussi apparaître le villageois du spectateur, avec un cœur
+  const v = getVillager(user, false);
+  v.heartUntil = Date.now() + 1500;
+  S.res.ble += n * 0.2; S.res.bois += n * 0.1;
   hearts += Math.min(n, 10);
+  while (S.love >= S.upgradeGoal) {
+    S.love -= S.upgradeGoal;
+    S.upgradeGoal = Math.min(400, S.upgradeGoal + 20);
+    upgradeVillage();
+  }
   if (S.likes >= S.likeGoal) {
     S.likes = 0; S.festivals++;
     S.likeGoal = Math.round(S.likeGoal * 1.25 / 100) * 100;
@@ -384,6 +395,73 @@ function onLike(user, n) {
     banner(`🎉 FESTIVAL N°${S.festivals} !<small>Merci pour les likes ❤ +ressources</small>`);
     fireworks(8);
     S.villagers.forEach(v => v.dance = 4);
+  }
+}
+
+// ---------- Améliorations offertes par les likes ----------
+const MAX_LEVEL = 5;
+let likeHeat = 0; // likes récents, décroît avec le temps
+function likeBoost() { return 1 + Math.min(1, likeHeat / 150); }
+
+function upgradeVillage() {
+  S.upgrades++;
+  // 1) un bâtiment monte de niveau (le moins amélioré d'abord, la place du village compte aussi)
+  const cands = S.buildings.filter(b => b.done >= 1 && b.type !== 'statue' && (b.level || 1) < MAX_LEVEL);
+  let msg = '';
+  if (cands.length) {
+    const min = Math.min(...cands.map(b => b.level || 1));
+    const b = pick(cands.filter(b => (b.level || 1) === min));
+    b.level = (b.level || 1) + 1;
+    S.prestige += 6 * b.level;
+    const label = b.type === 'feu' ? 'Place du village' : (BUILDINGS[b.type]?.label || b.type);
+    msg = `${label} niv. ${b.level}`;
+    puff((b.x + b.size / 2) * T, b.y * T, '#ff7a90');
+    floatText((b.x + b.size / 2) * T, b.y * T - 4, '★ niv. ' + b.level, '#ffd84a');
+    if (b.type === 'feu') terrainDirty = true; // la place s'agrandit
+  } else S.prestige += 20;
+  // 2) quelques pavés de route en plus
+  const paved = paveRoads(6 + S.era * 2);
+  // 3) un peu de verdure autour du village
+  for (let k = 0; k < 3; k++) {
+    const x = CX + ri(-12, 12), y = CY + ri(-12, 12);
+    if (tileAt(x, y) === TILE.GRASS && Math.hypot(x - CX, y - CY) > 4) S.grid[idx(x, y)] = rand() < 0.5 ? TILE.FLOWER : TILE.TREE;
+  }
+  terrainDirty = true;
+  feed(`❤ Les likes améliorent le village : ${msg || 'prestige +20'}${paved ? ' · route pavée' : ''}`, 'gift');
+  hearts += 15;
+}
+
+// trace des routes de la place jusqu'à la porte de chaque bâtiment
+function paveRoads(n) {
+  const todo = [];
+  for (const b of S.buildings) {
+    if (b.type === 'feu' || b.done < 1) continue;
+    const dx = b.x + Math.floor(b.size / 2), dy = b.y + b.size; // devant la porte
+    let x = CX, y = CY + 1;
+    const path = [];
+    while (y !== dy) { y += Math.sign(dy - y); path.push([x, y]); }
+    while (x !== dx) { x += Math.sign(dx - x); path.push([x, y]); }
+    for (const [px_, py_] of path) {
+      const t = tileAt(px_, py_);
+      if (t === TILE.GRASS || t === TILE.FLOWER || t === TILE.STUMP || t === TILE.SAND) todo.push([px_, py_, Math.abs(px_ - CX) + Math.abs(py_ - CY)]);
+    }
+  }
+  todo.sort((a, b) => a[2] - b[2]);
+  let done = 0;
+  for (const [x, y] of todo) { if (done >= n) break; if (S.grid[idx(x, y)] === TILE.PATH) continue; S.grid[idx(x, y)] = TILE.PATH; done++; }
+  return done;
+}
+
+// les bâtiments améliorés (niveau 2+) produisent des ressources tout seuls
+const PRODUCES = { hutte: 'bois', maison: 'bois', ferme: 'ble', moulin: 'ble', puits: 'ble', mine: 'or', forge: 'pierre', tour: 'pierre', marche: 'or', temple: 'or', chateau: 'or', phare: 'or', feu: 'ble' };
+let produceTimer = 20;
+function passiveProduction() {
+  for (const b of S.buildings) {
+    const lvl = b.level || 1, res = PRODUCES[b.type];
+    if (lvl < 2 || !res || b.done < 1) continue;
+    const n = (lvl - 1) * (res === 'or' ? 1 : 2);
+    S.res[res] += n;
+    floatText((b.x + b.size / 2) * T, b.y * T, '+' + n, RES_COLOR[res]);
   }
 }
 
@@ -512,6 +590,10 @@ function updateUI() {
   $('era').textContent = ERAS[S.era].name;
   $('day').textContent = 'Jour ' + S.day + (viewers ? ' · 👁 ' + viewers : '');
   $('like-fill').style.width = (S.likes / S.likeGoal * 100) + '%';
+  $('up-fill').style.width = (S.love / S.upgradeGoal * 100) + '%';
+  $('up-txt').textContent = Math.floor(S.love) + '/' + S.upgradeGoal;
+  const bo = likeBoost();
+  $('boost').textContent = bo > 1.05 ? '⚡ VITESSE ×' + bo.toFixed(1) : '';
   $('like-txt').textContent = fmt(S.likes) + '/' + fmt(S.likeGoal);
   const cur = ERAS[S.era].at, nxt = ERAS[S.era + 1]?.at;
   const p = nxt ? clamp((S.prestige - cur) / (nxt - cur), 0, 1) : 1;
@@ -559,16 +641,20 @@ function drawTerrain() {
     } else if (t === TILE.FLOWER) {
       const c = ['#ff6b8a', '#ffe04a', '#ffffff', '#c080ff'][Math.floor(n * 4)];
       px(tc, X + 1, Y + 2, c); px(tc, X + 4, Y + 4, c); px(tc, X + 3, Y + 1, c);
+    } else if (t === TILE.PATH) {
+      if (S.era >= 2) { px(tc, X, Y, '#a89a86', T, T); px(tc, X, Y, '#958774', 3, 3); px(tc, X + 3, Y + 3, '#958774', 3, 3); }
+      else { px(tc, X, Y, '#b08a5a', T, T); if (n < 0.5) px(tc, X + 1, Y + 3, '#9c7a4e', 2, 1); }
     } else if (t === TILE.FIELD) {
       px(tc, X, Y, '#8a6234', T, T);
       for (let k = 0; k < 3; k++) { px(tc, X + k * 2, Y + 1, '#e8c34a', 1, 4); px(tc, X + k * 2, Y, '#f3d86a'); }
     }
   }
   // place du village autour du feu
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+  const fireLvl = S.buildings[0]?.level || 1, R = 2 + Math.floor(fireLvl / 2);
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
     const x = CX + i, y = CY + j;
-    if (S.grid[idx(x, y)] === TILE.BUILT) continue;
-    if (Math.abs(i) + Math.abs(j) <= 3) px(tc, x * T, y * T, S.era >= 2 ? '#a89a86' : '#9c7a4e', T, T);
+    if (!inside(x, y) || [TILE.BUILT, TILE.WATER, TILE.FIELD].includes(S.grid[idx(x, y)])) continue;
+    if (Math.abs(i) + Math.abs(j) <= R + 1) { px(tc, x * T, y * T, S.era >= 2 ? '#a89a86' : '#9c7a4e', T, T); if ((i + j) % 2 === 0 && fireLvl >= 3) px(tc, x * T + 1, y * T + 1, S.era >= 2 ? '#958774' : '#8a6a40', 2, 2); }
   }
 }
 
@@ -577,6 +663,10 @@ function roof(ctx, x, y, w, h, c, c2) {
 }
 
 function drawBuilding(b, now) {
+  drawBuildingBase(b, now);
+  if (b.done >= 1 && (b.level || 1) > 1) drawUpgrades(b, now);
+}
+function drawBuildingBase(b, now) {
   const X = b.x * T, Y = b.y * T, W = b.size * T;
   if (b.done < 1) { // échafaudage
     px(w, X, Y + W - 2, '#6b4a2a', W, 2);
@@ -637,6 +727,33 @@ function drawBuilding(b, now) {
   }
 }
 
+// décorations ajoutées par les likes, de plus en plus riches selon le niveau
+function drawUpgrades(b, now) {
+  const lvl = b.level, X = b.x * T, Y = b.y * T, W = b.size * T, night = nightAmount();
+  if (b.type === 'feu') {
+    if (lvl >= 2) { px(w, X - 1, Y + 5, '#8d8d9a', 8, 1); px(w, X - 1, Y + 3, '#8d8d9a', 1, 2); px(w, X + 6, Y + 3, '#8d8d9a', 1, 2); }
+    if (lvl >= 4) for (const [dx, dy] of [[-8, -6], [13, -6], [-8, 10], [13, 10]]) lantern(X + dx, Y + dy, night);
+    if (lvl >= 5 && rand() < 0.15) parts.push({ x: X + 3 + (rand() - .5) * 6, y: Y, vx: 0, vy: -12, life: 1, color: '#ffe07a', g: 0 });
+    return;
+  }
+  // niv. 2 : jardinières fleuries devant
+  if (lvl >= 2) { px(w, X, Y + W, '#6b3d14', 3, 1); px(w, X, Y + W - 1, '#ff6b8a'); px(w, X + 2, Y + W - 1, '#ffe04a'); px(w, X + W - 3, Y + W, '#6b3d14', 3, 1); px(w, X + W - 3, Y + W - 1, '#c080ff'); px(w, X + W - 1, Y + W - 1, '#ff6b8a'); }
+  // niv. 3 : drapeau qui flotte sur le toit
+  if (lvl >= 3) { const fx = X + W - 2, fy = Y - 5; px(w, fx, fy, '#4a3a2a', 1, 6); px(w, fx + 1, fy + (Math.floor(now / 350) % 2), '#ff4f6d', 3, 2); }
+  // niv. 4 : lanternes qui s'allument la nuit
+  if (lvl >= 4) { lantern(X - 2, Y + W - 6, night); lantern(X + W + 1, Y + W - 6, night); }
+  // niv. 5 : finitions dorées et étincelles
+  if (lvl >= 5) {
+    px(w, X, Y - 1, '#ffcc22', 2, 1); px(w, X + W - 2, Y - 1, '#ffcc22', 2, 1);
+    if (rand() < 0.04) parts.push({ x: X + rand() * W, y: Y + rand() * W, vx: 0, vy: -6, life: 0.8, color: '#fff3a0', g: 0 });
+  }
+}
+function lantern(x, y, night) {
+  px(w, x, y, '#3a3a44', 1, 6);
+  px(w, x - 1, y - 2, night > 0.3 ? '#ffd860' : '#c8b070', 3, 2);
+  if (night > 0.3) { w.fillStyle = `rgba(255,216,96,${night * 0.18})`; w.fillRect(x - 5, y - 6, 11, 10); }
+}
+
 function drawVillager(v, now) {
   const bob = v.state === 'go' || v.state === 'home' || v.state === 'wander' ? Math.floor(now / 150 + v.x) % 2 : 0;
   const jump = v.dance > 0 ? Math.abs(Math.sin(now / 120 + v.x)) * 3 : 0;
@@ -647,6 +764,7 @@ function drawVillager(v, now) {
   px(w, X + 1, Y + 4, '#3a3a5a');
   if (v.crown) { px(w, X, Y - 1, '#ffcc22', 3, 1); px(w, X, Y - 2, '#ffcc22'); px(w, X + 2, Y - 2, '#ffcc22'); }
   if (v.carry) px(w, X + 3, Y + 2, RES_COLOR[v.carry.job], 2, 2);
+  if (v.heartUntil > Date.now()) { const hy = Y - 4 - (1 - (v.heartUntil - Date.now()) / 1500) * 4; px(w, X, hy, '#ff4f6d'); px(w, X + 2, hy, '#ff4f6d'); px(w, X, hy + 1, '#ff4f6d', 3, 1); px(w, X + 1, hy + 2, '#ff4f6d'); }
   if (v.state === 'work' && Math.floor(now / 200) % 2) px(w, X + 3, Y + 1, '#d0d0d8', 1, 2);
 }
 
@@ -739,6 +857,8 @@ function loop(now) {
   for (const k in S.timers) { S.timers[k] -= dt; if (S.timers[k] <= 0) { if (S.grid[k] === TILE.STUMP) { S.grid[k] = TILE.TREE; terrainDirty = true; } delete S.timers[k]; } }
   // PNJ minimum pour que le monde vive toujours
   if (S.villagers.length < 4) S.villagers.push(makeVillager('pnj-' + now + '-' + S.villagers.length, '', { npc: true }));
+  likeHeat *= Math.exp(-dt / 20);
+  produceTimer -= dt; if (produceTimer <= 0) { produceTimer = 20; passiveProduction(); }
   // construction automatique
   buildTimer -= dt; if (buildTimer <= 0) { buildTimer = 6; tryAutoBuild(false); checkEra(); }
   // ambiance
@@ -801,6 +921,7 @@ addEventListener('resize', fit); fit();
 // ---------- Démarrage ----------
 (async () => {
   S = await load();
+  S.love ??= 0; S.upgradeGoal ??= 100; S.upgrades ??= 0;
   S.villagers.forEach(v => { v.state = 'idle'; v.carry = null; });
   if (document.fonts) await document.fonts.ready.catch(() => {});
   updateUI();

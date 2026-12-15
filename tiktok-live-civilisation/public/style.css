@@ -13,7 +13,7 @@ body { display: flex; align-items: center; justify-content: center; }
 }
 
 /* ---------- Haut ---------- */
-#top { height: 300px; padding: 26px 34px 18px; background: #1e1a2e; border-bottom: 6px solid #0b0a12; display: flex; flex-direction: column; gap: 18px; }
+#top { height: 340px; padding: 24px 34px 16px; background: #1e1a2e; border-bottom: 6px solid #0b0a12; display: flex; flex-direction: column; gap: 16px; }
 .row { display: flex; align-items: center; justify-content: space-between; }
 .title { font-size: 40px; letter-spacing: 2px; color: #ffd84a; text-shadow: 4px 4px 0 #6b3d14; }
 .live { color: #ff4f6d; font-size: 22px; vertical-align: middle; animation: blink 1.4s steps(1) infinite; text-shadow: 3px 3px 0 #5a1020; }
@@ -33,13 +33,15 @@ body { display: flex; align-items: center; justify-content: center; }
 .ico.wheat { background: linear-gradient(90deg, transparent 0 40%, #e8c34a 40% 60%, transparent 60%), radial-gradient(circle at 50% 30%, #f3d86a 0 35%, transparent 36%); }
 .ico.gold { background: radial-gradient(circle, #fff3a0 0 20%, #ffcc22 21% 60%, #b07d0a 61% 70%, transparent 71%); }
 .ico.pop { background: radial-gradient(circle at 50% 28%, #f0c090 0 22%, transparent 23%), linear-gradient(transparent 0 50%, #4f8ae0 50%); }
-.bars { display: flex; flex-direction: column; gap: 10px; }
+.bars { display: flex; flex-direction: column; gap: 8px; }
 .bar { display: flex; align-items: center; gap: 16px; font-size: 16px; }
 .bar .lbl { width: 170px; }
 .bar .val { width: 190px; text-align: right; }
 .track { flex: 1; height: 22px; background: #0b0a12; border: 3px solid #0b0a12; }
 .fill { height: 100%; width: 0; transition: width .4s steps(8); }
 .fill.like { background: repeating-linear-gradient(90deg, #ff4f6d 0 14px, #ff7a90 14px 18px); }
+.fill.up { background: repeating-linear-gradient(90deg, #ffcc22 0 14px, #fff07a 14px 18px); }
+#boost { color: #ffd84a; font-size: 20px; animation: blink 0.8s steps(1) infinite; }
 .fill.era { background: repeating-linear-gradient(90deg, #4fc8ff 0 14px, #8fe0ff 14px 18px); }
 
 /* ---------- Monde ---------- */
