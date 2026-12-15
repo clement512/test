@@ -145,7 +145,7 @@ const user = u => ({
 
 // ---------- Connexion TikTok ----------
 async function startTikTok() {
-  const { TikTokLiveConnection, WebcastEvent } = require('tiktok-live-connector');
+  const { TikTokLiveConnection, WebcastEvent, RoomIdRouteConfig } = require('tiktok-live-connector');
   const conn = new TikTokLiveConnection(USERNAME, {
     enableExtendedGiftInfo: true,
     ...(EULER_API_KEY ? { apiKey: EULER_API_KEY } : {}),
@@ -180,13 +180,27 @@ async function startTikTok() {
   conn.on(WebcastEvent.DISCONNECTED, () => { setStatus({ connected: false }); retry(); });
 
   let retrying = false;
+  // TikTok renvoie parfois l'identifiant d'un ANCIEN live (déjà terminé) : le jeu croit alors que tu n'es
+  // pas en live. On alterne donc entre 2 sources pour trouver le live en cours.
+  const SOURCES = [
+    { nom: 'page TikTok', html: false, api: false },
+    { nom: 'API TikTok', html: true, api: false },
+  ];
+  let essai = 0;
   async function connect() {
+    const src = SOURCES[essai % SOURCES.length];
+    RoomIdRouteConfig.skipFetchRoomInfoFromHtmlRoute = src.html;
+    RoomIdRouteConfig.skipFetchRoomInfoFromApiLiveRoute = src.api;
+    RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true; // source payante (offre Business), inutile ici
     try {
       const state = await conn.connect();
-      console.log(`✅ Connecté au LIVE de @${USERNAME} (room ${state.roomId})`);
+      console.log(`✅ Connecté au LIVE de @${USERNAME} (room ${state.roomId}, via ${src.nom})`);
       setStatus({ connected: true });
+      essai = 0;
     } catch (e) {
-      console.log(`⏳ Pas encore en live / connexion impossible (${e.message || e}). Nouvel essai dans 30 s…`);
+      essai++;
+      console.log(`⏳ Pas encore en live / connexion impossible via ${src.nom} (${e.message || e}). Nouvel essai dans 15 s…`);
+      if (essai % SOURCES.length === 0) console.log(`   ➜ Vérifie que tu es bien en direct sur le compte @${USERNAME} : https://www.tiktok.com/@${USERNAME}/live`);
       setStatus({ connected: false });
       retry();
     }
@@ -194,7 +208,7 @@ async function startTikTok() {
   function retry() {
     if (retrying) return;
     retrying = true;
-    setTimeout(() => { retrying = false; connect(); }, 30000);
+    setTimeout(() => { retrying = false; connect(); }, 15000);
   }
   connect();
 }
