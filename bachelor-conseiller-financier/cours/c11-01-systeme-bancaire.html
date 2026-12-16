@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le système bancaire — C11 · Bachelor Conseiller Financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/cours.css">
+</head>
+<body class="grain" data-matiere="techniques-produits-bancaires" data-index="0">
+<div class="progress-top"></div>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="../index.html#matieres">Matières</a></li><li><a href="../matiere.html?id=techniques-produits-bancaires">C11</a></li><li><a href="../index.html#certification">Examen</a></li></ul>
+  <button class="btn" data-done>J'ai terminé ce chapitre</button>
+</nav>
+<header class="c-head">
+  <a class="back mono" href="../matiere.html?id=techniques-produits-bancaires">← C11 · Techniques et produits bancaires</a>
+  <p class="kicker mono" data-enter="1">Chapitre 01</p>
+  <h1 data-enter="2">Le système bancaire <em>et ses règles</em></h1>
+  <div class="meta mono" data-enter="3"><span>Lecture <b>25 min</b></span><span>Bloc <b>1</b></span><span>Quiz <b>8 questions</b></span></div>
+  <span class="big" aria-hidden="true">01</span>
+</header>
+<div class="c-layout">
+  <aside class="toc" aria-label="Sommaire du chapitre"><p class="mono">Sommaire</p><ol id="toc-list"></ol><button class="btn done" data-done>J'ai terminé ce chapitre</button></aside>
+  <article class="c">
+    <p class="lead">Une banque ne fait pas que garder l'argent : elle fait circuler l'argent dans toute l'économie. Ce chapitre explique comment le système est organisé, qui le surveille, et les règles que tu dois appliquer chaque jour en agence.</p>
+
+    <div class="essentiel">
+      <b class="mono" style="color:var(--gold);font-size:.7rem;letter-spacing:.16em">L'essentiel en 30 secondes</b>
+      <ol>
+        <li><span>La banque est un <strong>intermédiaire</strong> : elle prend l'argent des épargnants et le prête aux emprunteurs. Elle gagne sa vie sur l'écart de taux.</span></li>
+        <li><span>Les banques se prêtent entre elles (<strong>marché interbancaire</strong>) et, en dernier recours, empruntent à la <strong>BCE</strong>, qui fixe les taux directeurs.</span></li>
+        <li><span>Plusieurs autorités surveillent les banques : <strong>BCE, ACPR, AMF, Banque de France, HCSF, TRACFIN</strong>. Chacune a son rôle.</span></li>
+        <li><span>Le <strong>FGDR</strong> garantit les dépôts jusqu'à <strong>100 000 €</strong> par client et par banque.</span></li>
+        <li><span>En agence, trois réflexes : <strong>connaître son client</strong> (KYC), <strong>conseiller un produit adapté</strong> (MiFID II) et <strong>signaler ce qui est suspect</strong> (TRACFIN).</span></li>
+      </ol>
+    </div>
+
+    <h2><span class="n">1</span> Qu'est-ce qu'une banque ?</h2>
+    <p>Une banque est un <strong>établissement de crédit</strong> : elle reçoit les dépôts de ses clients et utilise cet argent pour accorder des crédits. Elle met en relation ceux qui ont de l'argent en trop (les <strong>épargnants</strong>) et ceux qui en ont besoin (les <strong>emprunteurs</strong>).</p>
+    <h3>Ses cinq fonctions</h3>
+    <div class="grid3">
+      <div class="tile"><b>Collecter et sécuriser</b><span>Comptes courants, livrets, dépôts à terme.</span></div>
+      <div class="tile"><b>Financer l'économie</b><span>Prêts aux ménages, aux entreprises et à l'État.</span></div>
+      <div class="tile"><b>Faire payer</b><span>Cartes, virements, prélèvements, chèques, paiement mobile.</span></div>
+      <div class="tile"><b>Conseiller</b><span>Placements, gestion de patrimoine, accompagnement des projets.</span></div>
+      <div class="tile"><b>Assurer</b><span>Assurance vie, emprunteur, habitation, auto, santé.</span></div>
+    </div>
+    <h3>Comment la banque gagne de l'argent</h3>
+    <p>Elle verse des <strong>intérêts créditeurs</strong> aux épargnants (c'est un coût pour elle) et perçoit des <strong>intérêts débiteurs</strong> des emprunteurs (c'est un revenu). La différence s'appelle la <strong>marge nette d'intérêt</strong>.</p>
+    <div class="calc">
+      <div><span>Exemple</span><span>Chiffres simplifiés pour comprendre le principe</span></div>
+      <div><span>Épargne</span><code>La banque rémunère 10 000 € à 2 % → elle paie 200 €</code></div>
+      <div><span>Crédit</span><code>Elle prête ces 10 000 € à 4 % → elle reçoit 400 €</code></div>
+      <div><span>Marge</span><code class="res">400 − 200 = 200 € de marge nette d'intérêt</code></div>
+    </div>
+    <p>À cette marge s'ajoutent les <strong>commissions</strong> : frais de tenue de compte, cotisations de carte, frais sur les services.</p>
+
+    <h2><span class="n">2</span> Le circuit de l'argent entre banques</h2>
+    <p>La banque prête aux particuliers et aux entreprises. Mais qui prête à la banque quand elle a besoin de liquidités ?</p>
+    <div class="flow">
+      <div><b>Les épargnants</b><span>Déposent leur argent dans les banques.</span></div>
+      <div><b>Le marché interbancaire</b><span>Les banques se prêtent entre elles, de 1 jour à 1 an.</span></div>
+      <div><b>La BCE</b><span>Prêteur en dernier recours : elle refinance les banques.</span></div>
+    </div>
+    <p>Le taux moyen auquel les banques de la zone euro se prêtent entre elles s'appelle l'<strong><abbr title="Euro Interbank Offered Rate">EURIBOR</abbr></strong>. Il sert de référence aux crédits immobiliers à taux variable.</p>
+    <h3>Le levier des taux directeurs</h3>
+    <div class="grid2">
+      <div class="tile"><span class="num">Taux bas ↓</span><span>Le crédit coûte moins cher, les ménages et les entreprises empruntent plus : l'économie est stimulée.</span></div>
+      <div class="tile"><span class="num">Taux hauts ↑</span><span>Le crédit coûte plus cher, on emprunte moins : l'inflation ralentit, l'économie aussi.</span></div>
+    </div>
+    <div class="box key"><b>À retenir</b><p>La BCE fixe les taux directeurs pour toute la zone euro. Son objectif : une inflation proche de <strong>2 %</strong>. Quand les taux directeurs bougent, les taux de crédit proposés en agence suivent.</p></div>
+
+    <h2><span class="n">3</span> Les différents types de banques</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Type</th><th>Principe</th><th>Ce qui la distingue</th><th>Exemples</th></tr></thead>
+      <tbody>
+        <tr><td>Universelle</td><td>Fait tous les métiers : épargne, crédit, assurance, marchés.</td><td>Grande taille, présence nationale et internationale.</td><td>BNP Paribas, Société Générale</td></tr>
+        <tr><td>Mutualiste</td><td>Les clients peuvent devenir <strong>sociétaires</strong> en achetant des parts sociales.</td><td>1 personne = 1 voix, ancrage local.</td><td>Crédit Agricole, Crédit Mutuel, BPCE</td></tr>
+        <tr><td>En ligne / néobanque</td><td>Tout se fait sur internet ou sur l'application.</td><td>Pas d'agence, frais réduits.</td><td>Boursorama, N26, Revolut</td></tr>
+        <tr><td>Spécialisée</td><td>Un seul métier précis.</td><td>Crédit à la consommation, auto, immobilier.</td><td>Cofidis, Cetelem, RCI Bank</td></tr>
+        <tr><td>Publique</td><td>Détenue par l'État, mission d'intérêt général.</td><td>Inclusion bancaire, objectif social.</td><td>La Banque Postale, Bpifrance</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid3">
+      <div class="tile"><span class="num">6</span><span>grands groupes : BNP Paribas, Société Générale, BPCE, Crédit Agricole, Crédit Mutuel-CIC, La Banque Postale.</span></div>
+      <div class="tile"><span class="num">≈ 80 %</span><span>des dépôts sont concentrés dans ces 6 groupes.</span></div>
+      <div class="tile"><span class="num">84 M</span><span>de comptes bancaires en France, presque un par habitant.</span></div>
+    </div>
+
+    <h2><span class="n">4</span> Qui surveille les banques ?</h2>
+    <p>La <strong>stabilité financière</strong>, c'est la capacité du système à continuer de fonctionner même en cas de choc. Sans elle : faillites en chaîne, crédit gelé, crise. La crise de 2008 (faillite de Lehman Brothers) l'a montré. D'où un contrôle à plusieurs niveaux.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Autorité</th><th>Ce qu'elle fait</th><th>Ce que ça change en agence</th></tr></thead>
+      <tbody>
+        <tr><td><abbr title="Banque centrale européenne">BCE</abbr></td><td>Fixe les taux directeurs, émet l'euro, supervise directement les grandes banques européennes, prête en dernier recours.</td><td>Les taux de crédit et d'épargne suivent ses décisions.</td></tr>
+        <tr><td>Banque de France</td><td>Stabilité financière, surendettement, fichiers nationaux, éducation financière.</td><td>Tu consultes ses fichiers (FCC, FICP) avant un crédit ou une carte.</td></tr>
+        <tr><td><abbr title="Autorité de contrôle prudentiel et de résolution">ACPR</abbr></td><td>Contrôle la solidité des banques et des assureurs, la protection des clients et la lutte anti-blanchiment.</td><td>Elle vérifie que tu respectes les règles de vente et de conformité.</td></tr>
+        <tr><td><abbr title="Autorité des marchés financiers">AMF</abbr></td><td>Protège l'épargne investie en produits financiers, contrôle l'information, sanctionne les abus de marché.</td><td>Elle encadre la vente d'OPCVM, d'ETF, de PEA… (et délivre la certification AMF).</td></tr>
+        <tr><td><abbr title="Haut Conseil de stabilité financière">HCSF</abbr></td><td>Présidé par le ministre de l'Économie, il prévient les risques pour tout le système.</td><td>Ses normes s'appliquent à chaque crédit immobilier : <strong>35 % d'endettement maximum</strong>, <strong>25 ans</strong> de durée (27 ans pour un achat dans le neuf en VEFA).</td></tr>
+        <tr><td>TRACFIN</td><td>Cellule de renseignement financier du ministère de l'Économie : reçoit et analyse les déclarations de soupçon.</td><td>Tu dois signaler toute opération suspecte (voir partie 5).</td></tr>
+        <tr><td>CNIL</td><td>Protège les données personnelles.</td><td>Les données clients ne s'utilisent que pour ce à quoi elles servent.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>L'Union bancaire européenne : le filet de sécurité d'après 2008</h3>
+    <div class="grid3">
+      <div class="tile"><b>MSU · Surveillance</b><span>La BCE supervise directement environ 120 grandes banques européennes.</span></div>
+      <div class="tile"><b>MRU · Résolution</b><span>Gérer la faillite d'une banque sans faire payer les contribuables.</span></div>
+      <div class="tile"><b>Garantie des dépôts</b><span>Une même protection de 100 000 € par client dans toute l'Europe.</span></div>
+    </div>
+    <h3>Le FGDR : la question que les clients posent souvent</h3>
+    <p>Le <strong>Fonds de garantie des dépôts et de résolution</strong> rembourse les clients si leur banque fait faillite.</p>
+    <div class="grid3">
+      <div class="tile"><span class="num">100 000 €</span><span>par client et par établissement.</span></div>
+      <div class="tile"><span class="num">500 000 €</span><span>temporairement, pour un dépôt lié à un événement de vie : vente d'un logement, héritage, mariage…</span></div>
+      <div class="tile"><span class="num">7 jours</span><span>ouvrables pour être remboursé.</span></div>
+    </div>
+    <div class="box ex"><b>En agence</b><p>Un client a 80 000 € sur son compte et s'inquiète d'une faillite. Tu lui expliques qu'il est sous le plafond de 100 000 € : il récupérerait la totalité, en 7 jours ouvrables.</p></div>
+
+    <h2><span class="n">5</span> Blanchiment et TRACFIN</h2>
+    <p>La <strong>LCB-FT</strong> (lutte contre le blanchiment de capitaux et le financement du terrorisme) oblige chaque banque à surveiller l'argent qui passe par ses comptes. Le <strong>blanchiment</strong>, c'est faire passer de l'argent d'origine illégale pour de l'argent propre.</p>
+    <div class="grid2">
+      <div class="tile"><b>KYC · Know Your Customer</b><span>Vérifier l'identité du client, sa situation, et l'origine des fonds, à l'ouverture puis tout au long de la relation.</span></div>
+      <div class="tile"><b>Déclaration de soupçon</b><span>Signaler à TRACFIN toute opération atypique, incohérente ou sans justification.</span></div>
+    </div>
+    <h3>Le circuit d'une déclaration</h3>
+    <div class="flow">
+      <div><b>1 · Détection</b><span>Tu repères une opération inhabituelle.</span></div>
+      <div><b>2 · Alerte interne</b><span>Tu la remontes au service conformité, selon la procédure de ta banque.</span></div>
+      <div><b>3 · Envoi à TRACFIN</b><span>La banque transmet la déclaration.</span></div>
+      <div><b>4 · Analyse</b><span>TRACFIN enquête.</span></div>
+      <div><b>5 · Justice</b><span>Si besoin, le dossier part au procureur.</span></div>
+    </div>
+    <div class="box warn"><b>Piège</b><p>On ne prévient <strong>jamais</strong> le client qu'une déclaration de soupçon a été faite à son sujet. C'est interdit par la loi.</p></div>
+    <h3>Signaux qui doivent t'alerter</h3>
+    <ul>
+      <li>Des dépôts d'espèces répétés juste sous un seuil de contrôle (le <strong>fractionnement</strong>).</li>
+      <li>Un virement important venant d'un pays à risque, sans contrat ni justificatif.</li>
+      <li>Des mouvements sans rapport avec les revenus ou le métier déclarés.</li>
+      <li>Un client qui refuse d'expliquer l'origine de ses fonds.</li>
+    </ul>
+    <div class="box exam"><b>À l'examen · Bloc 1</b><p>Un des livrables possibles de l'étude de cas est « l'analyse d'une opération potentiellement frauduleuse ». La méthode : comparer l'opération à la situation déclarée du client, nommer les signaux d'alerte, puis dire ce que tu fais (alerte interne, mise à jour du KYC), sans jamais alerter le client.</p></div>
+
+    <h2><span class="n">6</span> MiFID II et DSP2 : deux règles européennes</h2>
+    <h3>MiFID II : vendre un produit financier adapté</h3>
+    <p>Directive européenne qui protège l'investisseur. Avant tout conseil en placement, la banque doit connaître le client, être transparente sur les frais et risques, et prouver que le produit lui correspond.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Document</th><th>À quoi il sert</th><th>Quand</th></tr></thead>
+      <tbody>
+        <tr><td>Questionnaire MIF</td><td>Connaître les objectifs, l'expérience et la tolérance au risque du client.</td><td>Avant tout conseil, sans exception.</td></tr>
+        <tr><td>Profil investisseur</td><td>Classer le client : non professionnel, professionnel ou contrepartie éligible.</td><td>Signé par le client.</td></tr>
+        <tr><td>Rapport d'adéquation</td><td>Expliquer pourquoi ce produit est conseillé à ce client.</td><td>Remis après la recommandation.</td></tr>
+        <tr><td>DIC (ou KID)</td><td>Fiche produit standardisée : objectifs, risque de 1 à 7, frais, scénarios de performance.</td><td>Toujours <strong>avant</strong> la souscription.</td></tr>
+        <tr><td>Reporting annuel</td><td>Suivi des performances et des frais.</td><td>Chaque année.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key"><b>À retenir</b><p>Le client <strong>non professionnel</strong> est le plus protégé, pas le moins. La plupart de tes clients particuliers sont dans cette catégorie.</p></div>
+    <h3>DSP2 : sécuriser les paiements</h3>
+    <p>La deuxième directive sur les services de paiement (en vigueur depuis 2018) a trois effets :</p>
+    <ul>
+      <li><strong>L'authentification forte</strong> pour les paiements en ligne : 2 facteurs parmi 3.</li>
+      <li><strong>L'open banking</strong> : avec l'accord du client, des applications agréées peuvent lire ses comptes ou lancer des paiements (agrégateurs comme Bankin').</li>
+      <li><strong>Plus de droits pour le client</strong> : opposition plus simple, remboursement rapide d'une opération frauduleuse (au plus tard le jour ouvrable suivant le signalement).</li>
+    </ul>
+    <div class="grid3">
+      <div class="tile"><b>Ce que je sais</b><span>Mot de passe, code PIN.</span></div>
+      <div class="tile"><b>Ce que je possède</b><span>Smartphone, carte, boîtier.</span></div>
+      <div class="tile"><b>Ce que je suis</b><span>Empreinte, visage.</span></div>
+    </div>
+
+    <h2><span class="n">7</span> La déontologie du banquier</h2>
+    <div class="grid2">
+      <div class="tile"><b>Devoir d'information</b><span>Expliquer clairement le fonctionnement, les risques et les coûts de chaque produit.</span></div>
+      <div class="tile"><b>Devoir de conseil</b><span>Ne proposer que ce qui est adapté à la situation, aux besoins et aux objectifs du client, et en garder une trace écrite.</span></div>
+      <div class="tile"><b>Secret bancaire</b><span>Ne rien révéler sur les comptes, les opérations ou la vie du client, même à un proche, même par téléphone.</span></div>
+      <div class="tile"><b>Éthique</b><span>Pas de discrimination, pas de conflit d'intérêts, transparence y compris sur les défauts d'un produit.</span></div>
+    </div>
+    <p>Le secret bancaire a des <strong>exceptions prévues par la loi</strong> : un juge dans le cadre d'une enquête, TRACFIN (déclaration de soupçon), l'ACPR et l'AMF dans leurs contrôles, l'administration fiscale dans certains cas.</p>
+    <div class="box ex"><b>En agence</b><p>Quelqu'un appelle en disant être le fils d'un client et demande son solde. Tu refuses, et tu ne confirmes même pas que la personne est cliente. C'est le secret bancaire.</p></div>
+
+    <h2><span class="n">8</span> Cybersécurité et fraudes</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Attaque</th><th>Comment elle se présente</th></tr></thead>
+      <tbody>
+        <tr><td>Phishing</td><td>Un faux e-mail de « la banque » : « votre compte est bloqué, cliquez ici ».</td></tr>
+        <tr><td>Smishing</td><td>La même chose par SMS.</td></tr>
+        <tr><td>Vishing</td><td>Un appel : « bonjour, service sécurité de votre banque… ».</td></tr>
+        <tr><td>Ransomware</td><td>Un logiciel bloque le système informatique et réclame une rançon.</td></tr>
+        <tr><td>Usurpation d'identité</td><td>Quelqu'un se fait passer pour un client ou un collègue.</td></tr>
+        <tr><td>Fraude interne</td><td>Une erreur ou une malveillance d'un salarié de la banque.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Les défenses : l'authentification forte (DSP2), 3D Secure, la formation des équipes, et l'<strong><abbr title="Agence nationale de la sécurité des systèmes d'information">ANSSI</abbr></strong> au niveau national.</p>
+    <div class="box key"><b>À retenir</b><p>Une banque ne demande <strong>jamais</strong> un mot de passe ou un code par e-mail, SMS ou téléphone. Tu ne communiques jamais tes identifiants, même à un « service informatique interne ».</p></div>
+
+    <h2><span class="n">9</span> Fiche mémoire</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>À savoir par cœur</th></tr></thead>
+      <tbody>
+        <tr><td>Marge nette d'intérêt</td><td>Intérêts reçus des emprunteurs − intérêts versés aux épargnants.</td></tr>
+        <tr><td>EURIBOR</td><td>Taux auquel les banques européennes se prêtent entre elles.</td></tr>
+        <tr><td>Objectif d'inflation BCE</td><td class="num">≈ 2 %</td></tr>
+        <tr><td>FGDR</td><td class="num">100 000 € · 7 jours ouvrables</td></tr>
+        <tr><td>Normes HCSF</td><td class="num">35 % d'endettement · 25 ans (27 en VEFA)</td></tr>
+        <tr><td>Qui fait quoi</td><td>BCE = taux · ACPR = banques et assureurs · AMF = marchés · Banque de France = surendettement et fichiers · TRACFIN = soupçons.</td></tr>
+        <tr><td>MiFID II</td><td>Questionnaire avant tout conseil · DIC avant la souscription.</td></tr>
+        <tr><td>Authentification forte</td><td>2 facteurs sur 3 : savoir, posséder, être.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="n">10</span> Quiz</h2>
+    <div class="quiz">
+      <div class="q"><p>1. Comment une banque gagne-t-elle de l'argent avec ses crédits ?</p><div class="opts">
+        <button>Elle crée des billets à chaque prêt</button>
+        <button data-ok="1">Les intérêts qu'elle reçoit sont plus élevés que ceux qu'elle verse</button>
+        <button>Grâce au FGDR</button></div>
+        <p class="why">C'est la marge nette d'intérêt : intérêts débiteurs perçus − intérêts créditeurs versés.</p></div>
+      <div class="q"><p>2. Qui fixe les taux directeurs de la zone euro ?</p><div class="opts">
+        <button>La Banque de France</button><button>L'ACPR</button><button data-ok="1">La BCE</button></div>
+        <p class="why">La BCE mène la politique monétaire de toute la zone euro.</p></div>
+      <div class="q"><p>3. Qui instruit les dossiers de surendettement ?</p><div class="opts">
+        <button data-ok="1">La Banque de France</button><button>L'AMF</button><button>TRACFIN</button></div>
+        <p class="why">C'est une mission de la Banque de France, qui tient aussi le FICP.</p></div>
+      <div class="q"><p>4. Un client a 130 000 € dans une banque qui fait faillite. Combien le FGDR lui garantit-il, sans événement de vie particulier ?</p><div class="opts">
+        <button>130 000 €</button><button data-ok="1">100 000 €</button><button>500 000 €</button></div>
+        <p class="why">100 000 € par client et par banque. Le plafond de 500 000 € ne vaut que temporairement pour certains événements de vie.</p></div>
+      <div class="q"><p>5. Un client dépose 9 500 € en espèces chaque semaine depuis trois semaines, sans explication. Que fais-tu ?</p><div class="opts">
+        <button>Rien, chaque dépôt est sous 10 000 €</button><button>Tu lui dis que tu vas le signaler</button><button data-ok="1">Tu fais une alerte interne pour une déclaration à TRACFIN</button></div>
+        <p class="why">C'est du fractionnement, un signal classique. Et on ne prévient jamais le client.</p></div>
+      <div class="q"><p>6. Quand le DIC doit-il être remis au client ?</p><div class="opts">
+        <button data-ok="1">Avant la souscription</button><button>Après la souscription</button><button>Seulement s'il le demande</button></div>
+        <p class="why">C'est une obligation de MiFID II : le client doit pouvoir comparer avant de s'engager.</p></div>
+      <div class="q"><p>7. Quel client est le plus protégé par MiFID II ?</p><div class="opts">
+        <button>La contrepartie éligible</button><button>Le client professionnel</button><button data-ok="1">Le client non professionnel</button></div>
+        <p class="why">Le non-professionnel a la protection maximale, car on suppose qu'il connaît moins les marchés.</p></div>
+      <div class="q"><p>8. Pour valider un paiement en ligne, l'authentification forte exige…</p><div class="opts">
+        <button>Un seul code envoyé par SMS</button><button data-ok="1">2 facteurs parmi « je sais », « je possède », « je suis »</button><button>Les 3 facteurs à chaque fois</button></div>
+        <p class="why">Deux facteurs de catégories différentes, par exemple le téléphone (je possède) et l'empreinte (je suis).</p></div>
+    </div>
+    <div class="score" id="score"><span class="mono">Score</span><b>0 / 8</b></div>
+
+    <h2><span class="n">11</span> Cas pratique</h2>
+    <details class="case">
+      <div><p><strong>Situation.</strong> Tu es en agence. Pour chacune de ces trois situations, le comportement est-il conforme à la déontologie ?</p>
+        <ol><li>Pour atteindre ses objectifs commerciaux, un collègue vend une assurance vie sans demander la situation financière du client.</li>
+        <li>Un client informe une conseillère que le PEL rapporte actuellement moins que d'autres livrets. Elle le confirme et lui présente les alternatives.</li>
+        <li>Un entrepreneur reçoit 50 000 € d'un pays à risque, sans aucun contrat commercial. Le conseiller attend de voir si ça se reproduit.</li></ol></div>
+      <summary>Voir le corrigé</summary>
+      <div class="sol">
+        <p><strong>1. Non conforme.</strong> Pas de découverte, pas de conseil personnalisé : c'est une vente forcée, contraire au devoir de conseil.</p>
+        <p><strong>2. Conforme.</strong> Elle respecte le devoir d'information en étant honnête, même si ce n'est pas le produit le plus rentable pour la banque.</p>
+        <p><strong>3. Non conforme.</strong> Origine des fonds inconnue et pays à risque : il faut faire une alerte interne tout de suite, sans attendre et sans prévenir le client.</p>
+      </div>
+    </details>
+
+    <nav class="pager" id="pager" aria-label="Chapitres"></nav>
+    <p class="src">Rédigé à partir de tes supports de la séance 1 (Système bancaire &amp; réglementation, cours et diaporama). Les chiffres sont ceux de tes supports 2026 : vérifie-les avant l&#39;examen s&#39;ils ont changé.</p>
+  </article>
+</div>
+<footer class="mono"><span>Bachelor Conseiller Financier · C11</span><a href="../matiere.html?id=techniques-produits-bancaires">Tous les chapitres</a></footer>
+<script src="../data/matieres.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

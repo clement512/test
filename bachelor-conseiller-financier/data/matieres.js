@@ -30,8 +30,8 @@ window.MATIERES = [
     titre: "Techniques et produits bancaires",
     resume: "Le système bancaire, le compte et ses règles, les moyens de paiement, l'épargne bancaire et le crédit à la consommation.",
     cours: [
-      "Le système bancaire",
-      "Les services et comptes bancaires",
+      { titre: "Le système bancaire", fichier: "cours/c11-01-systeme-bancaire.html", duree: "25 min" },
+      { titre: "Les services et comptes bancaires", fichier: "cours/c11-02-services-comptes.html", duree: "35 min" },
       "Les moyens de paiement",
       "L'épargne bancaire à vue",
       "L'épargne bancaire à terme",
