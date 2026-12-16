@@ -134,7 +134,7 @@ window.MATIERES = [
       { titre: "Les baux commerciaux, artisanaux et industriels", fichier: "cours/c33-09-baux-commerciaux.html", duree: "55 min" },
       { titre: "Les baux professionnels", fichier: "cours/c33-10-baux-professionnels.html", duree: "35 min" },
       { titre: "La copropriété", fichier: "cours/c33-11-copropriete.html", duree: "60 min" },
-      "La fiscalité immobilière",
+      { titre: "La fiscalité immobilière", fichier: "cours/c33-12-fiscalite-immobiliere.html", duree: "55 min" },
     ] },
 
   /* ---------------- TRANSVERSAL ---------------- */
