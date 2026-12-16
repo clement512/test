@@ -33,7 +33,7 @@ window.MATIERES = [
       { titre: "Le système bancaire", fichier: "cours/c11-01-systeme-bancaire.html", duree: "25 min" },
       { titre: "Les services et comptes bancaires", fichier: "cours/c11-02-services-comptes.html", duree: "35 min" },
       { titre: "Les moyens de paiement", fichier: "cours/c11-03-moyens-paiement.html", duree: "40 min" },
-      "L'épargne bancaire à vue",
+      { titre: "L'épargne bancaire à vue", fichier: "cours/c11-04-epargne-a-vue.html", duree: "40 min" },
       "L'épargne bancaire à terme",
       "Le prêt à la consommation",
       "Le compte professionnel",
