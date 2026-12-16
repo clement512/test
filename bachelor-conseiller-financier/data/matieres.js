@@ -129,7 +129,7 @@ window.MATIERES = [
       { titre: "L'acquisition d'un bien", fichier: "cours/c33-04-acquisition.html", duree: "50 min" },
       { titre: "Les sûretés", fichier: "cours/c33-05-suretes.html", duree: "45 min" },
       { titre: "La location nue à usage d'habitation", fichier: "cours/c33-06-location-nue.html", duree: "50 min" },
-      "La location meublée",
+      { titre: "La location meublée", fichier: "cours/c33-07-location-meublee.html", duree: "45 min" },
       "La location saisonnière",
       "Les baux commerciaux, artisanaux et industriels",
       "Les baux professionnels",
