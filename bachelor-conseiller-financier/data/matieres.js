@@ -124,7 +124,7 @@ window.MATIERES = [
     resume: "Le droit de propriété, l'achat, les différents baux, la copropriété et la fiscalité, pour conseiller un investissement immobilier.",
     cours: [
       { titre: "Le cadre juridique des activités immobilières", fichier: "cours/c33-01-cadre-juridique.html", duree: "50 min" },
-      "Le droit de propriété",
+      { titre: "Le droit de propriété", fichier: "cours/c33-02-droit-propriete.html", duree: "50 min" },
       "Les atteintes au droit de propriété",
       "L'acquisition d'un bien",
       "Les sûretés",
