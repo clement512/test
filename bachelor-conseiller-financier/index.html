@@ -13,21 +13,21 @@
 <body class="grain">
 <nav class="nav" aria-label="Navigation principale">
   <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
-  <ul><li><a href="index.html#matieres">Matières</a></li><li><a href="index.html#methode">Méthode</a></li><li><a href="index.html#progression">Progression</a></li></ul>
+  <ul><li><a href="index.html#matieres">Matières</a></li><li><a href="index.html#methode">Méthode</a></li><li><a href="index.html#certification">Examen</a></li></ul>
   <a class="btn" href="index.html#matieres">Réviser</a>
 </nav>
 
 <header class="hero" id="hero">
   <div id="hero-fallback" aria-hidden="true"><i></i></div>
-  <div class="hud mono"><span>Promotion 2026 — 2027</span><span class="r">Banque · Patrimoine · Finance</span></div>
+  <div class="hud mono"><span>Titre RNCP 39619 · Niveau 6</span><span class="r">483 heures · 3 blocs + tronc commun</span></div>
   <div class="inner">
     <div>
-      <p class="kicker mono" data-enter="1">Bachelor · Conseiller financier</p>
+      <p class="kicker mono" data-enter="1">Bachelor Conseiller Clientèle Banque &amp; Assurance</p>
       <h1 data-enter="2">Le conseil,<br><em>matière par matière.</em></h1>
     </div>
     <div class="side">
-      <p data-enter="3">Tous les cours du bachelor au même endroit, rangés, résumés et faciles à réviser. On ouvre une matière, on suit les cours dans l'ordre, on coche ce qui est vu.</p>
-      <div class="ctas" data-enter="4"><a class="btn" href="#matieres">Voir les matières</a><a class="btn ghost" href="#methode">Comment ça marche</a></div>
+      <p data-enter="3">Les 15 matières du titre Conseiller financier, rangées par bloc comme à l'examen. On ouvre une matière, on suit les chapitres dans l'ordre, on coche ce qui est vu.</p>
+      <div class="ctas" data-enter="4"><a class="btn" href="#matieres">Voir les matières</a><a class="btn ghost" href="#certification">L'examen</a></div>
       <span class="scroll-cue mono" data-enter="4"><i></i>Défiler</span>
     </div>
   </div>
@@ -36,16 +36,16 @@
 <section class="block" id="progression" aria-label="Progression">
   <div class="stats rv">
     <div class="stat"><b id="st-matieres">0</b><span class="mono">Matières</span></div>
-    <div class="stat"><b id="st-blocs">0</b><span class="mono">Blocs</span></div>
-    <div class="stat"><b id="st-cours">0</b><span class="mono">Cours</span></div>
-    <div class="stat"><b><span id="st-prog">0</span><small>%</small></b><span class="mono">Ma progression</span></div>
+    <div class="stat"><b id="st-chapitres">0</b><span class="mono">Chapitres</span></div>
+    <div class="stat"><b><span id="st-heures">0</span><small>h</small></b><span class="mono">De formation</span></div>
+    <div class="stat"><b><span id="st-prog">0</span><small>%</small></b><span class="mono">Ma progression</span><em class="mono sub" id="st-redige"></em></div>
   </div>
 </section>
 
 <section class="block" id="matieres" style="padding-top:0">
   <div class="head rv">
     <h2>Les <em>matières</em></h2>
-    <p>Chaque carte ouvre la matière et la liste de ses cours. La barre dorée montre ce que tu as déjà vu.</p>
+    <p id="bloc-title"></p>
   </div>
   <div class="tools rv">
     <div class="chips" id="chips" role="group" aria-label="Filtrer par bloc"></div>
@@ -53,6 +53,28 @@
       <input id="q" type="search" placeholder="Chercher une matière, un cours…" aria-label="Chercher"></label>
   </div>
   <div class="grid" id="grid"></div>
+</section>
+
+
+<section class="block cert" id="certification">
+  <div class="head rv"><h2>Le jour de <em>l'examen</em></h2><p>Trois blocs, évalués séparément. Un bloc est validé avec 80 % des critères de la grille, et il reste acquis à vie.</p></div>
+  <div class="exams">
+    <article class="exam rv"><span class="mono code">Bloc 1</span><h3>Gérer un client en banque ou assurance</h3>
+      <dl><dt>Étude de cas écrite</dt><dd>60 min</dd><dt>Jeu de rôle</dt><dd>10 min de préparation · 5 min face au jury</dd><dt>Restitution de l'étude de cas</dt><dd>10 min</dd><dt>Dossier professionnel</dt><dd>20 min dont 5 d'échange</dd></dl>
+      <p>Exemples de sujets : une proposition commerciale bancaire, un compte en difficulté, une opération qui semble frauduleuse, une proposition d'assurance.</p></article>
+    <article class="exam rv"><span class="mono code">Bloc 2</span><h3>Épargne et placements</h3>
+      <dl><dt>Étude de cas écrite</dt><dd>90 min</dd><dt>Jeu de rôle</dt><dd>10 min de préparation · 5 min face au jury</dd><dt>Restitution de l'étude de cas</dt><dd>10 min</dd><dt>Dossier professionnel</dt><dd>5 min</dd></dl>
+      <p>Exemples de sujets : une capacité d'épargne, un client en situation de handicap, un portefeuille de placements, un mix de rémunération.</p></article>
+    <article class="exam rv"><span class="mono code">Bloc 3</span><h3>Financement et investissement</h3>
+      <dl><dt>Étude de cas écrite</dt><dd>120 min</dd><dt>Restitution de l'étude de cas</dt><dd>20 min</dd></dl>
+      <p>Exemples de sujets : un prêt à court terme, le droit à l'oubli, un dossier de prêt, un prêt immobilier, le financement d'un professionnel.</p></article>
+  </div>
+  <div class="rules rv">
+    <div><b>Calculatrice financière</b><span>Casio FC-100V ou équivalente, à maîtriser avant l'examen.</span></div>
+    <div><b>Pas d'IA, pas de copier-coller</b><span>Internet et les cours sont permis à l'écrit, mais pas les IA ni les messageries. La réponse doit être rédigée et argumentée.</span></div>
+    <div><b>La réglementation d'abord</b><span>Une règle mal appliquée suffit à faire échouer une épreuve.</span></div>
+    <div><b>Dossier professionnel</b><span>30 à 50 pages sur le modèle SOFTEC, clients anonymisés, envoyé au moins 5 jours avant l'oral.</span></div>
+  </div>
 </section>
 
 <section class="block method" id="methode">
