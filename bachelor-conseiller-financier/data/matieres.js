@@ -132,7 +132,7 @@ window.MATIERES = [
       { titre: "La location meublée", fichier: "cours/c33-07-location-meublee.html", duree: "45 min" },
       { titre: "La location saisonnière", fichier: "cours/c33-08-location-saisonniere.html", duree: "45 min" },
       { titre: "Les baux commerciaux, artisanaux et industriels", fichier: "cours/c33-09-baux-commerciaux.html", duree: "55 min" },
-      "Les baux professionnels",
+      { titre: "Les baux professionnels", fichier: "cours/c33-10-baux-professionnels.html", duree: "35 min" },
       "La copropriété",
       "La fiscalité immobilière",
     ] },
