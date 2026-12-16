@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les moyens de paiement — C11 · Bachelor Conseiller Financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/cours.css">
+</head>
+<body class="grain" data-matiere="techniques-produits-bancaires" data-index="2">
+<div class="progress-top"></div>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="../index.html#matieres">Matières</a></li><li><a href="../matiere.html?id=techniques-produits-bancaires">C11</a></li><li><a href="../index.html#certification">Examen</a></li></ul>
+  <button class="btn" data-done>J'ai terminé ce chapitre</button>
+</nav>
+<header class="c-head">
+  <a class="back mono" href="../matiere.html?id=techniques-produits-bancaires">← C11 · Techniques et produits bancaires</a>
+  <p class="kicker mono" data-enter="1">Chapitre 03</p>
+  <h1 data-enter="2">Les moyens <em>de paiement</em></h1>
+  <div class="meta mono" data-enter="3"><span>Lecture <b>40 min</b></span><span>Bloc <b>1</b></span><span>Quiz <b>10 questions</b></span></div>
+  <span class="big" aria-hidden="true">03</span>
+</header>
+<div class="c-layout">
+  <aside class="toc" aria-label="Sommaire du chapitre"><p class="mono">Sommaire</p><ol id="toc-list"></ol><button class="btn done" data-done>J'ai terminé ce chapitre</button></aside>
+  <article class="c">
+    <p class="lead">Chèque, carte, virement, téléphone… Un client ne choisit pas un moyen de paiement au hasard, et toi non plus quand tu le lui proposes. Pour chacun, pose-toi toujours les mêmes quatre questions : <strong>de quoi le client a-t-il besoin, quel est son risque, a-t-il droit à ce moyen, et comment le sécuriser ?</strong></p>
+
+    <div class="essentiel">
+      <b class="mono" style="color:var(--gold);font-size:.7rem;letter-spacing:.16em">L'essentiel en 30 secondes</b>
+      <ol>
+        <li><span>Le <strong>chèque</strong> est payable dès qu'il est présenté : l'argent doit être sur le compte. Sans provision, le client risque l'<strong>interdiction bancaire</strong> (FCC).</span></li>
+        <li><span>La <strong>carte</strong> se choisit selon le profil : autorisation systématique pour un client fragile, débit différé pour un client qui gère bien.</span></li>
+        <li><span>Carte perdue ou opération inconnue : <strong>opposition immédiate</strong>. Une opération non autorisée est remboursée au plus tard à la <strong>fin du premier jour ouvrable</strong>.</span></li>
+        <li><span>Prélèvement : <strong>8 semaines</strong> pour se faire rembourser un prélèvement autorisé, <strong>13 mois</strong> s'il n'était pas autorisé.</span></li>
+        <li><span>La banque ne demande <strong>jamais</strong> un code, un mot de passe ou un virement vers un « compte sécurisé ».</span></li>
+      </ol>
+    </div>
+
+    <h2><span class="n">1</span> Le chèque</h2>
+    <p>Un chèque, c'est un <strong>ordre écrit</strong> : le titulaire du compte (le <strong>tireur</strong>) demande à sa banque (le <strong>tiré</strong>) de payer une somme à quelqu'un (le <strong>bénéficiaire</strong>). Il est payable <strong>à vue</strong> : dès qu'il est présenté, même si la date écrite dessus est plus tardive. L'argent (la <strong>provision</strong>) doit donc être là dès la signature et jusqu'à l'encaissement.</p>
+    <div class="grid3">
+      <div class="tile"><b>Le tireur</b><span>Celui qui signe le chèque et dont le compte est débité.</span></div>
+      <div class="tile"><b>Le tiré</b><span>La banque du tireur, qui paie.</span></div>
+      <div class="tile"><b>Le bénéficiaire</b><span>Celui qui reçoit l'argent.</span></div>
+    </div>
+    <h3>Ce qui doit figurer sur le chèque</h3>
+    <ul>
+      <li>Le mot « chèque » et le nom de la banque qui paie (déjà imprimés).</li>
+      <li>La <strong>somme en chiffres et en lettres</strong>.</li>
+      <li>Le <strong>lieu et la date</strong> d'émission, et le lieu de paiement.</li>
+      <li>Le nom du bénéficiaire.</li>
+      <li>La <strong>signature manuscrite</strong> du titulaire ou de son mandataire. Sans signature, le chèque ne vaut rien.</li>
+    </ul>
+    <div class="box key"><b>À retenir</b><p>Un chèque émis en France métropolitaine peut être encaissé pendant <strong>1 an et 8 jours</strong>. Passé ce délai, le bénéficiaire ne peut plus le déposer.</p></div>
+    <div class="box warn"><b>Attention, tes supports se contredisent</b><p>La synthèse du diaporama parle d'un « délai de 210 jours » pour le chèque : ce chiffre ne correspond à aucune règle du cours écrit. Retiens <strong>1 an et 8 jours</strong>.</p></div>
+
+    <h3>Délivrer un chéquier</h3>
+    <p>La banque <strong>n'est pas obligée</strong> de donner un chéquier. Elle peut le refuser, mais doit expliquer pourquoi. Avant de remettre un premier chéquier, elle <strong>consulte le FCC</strong> : un client interdit bancaire ne peut pas en recevoir.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Tu vérifies</th><th>Pour quoi faire</th></tr></thead>
+      <tbody>
+        <tr><td>Identité et capacité</td><td>Savoir qui signe, avec quels pouvoirs (procuration, tutelle, mineur).</td></tr>
+        <tr><td>Le compte</td><td>Regarder le solde, les incidents passés, l'usage prévu.</td></tr>
+        <tr><td>Le FCC</td><td>Repérer une interdiction d'émettre des chèques.</td></tr>
+        <tr><td>L'adresse</td><td>Envoyer le chéquier en sécurité (recommandé) ou le remettre en main propre.</td></tr>
+        <tr><td>L'information</td><td>Expliquer la provision, la signature, la conservation du chéquier et ce qui se passe en cas d'incident.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Le parcours d'un chèque</h3>
+    <div class="flow">
+      <div><b>Remise</b><span>Le bénéficiaire dépose le chèque à sa banque.</span></div>
+      <div><b>Compensation</b><span>Sa banque l'envoie dans le circuit interbancaire.</span></div>
+      <div><b>Contrôle</b><span>La banque du tireur vérifie le chèque et la provision.</span></div>
+      <div><b>Paiement ou rejet</b><span>Le compte du bénéficiaire est crédité « sous réserve d'encaissement ».</span></div>
+    </div>
+    <p>« Sous réserve d'encaissement » veut dire que le crédit peut être annulé si le chèque revient impayé. Il n'existe pas de délai légal unique au bout duquel le crédit devient définitif : cela dépend de la banque et du contrat.</p>
+
+    <h3>Le chèque sans provision</h3>
+    <p>Si le compte n'est pas assez approvisionné, la banque doit d'abord <strong>prévenir le client</strong> (lettre d'information) avant de rejeter le chèque, sauf si c'est impossible. Si elle le rejette, le client devient <strong>interdit bancaire</strong> : il est inscrit au FCC et ne peut plus émettre de chèques, sur tous ses comptes, pendant <strong>5 ans au plus</strong>. Il doit rendre ses chéquiers.</p>
+    <div class="grid2">
+      <div class="tile"><span class="num">30 €</span><span>frais maximum pour un chèque rejeté de 50 € ou moins.</span></div>
+      <div class="tile"><span class="num">50 €</span><span>frais maximum pour un chèque rejeté de plus de 50 €.</span></div>
+    </div>
+    <p>Ces plafonds couvrent tout : la lettre d'information, le rejet et les frais de dossier.</p>
+    <h3>Sortir de l'interdiction</h3>
+    <p>Le client peut <strong>régulariser</strong> à tout moment, et l'interdiction est alors levée avant les 5 ans. Trois façons de faire :</p>
+    <ol class="etapes">
+      <li>Approvisionner le compte et demander au bénéficiaire de représenter le chèque.</li>
+      <li>Payer directement le bénéficiaire et récupérer le chèque.</li>
+      <li>Bloquer la somme sur le compte (provision bloquée) pour payer le chèque quand il sera représenté.</li>
+    </ol>
+    <h3>Faire opposition à un chèque</h3>
+    <p>On ne peut faire opposition à un chèque que pour quatre motifs prévus par la loi : <strong>perte</strong>, <strong>vol</strong>, <strong>utilisation frauduleuse</strong>, ou procédure collective (redressement, liquidation) du <strong>bénéficiaire</strong>. Le client confirme ensuite par écrit.</p>
+    <div class="box ex"><b>En agence</b><p>Un client veut faire opposition au chèque donné à son plombier, parce que la fuite n'est pas réparée. Tu refuses : un litige commercial n'est <strong>pas</strong> un motif légal. Faire opposition pour une autre raison est illégal et expose le client à des sanctions. Il doit régler le litige avec le plombier.</p></div>
+
+    <h2><span class="n">2</span> Les fichiers FCC et FICP</h2>
+    <p>Deux fichiers de la Banque de France reviennent sans cesse dans ce chapitre. Ne les confonds pas.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th></th><th>FCC</th><th>FICP</th></tr></thead>
+      <tbody>
+        <tr><td>Nom complet</td><td>Fichier central des chèques</td><td>Fichier des incidents de remboursement des crédits aux particuliers</td></tr>
+        <tr><td>Ce qu'il recense</td><td>Chèques sans provision, et retraits de carte décidés par une banque après un usage abusif.</td><td>Crédits non remboursés et dossiers de surendettement.</td></tr>
+        <tr><td>Durée</td><td>5 ans au plus, levé à la régularisation.</td><td>5 ans pour un incident de remboursement ; pour un surendettement, le temps de la mesure (7 ans au plus).</td></tr>
+        <tr><td>Quand le consulter</td><td>Avant de délivrer un chéquier.</td><td>Avant d'accorder la plupart des crédits.</td></tr>
+        <tr><td>Ce qu'il n'empêche pas</td><td colspan="2">Ni l'un ni l'autre n'interdit d'<strong>ouvrir un compte</strong> ou un livret.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key"><b>À retenir</b><p><strong>FCC = chèques</strong> (et certaines cartes). <strong>FICP = crédits</strong> (et surendettement). Un client peut consulter lui-même son inscription auprès de la Banque de France.</p></div>
+    <div class="box warn"><b>Attention, tes supports se contredisent</b><p>Le diaporama dit qu'il faut consulter le FICP avant de délivrer une carte. Le cours écrit corrige : le FICP est obligatoire avant un <strong>crédit</strong>, pas pour une simple carte de paiement. Il le devient si la carte est liée à un crédit renouvelable.</p></div>
+    <p>Consulter ces fichiers n'est permis que pour un motif professionnel, par une personne habilitée. Le faire par curiosité, c'est violer le secret bancaire.</p>
+
+    <h2><span class="n">3</span> La carte bancaire</h2>
+    <h3>Quelle carte pour quel client ?</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Carte</th><th>Comment elle marche</th><th>Pour qui</th></tr></thead>
+      <tbody>
+        <tr><td>Carte de retrait</td><td>Retraits au distributeur seulement, pas de paiement chez les commerçants.</td><td>Mineur, besoin très limité.</td></tr>
+        <tr><td>Autorisation systématique</td><td>Chaque opération est vérifiée : si le solde ne suffit pas, elle est refusée.</td><td>Client fragile, jeune, budget à surveiller.</td></tr>
+        <tr><td>Débit immédiat</td><td>Chaque achat est débité au fil de l'eau.</td><td>Usage courant, la plupart des clients.</td></tr>
+        <tr><td>Débit différé</td><td>Les achats du mois sont débités en une fois, à une date fixe.</td><td>Revenus réguliers, compte bien géré.</td></tr>
+        <tr><td>Prépayée</td><td>On ne dépense que ce qu'on a chargé dessus.</td><td>Adolescent, voyageur, budget fixé.</td></tr>
+        <tr><td>Haut de gamme (premium)</td><td>Plafonds élevés, assurances et assistance renforcées.</td><td>Grand voyageur, revenus élevés.</td></tr>
+        <tr><td>Carte liée à un crédit</td><td>Le client choisit de payer comptant ou à crédit (crédit renouvelable).</td><td>Client informé, dont on a vérifié la solvabilité.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key"><b>À retenir</b><p>Une carte premium n'est pas qu'un moyen de paiement. Si tu la vends pour ses assurances, explique-les avec leurs <strong>conditions et exclusions</strong>. Une carte liée à un crédit renouvelable oblige à informer et mettre en garde comme pour un crédit.</p></div>
+
+    <h3>Délivrer et activer une carte</h3>
+    <ol class="etapes">
+      <li>Vérifier l'identité, la capacité et les pouvoirs du demandeur.</li>
+      <li>Analyser le besoin, les revenus, les habitudes et le risque d'incident.</li>
+      <li>Choisir le type de carte, le mode de débit et les plafonds de retrait et de paiement.</li>
+      <li>Remettre la carte en agence ou l'envoyer. Le code secret est envoyé <strong>séparément</strong>, jamais avec la carte.</li>
+      <li>Expliquer l'activation (premier retrait ou paiement avec code), le sans-contact, le paiement en ligne et l'application.</li>
+      <li>Rappeler comment protéger le code et quoi faire en cas de perte ou de fraude.</li>
+    </ol>
+
+    <h2><span class="n">4</span> Perte, vol, fraude : l'opposition</h2>
+    <p>L'opposition bloque définitivement la carte. On la fait en cas de <strong>perte, vol, détournement ou utilisation frauduleuse</strong>, le plus vite possible, à tout moment (numéro accessible 24 h/24). Elle est <strong>gratuite</strong>.</p>
+    <div class="grid2">
+      <div class="tile"><b>Blocage temporaire</b><span>Dans l'application, réversible. Utile si le client pense avoir juste égaré sa carte chez lui.</span></div>
+      <div class="tile"><b>Opposition</b><span>Définitive, la carte est remplacée. Obligatoire dès qu'il y a un risque réel de fraude.</span></div>
+    </div>
+    <h3>Ce que tu fais en agence</h3>
+    <ol class="etapes">
+      <li><strong>Sécuriser</strong> : faire opposition tout de suite.</li>
+      <li><strong>Vérifier</strong> les dernières opérations avec le client.</li>
+      <li><strong>Enregistrer</strong> la déclaration et donner le numéro d'opposition au client.</li>
+      <li><strong>Informer</strong> sur la contestation et le remboursement.</li>
+      <li><strong>Remplacer</strong> la carte et proposer une solution en attendant (retrait au guichet, carte temporaire selon la banque).</li>
+    </ol>
+    <h3>Qui paie quoi ?</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Situation</th><th>Ce que supporte le client</th></tr></thead>
+      <tbody>
+        <tr><td>Opérations faites <strong>après</strong> l'opposition</td><td>Rien.</td></tr>
+        <tr><td>Avant l'opposition, perte ou vol, opération faite avec le code</td><td>Une franchise de <strong>50 €</strong> au plus.</td></tr>
+        <tr><td>Avant l'opposition, opération faite sans le code (sans-contact, en ligne) ou carte copiée</td><td>Rien.</td></tr>
+        <tr><td>Fraude du client ou <strong>négligence grave</strong> prouvée par la banque</td><td>Tout, sans plafond.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Le client a jusqu'à <strong>13 mois</strong> pour contester une opération qu'il n'a pas autorisée. La banque doit le rembourser <strong>immédiatement, et au plus tard à la fin du premier jour ouvrable</strong> suivant la contestation, sauf si elle a de bonnes raisons de soupçonner une fraude du client.</p>
+    <div class="box ex"><b>Posture en agence</b><p>N'accuse jamais un client de négligence. Recueille les faits, explique la procédure, transmets au service fraude. C'est à la banque de <strong>prouver</strong> la négligence grave, pas au client de prouver sa bonne foi.</p></div>
+
+    <h2><span class="n">5</span> Côté commerçant : le contrat carte</h2>
+    <p>Pour accepter la carte, le commerçant signe un <strong>contrat d'acceptation</strong> avec sa banque. Ce contrat fixe le terminal de paiement (TPE), les commissions, les règles de sécurité et la façon de transmettre les paiements.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>Ce que c'est</th></tr></thead>
+      <tbody>
+        <tr><td>Commission commerçant</td><td>Ce que le commerçant paie à sa banque sur chaque paiement par carte.</td></tr>
+        <tr><td>Commission d'interchange</td><td>La part reversée à la banque du porteur. Plafonnée dans l'UE à <strong>0,2 %</strong> pour une carte de débit et <strong>0,3 %</strong> pour une carte de crédit de particulier.</td></tr>
+        <tr><td>TPE</td><td>Le terminal qui lit la carte ou le téléphone.</td></tr>
+        <tr><td>Paiement en ligne</td><td>Sécurisé par 3-D Secure et, sauf exemption, par l'authentification forte.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="calc">
+      <div><span>Exemple</span><span>Un client paie 80 € avec sa carte de débit</span></div>
+      <div><span>Plafond</span><code>80 × 0,2 % = 0,16 €</code></div>
+      <div><span>Résultat</span><code class="res">L'interchange ne peut pas dépasser 16 centimes</code></div>
+    </div>
+    <div class="box warn"><b>Attention, tes supports se contredisent</b><p>Le diaporama parle d'un « seuil minimum légal » d'acceptation. Il n'y en a pas : c'est le <strong>commerçant</strong> qui peut fixer un montant minimum, à condition de l'afficher clairement et de respecter son contrat.</p></div>
+
+    <h2><span class="n">6</span> Virement, prélèvement et TIP</h2>
+    <p>La zone <strong>SEPA</strong> (espace unique de paiement en euros) regroupe l'Union européenne et quelques pays voisins. Un virement ou un prélèvement en euros y fonctionne comme en France.</p>
+    <h3>Le virement : c'est le payeur qui envoie</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Type</th><th>Délai</th><th>À savoir</th></tr></thead>
+      <tbody>
+        <tr><td>Standard</td><td>Au plus tard 1 jour ouvré après l'ordre.</td><td>Peut être ponctuel, programmé ou permanent.</td></tr>
+        <tr><td>Instantané</td><td>Moins de 10 secondes, 24 h/24, 7 j/7.</td><td>Ne peut pas coûter plus cher qu'un virement standard.</td></tr>
+        <tr><td>Hors SEPA</td><td>Variable selon le pays et la devise.</td><td>Frais et contrôles plus importants.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Depuis 2025, le règlement européen sur le virement instantané oblige les banques de la zone euro à savoir le recevoir et l'envoyer, au même prix qu'un virement classique. Avant chaque virement, la banque doit aussi <strong>vérifier que le nom du bénéficiaire correspond à l'IBAN</strong> et prévenir le client si ce n'est pas le cas.</p>
+    <div class="box key"><b>À retenir</b><p>Un virement instantané part en quelques secondes : il est presque impossible de le rattraper. Si l'alerte « le nom ne correspond pas » s'affiche, le client doit s'arrêter et vérifier.</p></div>
+    <h3>Le prélèvement : c'est le créancier qui prend</h3>
+    <p>Le client signe un <strong>mandat</strong> qui autorise un créancier (fournisseur d'énergie, opérateur, assureur…) à débiter son compte. Ensuite, c'est le créancier qui déclenche les débits.</p>
+    <div class="grid2">
+      <div class="tile"><span class="num">8 semaines</span><span>pour se faire rembourser un prélèvement <strong>autorisé</strong>, sans avoir à se justifier.</span></div>
+      <div class="tile"><span class="num">13 mois</span><span>pour contester un prélèvement <strong>non autorisé</strong> (pas de mandat valable).</span></div>
+    </div>
+    <p>Le client peut aussi demander à sa banque de bloquer tous les prélèvements d'un créancier, ou de n'accepter que ceux de créanciers qu'il a choisis.</p>
+    <h3>Le TIP SEPA</h3>
+    <p>Le titre interbancaire de paiement est joint à une facture. Le client le signe pour autoriser ce paiement-là, une seule fois. Il est de moins en moins utilisé, remplacé par le prélèvement, le virement et le paiement en ligne.</p>
+
+    <h2><span class="n">7</span> Paiement mobile et objets connectés</h2>
+    <p>Quand le client enregistre sa carte dans son téléphone, le vrai numéro de carte est remplacé par un <strong>jeton</strong> (c'est la <strong>tokenisation</strong>). Le commerçant ne voit pas le numéro réel. Le paiement est validé par le code du téléphone, l'empreinte ou le visage.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Solution</th><th>Principe</th><th>Point de sécurité</th></tr></thead>
+      <tbody>
+        <tr><td>Portefeuille mobile (Apple Pay, Google Wallet…)</td><td>Paiement sans contact (NFC) en magasin, parfois en ligne.</td><td>Jeton et verrouillage du téléphone.</td></tr>
+        <tr><td>Montre connectée</td><td>Même principe que le téléphone.</td><td>Code de la montre.</td></tr>
+        <tr><td>QR code</td><td>On scanne un code pour lancer le paiement.</td><td>Vérifier le bénéficiaire : un faux QR code peut être collé par-dessus le vrai.</td></tr>
+        <tr><td>Paiement entre particuliers (Wero, Lydia…)</td><td>Envoyer de l'argent avec un numéro de téléphone.</td><td>Ne jamais envoyer à un inconnu sur simple demande.</td></tr>
+        <tr><td>Biométrie</td><td>Empreinte ou visage pour valider.</td><td>Un facteur d'authentification, pas une garantie absolue.</td></tr>
+      </tbody>
+    </table></div>
+    <p>En France, un paiement sans contact par carte peut se faire <strong>sans code jusqu'à 50 €</strong>. Le terminal redemande le code de temps en temps, par sécurité.</p>
+    <div class="box warn"><b>Mise à jour par rapport à ton diaporama</b><p>Paylib, cité dans le diaporama, a été remplacé en France par <strong>Wero</strong>, la solution des banques européennes, à partir de 2024. Et Sumeria est le nouveau nom de la banque en ligne de Lydia, pas un acheteur de Lydia.</p></div>
+
+    <h2><span class="n">8</span> Banque en ligne et authentification forte</h2>
+    <h3>Ce que le client peut faire seul dans l'application</h3>
+    <div class="grid2">
+      <div class="tile"><b>Suivre</b><span>Solde et opérations en temps réel, comptes d'autres banques (agrégation).</span></div>
+      <div class="tile"><b>Payer</b><span>Virements standard ou instantanés, ajout de bénéficiaires.</span></div>
+      <div class="tile"><b>Piloter sa carte</b><span>Plafonds temporaires, sans-contact, paiement en ligne, blocage, opposition.</span></div>
+      <div class="tile"><b>Être alerté</b><span>Solde bas, chaque paiement, prélèvement à venir, opération suspecte.</span></div>
+    </div>
+    <p>Les <strong>alertes</strong> évitent des incidents et rassurent le client : propose-les à chaque entretien.</p>
+    <div class="box ex"><b>Conseil en agence</b><p>Fais une démonstration de l'application avec le client, sur son téléphone, mais <strong>sans jamais</strong> lui demander son mot de passe ni taper ses codes à sa place.</p></div>
+    <h3>L'authentification forte</h3>
+    <p>Imposée par la directive européenne DSP2 pour accéder au compte à distance et payer en ligne. Le client prouve qui il est avec <strong>au moins deux éléments de catégories différentes</strong> :</p>
+    <div class="grid3">
+      <div class="tile"><b>Ce qu'il sait</b><span>Mot de passe, code secret.</span></div>
+      <div class="tile"><b>Ce qu'il possède</b><span>Téléphone enregistré, carte, boîtier.</span></div>
+      <div class="tile"><b>Ce qu'il est</b><span>Empreinte, visage, voix.</span></div>
+    </div>
+    <p>Un mot de passe plus un code secret, c'est deux éléments de la <strong>même</strong> catégorie : ce n'est pas une authentification forte.</p>
+    <div class="box warn"><b>Attention au piège des 30 €</b><p>Le diaporama laisse penser qu'en dessous de 30 € un paiement en ligne échappe toujours à l'authentification forte. En réalité, 30 € est un seuil où la banque <strong>peut</strong> s'en dispenser, dans certaines limites. Elle peut toujours la demander.</p></div>
+
+    <h2><span class="n">9</span> Crypto-actifs et euro numérique</h2>
+    <h3>Les crypto-actifs</h3>
+    <p>Bitcoin, Ether… ne sont ni une monnaie légale ni un dépôt bancaire. Leur valeur peut s'effondrer, et ils ne sont <strong>pas couverts par le FGDR</strong> (la garantie de 100 000 € ne joue pas).</p>
+    <ul>
+      <li>Le règlement européen <strong>MiCA</strong> encadre les émetteurs et les prestataires. En France, la période de transition s'est terminée le <strong>1<sup>er</sup> juillet 2026</strong> : un prestataire doit désormais avoir l'agrément MiCA pour continuer.</li>
+      <li>Fiscalité d'un particulier : si le total de ses ventes dans l'année ne dépasse pas <strong>305 €</strong>, il n'est pas imposé. Au-delà, la plus-value est taxée au prélèvement forfaitaire unique, soit <strong>31,4 %</strong> en 2026 selon ton diaporama.</li>
+    </ul>
+    <div class="box ex"><b>Ton rôle</b><p>Expliquer les risques, vérifier que le client passe par un prestataire autorisé (liste de l'AMF), et ne jamais présenter un crypto-actif comme un placement sûr.</p></div>
+    <h3>L'euro numérique</h3>
+    <p>C'est un projet de la BCE : une version numérique des billets, émise par la banque centrale, qui viendrait <strong>s'ajouter</strong> aux espèces, pas les remplacer. En 2026, il <strong>n'existe pas encore</strong> pour le public. La BCE vise une première émission possible en <strong>2029</strong>, si le texte européen est adopté, avec un test envisagé à partir de fin 2027.</p>
+    <div class="box warn"><b>Attention, tes supports se contredisent</b><p>Le diaporama parle d'une « phase pilote 2025-2026 ». Le cours écrit, plus récent, corrige : en 2026, l'euro numérique est encore un <strong>projet en préparation</strong>.</p></div>
+
+    <h2><span class="n">10</span> Fraudes : les reconnaître et réagir</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Fraude</th><th>Par où elle arrive</th><th>Ce que veut l'escroc</th></tr></thead>
+      <tbody>
+        <tr><td>Hameçonnage (<em>phishing</em>)</td><td>E-mail</td><td>Te faire cliquer pour voler tes identifiants.</td></tr>
+        <tr><td><em>Smishing</em></td><td>SMS</td><td>Te faire ouvrir un lien ou appeler un faux numéro.</td></tr>
+        <tr><td><em>Vishing</em></td><td>Appel</td><td>Se faire passer pour la banque et obtenir un code.</td></tr>
+        <tr><td>Faux conseiller</td><td>Appel + application</td><td>Te faire valider toi-même un virement ou un nouveau bénéficiaire.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key"><b>À retenir, et à répéter aux clients</b><p>Une vraie banque ne demande <strong>jamais</strong> un code de validation, un mot de passe complet, ou de transférer son argent vers un « compte sécurisé ».</p></div>
+    <h3>Si le client s'est fait piéger</h3>
+    <ol class="etapes">
+      <li>Bloquer ou mettre en opposition les moyens de paiement touchés.</li>
+      <li>Changer les accès et sécuriser l'espace en ligne.</li>
+      <li>Lister et contester les opérations non autorisées.</li>
+      <li>Garder les preuves : SMS, e-mails, numéros, captures d'écran.</li>
+      <li>Signaler la fraude (cybermalveillance.gouv.fr, Perceval pour la carte) et porter plainte si besoin.</li>
+      <li>Noter l'entretien dans le dossier et transmettre au service fraude.</li>
+    </ol>
+    <div class="box exam"><b>À l'examen</b><p>La question qui revient : « le client sera-t-il remboursé ? ». La bonne réponse n'est ni oui ni non. Si le client n'a <strong>pas autorisé</strong> l'opération, il est remboursé sauf négligence grave prouvée. S'il l'a <strong>validée lui-même</strong> dans son application, la banque examinera s'il a été manipulé ou s'il a ignoré des alertes claires. Montre que tu connais la règle et que tu sais qu'elle dépend des faits.</p></div>
+
+    <h2><span class="n">11</span> Fiche mémoire</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>Repère 2026</th></tr></thead>
+      <tbody>
+        <tr><td>Validité d'un chèque</td><td class="num">1 an et 8 jours (métropole)</td></tr>
+        <tr><td>Chèque rejeté</td><td class="num">30 € si ≤ 50 € · 50 € au-delà</td></tr>
+        <tr><td>Interdiction bancaire</td><td class="num">5 ans max, levée à la régularisation</td></tr>
+        <tr><td>Opposition chèque</td><td class="num">Perte · vol · fraude · procédure collective du bénéficiaire</td></tr>
+        <tr><td>FCC / FICP</td><td class="num">Chèques (et cartes) / crédits (et surendettement)</td></tr>
+        <tr><td>Franchise carte avant opposition</td><td class="num">50 € max · 0 € sans code ou après opposition</td></tr>
+        <tr><td>Contestation carte</td><td class="num">13 mois · remboursement fin du 1<sup>er</sup> jour ouvrable</td></tr>
+        <tr><td>Interchange</td><td class="num">0,2 % débit · 0,3 % crédit</td></tr>
+        <tr><td>Virement instantané</td><td class="num">&lt; 10 s · 24 h/24 · même prix que le standard</td></tr>
+        <tr><td>Prélèvement</td><td class="num">8 semaines (autorisé) · 13 mois (non autorisé)</td></tr>
+        <tr><td>Sans contact sans code</td><td class="num">50 €</td></tr>
+        <tr><td>Authentification forte</td><td class="num">2 éléments de 2 catégories différentes</td></tr>
+        <tr><td>Crypto-actifs</td><td class="num">Pas de FGDR · exonération ≤ 305 € de ventes / an</td></tr>
+        <tr><td>Euro numérique</td><td class="num">Projet · émission visée en 2029</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="n">12</span> Quiz</h2>
+    <div class="quiz">
+      <div class="q"><p>1. Un client a daté son chèque du mois prochain. Le bénéficiaire peut-il l'encaisser dès aujourd'hui ?</p><div class="opts">
+        <button>Non, il doit attendre la date écrite</button><button data-ok="1">Oui, le chèque est payable à vue</button><button>Seulement avec l'accord de la banque</button></div>
+        <p class="why">Le chèque est payable dès sa présentation, quelle que soit la date inscrite.</p></div>
+      <div class="q"><p>2. Un client veut faire opposition à un chèque car le produit acheté est défectueux.</p><div class="opts">
+        <button>Tu enregistres l'opposition</button><button data-ok="1">Tu refuses : ce n'est pas un motif légal</button><button>Tu l'acceptes s'il confirme par écrit</button></div>
+        <p class="why">Seuls la perte, le vol, l'utilisation frauduleuse et la procédure collective du bénéficiaire permettent une opposition.</p></div>
+      <div class="q"><p>3. Un client inscrit au FICP demande à ouvrir un livret A.</p><div class="opts">
+        <button data-ok="1">C'est possible, le FICP concerne les crédits</button><button>C'est impossible pendant 5 ans</button><button>Il faut d'abord régulariser</button></div>
+        <p class="why">Ni le FCC ni le FICP n'interdisent d'ouvrir un compte ou un livret.</p></div>
+      <div class="q"><p>4. Quelle carte proposer à un client souvent à découvert, qui veut éviter les incidents ?</p><div class="opts">
+        <button>Débit différé</button><button>Carte premium</button><button data-ok="1">Autorisation systématique</button></div>
+        <p class="why">Chaque opération est vérifiée : si le solde ne suffit pas, elle est refusée.</p></div>
+      <div class="q"><p>5. Une cliente conteste un achat fait avec sa carte volée, avant l'opposition, sans le code (paiement sans contact). Combien reste à sa charge ?</p><div class="opts">
+        <button>50 €</button><button data-ok="1">0 €</button><button>La totalité</button></div>
+        <p class="why">La franchise de 50 € ne s'applique que si l'opération a été faite avec le code.</p></div>
+      <div class="q"><p>6. Un prélèvement autorisé a été débité il y a 6 semaines. Le client peut-il demander son remboursement ?</p><div class="opts">
+        <button data-ok="1">Oui, il a 8 semaines</button><button>Non, c'est trop tard</button><button>Seulement s'il prouve une erreur</button></div>
+        <p class="why">8 semaines pour un prélèvement autorisé, sans justification ; 13 mois s'il n'était pas autorisé.</p></div>
+      <div class="q"><p>7. Mot de passe + code secret : est-ce une authentification forte ?</p><div class="opts">
+        <button>Oui, il y a deux éléments</button><button data-ok="1">Non, ils sont de la même catégorie</button><button>Oui, si le paiement dépasse 30 €</button></div>
+        <p class="why">Il faut deux éléments de catégories différentes : savoir, posséder, être.</p></div>
+      <div class="q"><p>8. Un client a 3 000 € en bitcoins chez un prestataire qui fait faillite. Le FGDR le rembourse-t-il ?</p><div class="opts">
+        <button>Oui, jusqu'à 100 000 €</button><button>Oui, jusqu'à 70 000 €</button><button data-ok="1">Non, les crypto-actifs ne sont pas couverts</button></div>
+        <p class="why">Le FGDR garantit les dépôts bancaires, pas les crypto-actifs.</p></div>
+      <div class="q"><p>9. Un virement instantané peut-il coûter plus cher qu'un virement standard ?</p><div class="opts">
+        <button>Oui, c'est une option payante</button><button data-ok="1">Non, depuis le règlement européen de 2024</button><button>Seulement au-delà de 1 000 €</button></div>
+        <p class="why">Le règlement 2024/886 interdit de le facturer plus cher qu'un virement classique.</p></div>
+      <div class="q"><p>10. En 2026, un client peut-il payer en euro numérique ?</p><div class="opts">
+        <button>Oui, depuis la phase pilote</button><button data-ok="1">Non, c'est encore un projet</button><button>Oui, mais seulement en ligne</button></div>
+        <p class="why">La BCE vise une première émission en 2029, si le cadre européen est adopté.</p></div>
+    </div>
+    <div class="score" id="score"><span class="mono">Score</span><b>0 / 10</b></div>
+
+    <h2><span class="n">13</span> Cas pratiques</h2>
+    <div class="case"><div class="stmt"><p><strong>Cas 1 · Mme Dupont a perdu sa carte.</strong> Elle pense l'avoir oubliée au supermarché ce matin. Sur son application, elle voit un achat de 86 € qu'elle ne reconnaît pas. Elle a encore des courses à faire cet après-midi.</p>
+      <p>Que fais-tu en premier ? Blocage temporaire ou opposition ? Que deviennent les 86 € ? Comment l'aider à payer aujourd'hui ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Opposition immédiate</strong>, pas un simple blocage : une opération inconnue prouve qu'il y a un risque réel de fraude.</p>
+        <p>Tu vérifies avec elle toutes les opérations récentes, tu enregistres la déclaration et tu lui donnes le numéro d'opposition.</p>
+        <p><strong>Les 86 € :</strong> elle les conteste. C'est une opération non autorisée faite avant l'opposition : si elle a été faite sans code (sans contact), rien ne reste à sa charge ; si le code a été utilisé, une franchise de 50 € au plus peut s'appliquer. La banque rembourse au plus tard à la fin du premier jour ouvrable, sauf soupçon de fraude de sa part.</p>
+        <p><strong>Pour aujourd'hui :</strong> retrait d'espèces au guichet, carte temporaire si ta banque le propose, et commande d'une nouvelle carte.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 2 · La famille Leblanc.</strong> Les parents veulent une carte pour leur fils de 17 ans, en alternance. Ils ne veulent aucun découvert et souhaitent être prévenus en cas de grosse dépense. Ils partent aussi en vacances à l'étranger cet été et veulent payer en sécurité.</p>
+      <p>Quelle carte pour le fils, avec quels réglages ? Quelles autorisations recueillir ? Que proposes-tu aux parents pour leurs vacances ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Pour le fils :</strong> une carte à <strong>autorisation systématique</strong> (aucun découvert possible), avec des plafonds de paiement et de retrait adaptés à son salaire d'alternant.</p>
+        <p><strong>Autorisations :</strong> il est mineur, donc l'accord écrit des représentants légaux est nécessaire.</p>
+        <p><strong>Alertes :</strong> notification à chaque paiement et alerte de solde bas, plus une démonstration de l'application pour qu'il suive son budget.</p>
+        <p><strong>Pour les vacances des parents :</strong> une carte adaptée aux voyages (plafonds plus élevés, assurances et assistance à l'étranger), en expliquant les conditions et exclusions des garanties. Activer les alertes de paiement et rappeler qu'ils peuvent bloquer la carte dans l'application.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 3 · Le faux conseiller.</strong> M. Martin a reçu un SMS « Votre compte est bloqué, cliquez ici ». Il a cliqué. Le lendemain, un « service fraude » l'appelle et lui fait valider dans son application un virement instantané de 4 800 € vers un nouveau bénéficiaire, « pour mettre l'argent à l'abri ».</p>
+      <p>Comment s'appellent ces techniques ? Que fais-tu tout de suite ? Sera-t-il remboursé ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Techniques :</strong> le SMS piégé est du <strong>smishing</strong> ; l'appel est une fraude au <strong>faux conseiller</strong> (vishing).</p>
+        <p><strong>En urgence :</strong> contacter le service fraude pour tenter de rappeler les fonds, bloquer les accès et changer les identifiants, mettre la carte en opposition si ses données ont été saisies, conserver le SMS, le numéro d'appel et les captures, enregistrer la contestation, signaler sur cybermalveillance.gouv.fr et porter plainte.</p>
+        <p><strong>Le remboursement n'est pas automatique.</strong> M. Martin a validé lui-même le virement. La banque analysera les faits : a-t-il été manipulé par une usurpation crédible, ou a-t-il ignoré des alertes claires (par exemple l'alerte « le nom ne correspond pas à l'IBAN ») ? C'est à elle de prouver une éventuelle négligence grave.</p>
+        <p><strong>Pour l'avenir :</strong> rappeler la règle d'or : la banque ne demande jamais de valider un virement ni de déplacer l'argent vers un « compte sécurisé ».</p>
+      </div></details></div>
+
+    <nav class="pager" id="pager" aria-label="Chapitres"></nav>
+    <p class="src">Rédigé à partir de tes supports de la séance 3 (Les moyens de paiement, cours écrit actualisé en juillet 2026 et diaporama). Quand les deux supports se contredisent, c&#39;est indiqué dans un encadré ; quelques informations ont été mises à jour (Wero, vérification du bénéficiaire).</p>
+  </article>
+</div>
+<footer class="mono"><span>Bachelor Conseiller Financier · C11</span><a href="../matiere.html?id=techniques-produits-bancaires">Tous les chapitres</a></footer>
+<script src="../data/matieres.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/cours.js"></script>
+</body>
+</html>
