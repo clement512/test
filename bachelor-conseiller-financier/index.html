@@ -18,7 +18,7 @@
 </nav>
 
 <header class="hero" id="hero">
-  <div class="coin-slot" id="coin-slot" aria-hidden="true"><div class="still"></div></div>
+  <div class="coin-slot" id="coin-slot" role="img" tabindex="0" aria-label="Pièce d'or en 3D : faites-la tourner en la faisant glisser, ou avec les flèches gauche et droite"><div class="still"></div></div>
   <p class="crumb mono" data-enter="1">Titre RNCP 39619 <i>›</i> Niveau 6</p>
   <h1><span class="word w1" data-enter="2">Réviser</span><span class="sr">, puis </span><span class="word w2" data-enter="3">réussir</span></h1>
   <p class="lede" data-enter="4">Les <strong>15 matières</strong> du Bachelor Conseiller Financier, rangées par bloc comme à l'examen. On ouvre une matière, on suit les chapitres, on coche ce qui est vu.</p>
@@ -201,6 +201,28 @@ async function start() {
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   addEventListener("pointermove", e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; });
 
+  // faire tourner la pièce à la souris ou au doigt : on glisse, elle garde son élan puis reprend sa rotation
+  const drag = { on: false, x: 0, y: 0, vel: .55, tilt: 0, id: null, last: 0 };
+  let angle = 0;
+  slot.addEventListener("pointerdown", ev => {
+    drag.on = true; drag.id = ev.pointerId; drag.x = ev.clientX; drag.y = ev.clientY; drag.last = performance.now();
+    slot.setPointerCapture(ev.pointerId); slot.classList.add("grabbing");
+  });
+  slot.addEventListener("pointermove", ev => {
+    if (!drag.on || ev.pointerId !== drag.id) return;
+    const now = performance.now(), dx = ev.clientX - drag.x, dy = ev.clientY - drag.y, dts = Math.max(8, now - drag.last) / 1000;
+    const d = dx * .012;
+    angle += d; drag.vel = THREE.MathUtils.clamp(d / dts, -25, 25);
+    drag.tilt = THREE.MathUtils.clamp(drag.tilt + dy * .006, -.6, .6);
+    drag.x = ev.clientX; drag.y = ev.clientY; drag.last = now;
+  });
+  const release = ev => { if (ev.pointerId !== drag.id) return; drag.on = false; slot.classList.remove("grabbing"); };
+  slot.addEventListener("pointerup", release); slot.addEventListener("pointercancel", release);
+  // au clavier : flèches gauche / droite quand la pièce a le focus
+  slot.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); drag.vel = ev.key === "ArrowLeft" ? -8 : 8; }
+  });
+
   let visible = true;
   new IntersectionObserver(([en]) => visible = en.isIntersecting).observe(host);
 
@@ -215,8 +237,14 @@ async function start() {
     const e = 1 - Math.pow(1 - intro, 4);
     mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
     root.scale.setScalar(layout.s); root.position.set(layout.x, layout.y, 0);
-    const spin = reduce ? .5 : t * .55 + (1 - e) * 9;
-    coinPivot.rotation.y = spin + mouse.x * .6;
+    if (!drag.on) {
+      const target = reduce ? 0 : .55;                       // vitesse de croisière
+      drag.vel += (target - drag.vel) * Math.min(1, dt * 1.4); // l'élan retombe doucement
+      angle += drag.vel * dt;
+      drag.tilt += (0 - drag.tilt) * Math.min(1, dt * 3);
+    }
+    coinPivot.rotation.y = angle + (1 - e) * 9;
+    coinPivot.rotation.x = drag.tilt;
     coinPivot.position.y = 1.05 + (1 - e) * 3 + (reduce ? 0 : Math.sin(t * 1.3) * .08);
     coinPivot.rotation.z = Math.sin(t * .7) * .06;
     balls.forEach(b => { const a = b.userData.a + (reduce ? 0 : t * .8); b.position.set(Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0); });
