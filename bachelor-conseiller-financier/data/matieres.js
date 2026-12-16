@@ -127,7 +127,7 @@ window.MATIERES = [
       { titre: "Le droit de propriété", fichier: "cours/c33-02-droit-propriete.html", duree: "50 min" },
       { titre: "Les atteintes au droit de propriété", fichier: "cours/c33-03-atteintes-propriete.html", duree: "45 min" },
       { titre: "L'acquisition d'un bien", fichier: "cours/c33-04-acquisition.html", duree: "50 min" },
-      "Les sûretés",
+      { titre: "Les sûretés", fichier: "cours/c33-05-suretes.html", duree: "45 min" },
       "La location nue à usage d'habitation",
       "La location meublée",
       "La location saisonnière",
