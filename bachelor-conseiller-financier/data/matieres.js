@@ -126,7 +126,7 @@ window.MATIERES = [
       { titre: "Le cadre juridique des activités immobilières", fichier: "cours/c33-01-cadre-juridique.html", duree: "50 min" },
       { titre: "Le droit de propriété", fichier: "cours/c33-02-droit-propriete.html", duree: "50 min" },
       { titre: "Les atteintes au droit de propriété", fichier: "cours/c33-03-atteintes-propriete.html", duree: "45 min" },
-      "L'acquisition d'un bien",
+      { titre: "L'acquisition d'un bien", fichier: "cours/c33-04-acquisition.html", duree: "50 min" },
       "Les sûretés",
       "La location nue à usage d'habitation",
       "La location meublée",
