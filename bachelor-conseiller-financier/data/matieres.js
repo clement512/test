@@ -131,7 +131,7 @@ window.MATIERES = [
       { titre: "La location nue à usage d'habitation", fichier: "cours/c33-06-location-nue.html", duree: "50 min" },
       { titre: "La location meublée", fichier: "cours/c33-07-location-meublee.html", duree: "45 min" },
       { titre: "La location saisonnière", fichier: "cours/c33-08-location-saisonniere.html", duree: "45 min" },
-      "Les baux commerciaux, artisanaux et industriels",
+      { titre: "Les baux commerciaux, artisanaux et industriels", fichier: "cours/c33-09-baux-commerciaux.html", duree: "55 min" },
       "Les baux professionnels",
       "La copropriété",
       "La fiscalité immobilière",
