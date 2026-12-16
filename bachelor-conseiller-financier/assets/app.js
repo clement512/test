@@ -40,7 +40,13 @@ if (grid) {
   const heures = M.reduce((a, m) => a + (m.heures || 0), 0);
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   set("st-matieres", M.length); set("st-chapitres", chapitres); set("st-heures", window.HEURES_TOTAL || Math.round(heures));
-  set("st-prog", redige ? Math.round(vus / redige * 100) : 0);
+  const pct = redige ? Math.round(vus / redige * 100) : 0;
+  set("st-prog", pct);
+  // le bocal 3D et la pastille du haut de page lisent la même progression
+  window.BCF_PROGRESS = pct;
+  set("hero-prog", `${pct} %`);
+  const badge = document.getElementById("hero-badge");
+  if (badge) { badge.style.setProperty("--p", pct); badge.setAttribute("aria-label", `Ma progression : ${pct} %`); }
   set("st-redige", `${redige} chapitre${redige > 1 ? "s" : ""} rédigé${redige > 1 ? "s" : ""} sur ${chapitres}`);
 
   const chips = document.getElementById("chips"), blocTitle = document.getElementById("bloc-title");
