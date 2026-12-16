@@ -18,10 +18,10 @@
 </nav>
 
 <header class="hero" id="hero">
-  <div class="jar-slot" id="jar-slot" aria-hidden="true"><div class="still"></div></div>
+  <div class="coin-slot" id="coin-slot" aria-hidden="true"><div class="still"></div></div>
   <p class="crumb mono" data-enter="1">Titre RNCP 39619 <i>›</i> Niveau 6</p>
   <h1><span class="word w1" data-enter="2">Réviser</span><span class="sr">, puis </span><span class="word w2" data-enter="3">réussir</span></h1>
-  <p class="lede" data-enter="4">Les <strong>15 matières</strong> du Bachelor Conseiller Financier, rangées par bloc comme à l'examen. On ouvre une matière, on suit les chapitres, on coche ce qui est vu : le bocal se remplit.</p>
+  <p class="lede" data-enter="4">Les <strong>15 matières</strong> du Bachelor Conseiller Financier, rangées par bloc comme à l'examen. On ouvre une matière, on suit les chapitres, on coche ce qui est vu.</p>
   <div class="ctas" data-enter="5">
     <a class="btn" href="#matieres">Voir les matières</a>
     <a class="round" href="#certification" aria-label="Voir le déroulé de l'examen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -91,49 +91,33 @@
 <script src="data/matieres.js"></script>
 <script src="assets/app.js"></script>
 <script type="module">
-// Scène 3D de l'accueil : un bocal en verre rempli de pièces d'or, des pièces qui tombent dedans,
-// et sur le socle un cadran dont l'aiguille montre la progression enregistrée.
+// Scène 3D de l'accueil : la pièce d'or qui tourne sur son socle, avec son orbite et deux billes chromées,
+// posée sur le fond crème entre les deux mots du titre.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const host = document.getElementById("hero");
-const slot = document.getElementById("jar-slot");
+const slot = document.getElementById("coin-slot");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const progress = Math.max(0, Math.min(100, Number(window.BCF_PROGRESS) || 0));
 
-// face de pièce : anneau, grènetis et symbole €
-function coinFace() {
-  const s = 512, c = document.createElement("canvas"); c.width = c.height = s;
+function faceTexture(back) {
+  const s = 1024, c = document.createElement("canvas"); c.width = c.height = s;
   const g = c.getContext("2d"), r = s / 2;
-  const grad = g.createRadialGradient(r * .7, r * .6, 20, r, r, r);
-  grad.addColorStop(0, "#ffe6b8"); grad.addColorStop(.5, "#e3a95e"); grad.addColorStop(1, "#9a6127");
+  const grad = g.createRadialGradient(r * .7, r * .6, 40, r, r, r);
+  grad.addColorStop(0, "#ffe2b0"); grad.addColorStop(.45, "#e2a65c"); grad.addColorStop(1, "#8a5422");
   g.fillStyle = grad; g.fillRect(0, 0, s, s);
-  g.strokeStyle = "rgba(80,44,12,.6)"; g.lineWidth = 12; g.beginPath(); g.arc(r, r, r * .86, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = "rgba(80,44,12,.55)";
-  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; g.beginPath(); g.arc(r + Math.cos(a) * r * .75, r + Math.sin(a) * r * .75, 6, 0, Math.PI * 2); g.fill(); }
-  g.font = "800 250px 'Inter Tight', Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("€", r - 4, r + 12);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
-
-// cadran du socle : graduations de 0 à 100 et aiguille sur la progression
-function dialFace(pct) {
-  const s = 512, c = document.createElement("canvas"); c.width = c.height = s;
-  const g = c.getContext("2d"), r = s / 2;
-  g.fillStyle = "#17110d"; g.fillRect(0, 0, s, s);
-  g.translate(r, r);
-  const a0 = Math.PI * .75, span = Math.PI * 1.5;
-  for (let i = 0; i <= 40; i++) {
-    const a = a0 + span * i / 40, big = i % 10 === 0;
-    g.strokeStyle = big ? "#efe8dd" : "rgba(239,232,221,.55)"; g.lineWidth = big ? 7 : 3;
-    g.beginPath(); g.moveTo(Math.cos(a) * r * .86, Math.sin(a) * r * .86); g.lineTo(Math.cos(a) * r * (big ? .68 : .76), Math.sin(a) * r * (big ? .68 : .76)); g.stroke();
-  }
-  g.fillStyle = "#efe8dd"; g.font = "600 40px 'JetBrains Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
-  [0, 50, 100].forEach(v => { const a = a0 + span * v / 100; g.fillText(v, Math.cos(a) * r * .5, Math.sin(a) * r * .5); });
-  g.fillStyle = "#E0A070"; g.font = "600 34px 'JetBrains Mono', monospace"; g.fillText("%", 0, r * .42);
-  const a = a0 + span * pct / 100;
-  g.strokeStyle = "#E0A070"; g.lineWidth = 9; g.lineCap = "round";
-  g.beginPath(); g.moveTo(-Math.cos(a) * r * .12, -Math.sin(a) * r * .12); g.lineTo(Math.cos(a) * r * .72, Math.sin(a) * r * .72); g.stroke();
-  g.fillStyle = "#efe8dd"; g.beginPath(); g.arc(0, 0, 18, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(70,38,10,.55)"; g.lineWidth = 10;
+  g.beginPath(); g.arc(r, r, r * .9, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.arc(r, r, r * .66, 0, Math.PI * 2); g.stroke();
+  // texte circulaire
+  const txt = back ? "  CONSEIL · PATRIMOINE · BANQUE · ASSURANCE · " : "  BACHELOR · CONSEILLER FINANCIER · ";
+  g.font = "600 52px 'Inter Tight', Arial"; g.fillStyle = "rgba(70,38,10,.75)"; g.textAlign = "center"; g.textBaseline = "middle";
+  const chars = [...txt.repeat(back ? 1 : 2)], step = Math.PI * 2 / chars.length;
+  chars.forEach((ch, i) => { g.save(); g.translate(r, r); g.rotate(i * step); g.fillText(ch, 0, -r * .78); g.restore(); });
+  // motif central
+  g.fillStyle = "rgba(70,38,10,.8)";
+  if (back) { g.font = "italic 600 300px 'Fraunces', Georgia"; g.fillText("CF", r, r + 20); }
+  else { g.font = "800 420px 'Inter Tight', Arial"; g.fillText("€", r - 6, r + 26); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -142,134 +126,105 @@ async function start() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
   host.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture;
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
 
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-  const CAM = new THREE.Vector3(0, 1.4, 14);
+  const CAM = new THREE.Vector3(0, 1.0, 12);
 
-  // lumière de fenêtre chaude venant de la gauche
-  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8a6a50, .9));
-  const key = new THREE.DirectionalLight(0xffe2bf, 2.4); key.position.set(-6, 7, 6); scene.add(key);
-  const back = new THREE.DirectionalLight(0xffffff, 1.2); back.position.set(5, 3, -4); scene.add(back);
+  // lumière de fenêtre chaude venant de la gauche, contre-jour ambré
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8a6a50, 1.1));
+  const key = new THREE.DirectionalLight(0xffe2bf, 3); key.position.set(-6, 7, 6); scene.add(key);
+  const rim = new THREE.PointLight(0xff9a3c, 30, 14); rim.position.set(-3.5, 1.5, -2.5); scene.add(rim);
 
-  const obj = new THREE.Group();   // le bocal complet, repère local : bas du socle à y = -3.6, haut à y = 1.2
-  const root = new THREE.Group(); root.add(obj); scene.add(root);
+  const root = new THREE.Group(); scene.add(root);
+  const group = new THREE.Group(); root.add(group);
 
-  // verre : profil de trémie légèrement évasé
-  const prof = [[0.98, -2.15], [1.12, -2.0], [1.17, -1.7], [1.24, 0.2], [1.3, 1.02]].map(([x, y]) => new THREE.Vector2(x, y));
-  const glass = new THREE.Mesh(new THREE.LatheGeometry(prof, 96),
-    new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .04, transparent: true, opacity: .2,
-      clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false }));
-  glass.renderOrder = 2; obj.add(glass);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(1.3, .025, 12, 128), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .1, transparent: true, opacity: .6 }));
-  lip.rotation.x = Math.PI / 2; lip.position.y = 1.02; obj.add(lip);
+  // la pièce
+  const gold = { metalness: 1, roughness: .28, color: 0xffffff };
+  const edge = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: .35, color: 0xd99a52, clearcoat: .4 });
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, .2, 128, 1), [edge,
+    new THREE.MeshPhysicalMaterial({ ...gold, map: faceTexture(false), clearcoat: .6, clearcoatRoughness: .2 }),
+    new THREE.MeshPhysicalMaterial({ ...gold, map: faceTexture(true), clearcoat: .6, clearcoatRoughness: .2 })]);
+  coin.rotation.x = Math.PI / 2;
+  const coinPivot = new THREE.Group(); coinPivot.add(coin); coinPivot.position.y = 1.05; group.add(coinPivot);
+  coinPivot.add(new THREE.Mesh(new THREE.TorusGeometry(1.6, .035, 8, 180), edge));   // crènelage du bord
 
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1d1510, roughness: .55, metalness: .25 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xc9c4bc, roughness: .28, metalness: 1 });
-  // couvercle noir en haut, collier et bague métal en bas, socle
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.36, .2, 96, 1, true), dark); lid.position.y = 1.1; obj.add(lid);
-  const lidTop = new THREE.Mesh(new THREE.TorusGeometry(1.36, .05, 12, 96), dark); lidTop.rotation.x = Math.PI / 2; lidTop.position.y = 1.2; obj.add(lidTop);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.08, .3, 96), dark); collar.position.y = -2.3; obj.add(collar);
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, .2, 96), steel); ring.position.y = -2.55; obj.add(ring);
-  const ridges = new THREE.Mesh(new THREE.CylinderGeometry(1.17, 1.17, .16, 72, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0x8f8a83, roughness: .4, metalness: 1, wireframe: true }));
-  ridges.position.y = -2.55; obj.add(ridges);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.4, 1.0, 96), dark); base.position.y = -3.15; obj.add(base);
+  // orbite caramel + billes chromées
+  const orbit = new THREE.Group(); orbit.position.y = 1.05; orbit.rotation.set(1.18, .25, -.32); group.add(orbit);
+  orbit.add(new THREE.Mesh(new THREE.TorusGeometry(2.55, .014, 8, 256), new THREE.MeshBasicMaterial({ color: 0xb8693a })));
+  const chrome = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: .05, color: 0xffffff });
+  const balls = [0, Math.PI].map(a => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 48, 48), chrome); m.userData.a = a; orbit.add(m); return m; });
 
-  // cadran de progression sur la face avant du socle
-  const dial = new THREE.Group(); dial.position.set(-.28, -3.1, 1.36); dial.rotation.y = -.12; obj.add(dial);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(.36, 64), new THREE.MeshStandardMaterial({ map: dialFace(progress), roughness: .35, metalness: .1 }));
-  face.position.z = .07; dial.add(face);
-  const bezel = new THREE.Mesh(new THREE.TorusGeometry(.38, .05, 16, 64), steel); bezel.position.z = .07; dial.add(bezel);
-  const knob = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .12, 64), steel); knob.rotation.x = Math.PI / 2; dial.add(knob);
-  const lever = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .5, 16), dark);
-  lever.rotation.z = Math.PI / 2; lever.position.set(.9, -2.32, .95); obj.add(lever);
+  // socle expresso et son anneau lumineux
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, .22, 128),
+    new THREE.MeshStandardMaterial({ color: 0x2b1e16, metalness: .1, roughness: .65 }));
+  base.position.y = -1.0; group.add(base);
+  const glow = new THREE.Mesh(new THREE.TorusGeometry(2.05, .02, 8, 256), new THREE.MeshBasicMaterial({ color: 0xe0a070 }));
+  glow.rotation.x = Math.PI / 2; glow.position.y = -.88; group.add(glow);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(2.05, 96), new THREE.MeshBasicMaterial({ color: 0xe0a070, transparent: true, opacity: .12 }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = -.885; group.add(halo);
 
-  // pièces
-  const faceTex = coinFace();
-  const goldFace = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 1, roughness: .3 });
-  const goldEdge = new THREE.MeshStandardMaterial({ color: 0xd9a057, metalness: 1, roughness: .35 });
-  const coinGeo = new THREE.CylinderGeometry(.21, .21, .045, 40);
-  const mats = [goldEdge, goldFace, goldFace];
-
-  // tas de pièces dans le bocal : la hauteur suit un peu la progression
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const fill = -0.55 + progress / 100 * .9;
-  const PILE = 340, pile = new THREE.InstancedMesh(coinGeo, mats, PILE), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  const radiusAt = y => (y < -1.95 ? 1.02 : THREE.MathUtils.lerp(1.15, 1.24, (y + 1.95) / 2.1)) - .2;
-  for (let i = 0; i < PILE; i++) {
-    const y = THREE.MathUtils.lerp(-2.08, fill, Math.pow(i / PILE, .85)) + rand(-.05, .05);
-    const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * radiusAt(y);
-    e.set(rand(-.55, .55), rand(0, 6.3), rand(-.55, .55)); q.setFromEuler(e);
-    m4.compose(new THREE.Vector3(Math.cos(a) * d, y, Math.sin(a) * d), q, new THREE.Vector3(1, 1, 1));
-    pile.setMatrixAt(i, m4);
-  }
-  obj.add(pile);
-
-  // pièces qui tombent du haut de l'écran dans le bocal
-  const falling = [];
-  const spawn = (c, first) => {
-    c.position.set(rand(-.6, .6), first ? rand(2.5, 9) : rand(6.5, 10), rand(-.5, .5));
-    c.userData.v = 0; c.userData.spin = new THREE.Vector3(rand(2, 5), rand(-1, 1), rand(1, 3));
-    c.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6));
-  };
-  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(coinGeo, mats); spawn(c, true); obj.add(c); falling.push(c); }
-
-  // ombre douce au pied du socle
+  // ombre douce sous le socle
   const sh = document.createElement("canvas"); sh.width = sh.height = 128;
   const sg = sh.getContext("2d"), gr = sg.createRadialGradient(64, 64, 4, 64, 64, 64);
-  gr.addColorStop(0, "rgba(35,24,18,.45)"); gr.addColorStop(1, "rgba(35,24,18,0)"); sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -3.64; obj.add(shadow);
+  gr.addColorStop(0, "rgba(35,24,18,.4)"); gr.addColorStop(1, "rgba(35,24,18,0)"); sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.12; group.add(shadow);
 
-  // place le bocal dans le rectangle #jar-slot défini par le CSS (à droite, au centre ou en colonne)
-  const TOP = 1.25, BOTTOM = -3.62, H = TOP - BOTTOM;
+  // poussière caramel
+  const N = 260, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * 9; pos[i * 3 + 1] = Math.random() * 5 - 1; pos[i * 3 + 2] = (Math.random() - .5) * 6 - 1; }
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xb8693a, size: .03, transparent: true, opacity: .45, depthWrite: false }));
+  group.add(dust);
+
+  // place la scène dans le rectangle #coin-slot défini par le CSS
+  const W = 5.6, TOP = 2.75, BOTTOM = -1.15, H = TOP - BOTTOM;
   let layout = { s: 1, x: 0, y: 0 };
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.position.copy(CAM); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
-    const viewH = 2 * CAM.length() * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), unit = viewH / h;
+    const unit = 2 * CAM.length() * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / h;
     const hr = host.getBoundingClientRect(), r = slot.getBoundingClientRect();
-    const sh = Math.min(r.height, r.width * 1.9);
-    const s = sh * unit / H;
-    const cx = r.left - hr.left + r.width / 2, bottom = r.top - hr.top + r.height;
-    layout = { s, x: (cx - w / 2) * unit, y: (h / 2 - bottom) * unit - BOTTOM * s };
+    const s = Math.min(r.width * unit / W, r.height * unit / H);
+    const cx = r.left - hr.left + r.width / 2, cy = r.top - hr.top + r.height / 2;
+    layout = { s, x: (cx - w / 2) * unit, y: (h / 2 - cy) * unit - (TOP + BOTTOM) / 2 * s };
   }
   resize(); addEventListener("resize", resize);
 
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  addEventListener("pointermove", ev => { mouse.tx = ev.clientX / innerWidth - .5; mouse.ty = ev.clientY / innerHeight - .5; });
+  addEventListener("pointermove", e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; });
 
   let visible = true;
   new IntersectionObserver(([en]) => visible = en.isIntersecting).observe(host);
 
   const clock = new THREE.Clock();
+  // entrée : la pièce tombe en tournant puis se pose
   let intro = reduce ? 1 : 0;
   function frame() {
     requestAnimationFrame(frame);
     if (!visible) return;
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-    intro = Math.min(1, intro + dt / 1.6);
-    const k = 1 - Math.pow(1 - intro, 4);
+    intro = Math.min(1, intro + dt / 2.2);
+    const e = 1 - Math.pow(1 - intro, 4);
     mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
-    root.scale.setScalar(layout.s);
-    root.position.set(layout.x, layout.y - (1 - k) * 1.2 * layout.s, 0);
-    obj.rotation.y = -.15 + mouse.x * .35 + (reduce ? 0 : Math.sin(t * .4) * .05);
-    obj.rotation.x = mouse.y * .06;
-    if (!reduce) for (const c of falling) {
-      c.userData.v += 6 * dt; c.position.y -= c.userData.v * dt;
-      c.rotation.x += c.userData.spin.x * dt; c.rotation.z += c.userData.spin.z * dt;
-      if (c.position.y < fill + .1) spawn(c, false);
-    }
+    root.scale.setScalar(layout.s); root.position.set(layout.x, layout.y, 0);
+    const spin = reduce ? .5 : t * .55 + (1 - e) * 9;
+    coinPivot.rotation.y = spin + mouse.x * .6;
+    coinPivot.position.y = 1.05 + (1 - e) * 3 + (reduce ? 0 : Math.sin(t * 1.3) * .08);
+    coinPivot.rotation.z = Math.sin(t * .7) * .06;
+    balls.forEach(b => { const a = b.userData.a + (reduce ? 0 : t * .8); b.position.set(Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0); });
+    orbit.rotation.z = -.32 + (reduce ? 0 : t * .05);
+    dust.rotation.y = t * .015;
+    group.rotation.y = mouse.x * .25; group.rotation.x = mouse.y * .08;
     renderer.render(scene, camera);
   }
-  if (reduce) falling.forEach(c => c.visible = false);
   frame();
   slot.querySelector(".still")?.remove();
 }
