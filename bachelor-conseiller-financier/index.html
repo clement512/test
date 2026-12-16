@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<title>Bachelor Conseiller Financier — mes cours</title>
+<meta name="description" content="Tous les cours du Bachelor Conseiller Financier, matière par matière : banque, patrimoine, fiscalité, marchés, assurance, conformité et relation client.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body class="grain">
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="index.html#matieres">Matières</a></li><li><a href="index.html#methode">Méthode</a></li><li><a href="index.html#progression">Progression</a></li></ul>
+  <a class="btn" href="index.html#matieres">Réviser</a>
+</nav>
+
+<header class="hero" id="hero">
+  <div id="hero-fallback" aria-hidden="true"><i></i></div>
+  <div class="hud mono"><span>Promotion 2026 — 2027</span><span class="r">Banque · Patrimoine · Finance</span></div>
+  <div class="inner">
+    <div>
+      <p class="kicker mono" data-enter="1">Bachelor · Conseiller financier</p>
+      <h1 data-enter="2">Le conseil,<br><em>matière par matière.</em></h1>
+    </div>
+    <div class="side">
+      <p data-enter="3">Tous les cours du bachelor au même endroit, rangés, résumés et faciles à réviser. On ouvre une matière, on suit les cours dans l'ordre, on coche ce qui est vu.</p>
+      <div class="ctas" data-enter="4"><a class="btn" href="#matieres">Voir les matières</a><a class="btn ghost" href="#methode">Comment ça marche</a></div>
+      <span class="scroll-cue mono" data-enter="4"><i></i>Défiler</span>
+    </div>
+  </div>
+</header>
+
+<section class="block" id="progression" aria-label="Progression">
+  <div class="stats rv">
+    <div class="stat"><b id="st-matieres">0</b><span class="mono">Matières</span></div>
+    <div class="stat"><b id="st-blocs">0</b><span class="mono">Blocs</span></div>
+    <div class="stat"><b id="st-cours">0</b><span class="mono">Cours</span></div>
+    <div class="stat"><b><span id="st-prog">0</span><small>%</small></b><span class="mono">Ma progression</span></div>
+  </div>
+</section>
+
+<section class="block" id="matieres" style="padding-top:0">
+  <div class="head rv">
+    <h2>Les <em>matières</em></h2>
+    <p>Chaque carte ouvre la matière et la liste de ses cours. La barre dorée montre ce que tu as déjà vu.</p>
+  </div>
+  <div class="tools rv">
+    <div class="chips" id="chips" role="group" aria-label="Filtrer par bloc"></div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Chercher une matière, un cours…" aria-label="Chercher"></label>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="block method" id="methode">
+  <div class="head rv"><h2>Réviser <em>sans se perdre</em></h2><p>Trois gestes, toujours les mêmes, pour chaque cours.</p></div>
+  <div class="steps">
+    <article class="step rv"><span class="n">01</span><h3>Lire l'essentiel</h3><p>Chaque cours commence par ce qu'il faut retenir, en quelques lignes, avant le détail.</p></article>
+    <article class="step rv"><span class="n">02</span><h3>Comprendre par l'exemple</h3><p>Des cas de clients concrets, des calculs posés pas à pas et des tableaux pour comparer.</p></article>
+    <article class="step rv"><span class="n">03</span><h3>Vérifier et cocher</h3><p>Quelques questions en fin de cours, puis « Vu » : la progression se met à jour toute seule.</p></article>
+  </div>
+</section>
+
+<footer class="mono"><span>Bachelor Conseiller Financier</span><span>Progression enregistrée sur cet appareil</span></footer>
+
+<script src="data/matieres.js"></script>
+<script src="assets/app.js"></script>
+<script type="module">
+// Scène 3D de l'accueil : une pièce d'or qui tourne sur un socle lumineux, avec une orbite et deux billes chromées.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const host = document.getElementById("hero");
+const fallback = document.getElementById("hero-fallback");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function faceTexture(back) {
+  const s = 1024, c = document.createElement("canvas"); c.width = c.height = s;
+  const g = c.getContext("2d"), r = s / 2;
+  const grad = g.createRadialGradient(r * .7, r * .6, 40, r, r, r);
+  grad.addColorStop(0, "#ffe2b0"); grad.addColorStop(.45, "#e2a65c"); grad.addColorStop(1, "#8a5422");
+  g.fillStyle = grad; g.fillRect(0, 0, s, s);
+  g.strokeStyle = "rgba(70,38,10,.55)"; g.lineWidth = 10;
+  g.beginPath(); g.arc(r, r, r * .9, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.arc(r, r, r * .66, 0, Math.PI * 2); g.stroke();
+  // texte circulaire
+  const txt = back ? "  CONSEIL · PATRIMOINE · BANQUE · ASSURANCE · " : "  BACHELOR · CONSEILLER FINANCIER · ";
+  g.font = "600 52px 'Inter Tight', Arial"; g.fillStyle = "rgba(70,38,10,.75)"; g.textAlign = "center"; g.textBaseline = "middle";
+  const chars = [...txt.repeat(back ? 1 : 2)], step = Math.PI * 2 / chars.length;
+  chars.forEach((ch, i) => { g.save(); g.translate(r, r); g.rotate(i * step); g.fillText(ch, 0, -r * .78); g.restore(); });
+  // motif central
+  g.fillStyle = "rgba(70,38,10,.8)";
+  if (back) { g.font = "italic 400 300px 'Instrument Serif', Georgia"; g.fillText("CF", r, r + 20); }
+  else { g.font = "800 420px 'Inter Tight', Arial"; g.fillText("€", r - 6, r + 26); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+async function start() {
+  await document.fonts.ready;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  host.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07080b);
+  scene.fog = new THREE.Fog(0x07080b, 9, 22);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+
+  const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+  camera.position.set(0, 1.2, 10.5);
+
+  // lumières : un contre-jour ambré comme sur un flacon de parfum
+  scene.add(new THREE.AmbientLight(0xffffff, .15));
+  const key = new THREE.SpotLight(0xffb56b, 140, 30, Math.PI / 5, .6, 1.4); key.position.set(0, 7, -2); scene.add(key);
+  const rim = new THREE.PointLight(0xff9a3c, 40, 14); rim.position.set(-3.5, 1.5, -2.5); scene.add(rim);
+  const fill = new THREE.PointLight(0x8aa0ff, 6, 14); fill.position.set(4, 2, 5); scene.add(fill);
+
+  const group = new THREE.Group(); scene.add(group);
+
+  // la pièce
+  const gold = { metalness: 1, roughness: .28, color: 0xffffff };
+  const edge = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: .35, color: 0xd99a52, clearcoat: .4 });
+  const coinGeo = new THREE.CylinderGeometry(1.6, 1.6, .2, 128, 1);
+  const coin = new THREE.Mesh(coinGeo, [edge,
+    new THREE.MeshPhysicalMaterial({ ...gold, map: faceTexture(false), clearcoat: .6, clearcoatRoughness: .2 }),
+    new THREE.MeshPhysicalMaterial({ ...gold, map: faceTexture(true), clearcoat: .6, clearcoatRoughness: .2 })]);
+  coin.rotation.x = Math.PI / 2;
+  const coinPivot = new THREE.Group(); coinPivot.add(coin); coinPivot.position.y = 1.05; group.add(coinPivot);
+  // crènelage du bord
+  const ridges = new THREE.Mesh(new THREE.TorusGeometry(1.6, .035, 8, 180), edge);
+  coinPivot.add(ridges);
+
+  // orbite + billes chromées
+  const orbit = new THREE.Group(); orbit.position.y = 1.05; orbit.rotation.set(1.18, .25, -.32); group.add(orbit);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffb066, transparent: true, opacity: .9 });
+  orbit.add(new THREE.Mesh(new THREE.TorusGeometry(2.55, .012, 8, 256), ringMat));
+  const chrome = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: .05, color: 0xffffff });
+  const balls = [0, Math.PI].map(a => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 48, 48), chrome); m.userData.a = a; orbit.add(m); return m; });
+
+  // socle
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, .22, 128),
+    new THREE.MeshPhysicalMaterial({ color: 0x15171c, metalness: .6, roughness: .45 }));
+  base.position.y = -1.0; group.add(base);
+  const glow = new THREE.Mesh(new THREE.TorusGeometry(2.05, .018, 8, 256), new THREE.MeshBasicMaterial({ color: 0xffa24a }));
+  glow.rotation.x = Math.PI / 2; glow.position.y = -.88; group.add(glow);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(2.05, 96),
+    new THREE.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: .07 }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = -.885; group.add(halo);
+
+  // sol miroir sombre
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60),
+    new THREE.MeshPhysicalMaterial({ color: 0x090a0d, metalness: .9, roughness: .32 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.11; scene.add(floor);
+
+  // poussière dorée
+  const N = 500, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * 16; pos[i * 3 + 1] = Math.random() * 7 - 1; pos[i * 3 + 2] = (Math.random() - .5) * 10 - 2; }
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffc78a, size: .025, transparent: true, opacity: .55, depthWrite: false }));
+  scene.add(dust);
+
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .55, .6, .82); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h);
+    camera.aspect = w / h;
+    // sur grand écran la pièce se place à droite, sur mobile en haut au centre
+    const wide = w / h > 1.15;
+    group.position.set(wide ? 2.3 : 0, wide ? .35 : 2.9, 0);
+    group.scale.setScalar(wide ? 1 : .6);
+    camera.fov = wide ? 32 : 44; camera.updateProjectionMatrix();
+  }
+  resize(); addEventListener("resize", resize);
+
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  addEventListener("pointermove", e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; });
+
+  let visible = true;
+  new IntersectionObserver(([en]) => visible = en.isIntersecting).observe(host);
+
+  const clock = new THREE.Clock();
+  // entrée : la pièce tombe en tournant puis se pose
+  let intro = reduce ? 1 : 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+    intro = Math.min(1, intro + dt / 2.2);
+    const e = 1 - Math.pow(1 - intro, 4);
+    mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
+    const spin = reduce ? .5 : t * .55 + (1 - e) * 9;
+    coinPivot.rotation.y = spin + mouse.x * .6;
+    coinPivot.position.y = 1.05 + (1 - e) * 3 + (reduce ? 0 : Math.sin(t * 1.3) * .08);
+    coinPivot.rotation.z = Math.sin(t * .7) * .06;
+    balls.forEach(b => { const a = b.userData.a + (reduce ? 0 : t * .8); b.position.set(Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0); });
+    orbit.rotation.z = -.32 + (reduce ? 0 : t * .05);
+    dust.rotation.y = t * .015;
+    camera.position.x = mouse.x * .8; camera.position.y = 1.2 - mouse.y * .5;
+    camera.lookAt(group.position.x * .55, group.position.y > 1 ? 1.2 : .6, 0);
+    composer.render();
+  }
+  frame();
+  fallback.remove();
+}
+
+try { await start(); } catch (err) { console.warn("Scène 3D indisponible, image fixe affichée.", err); }
+</script>
+</body>
+</html>
