@@ -174,8 +174,8 @@ window.MATIERES = [
     titre: "Fiscalité",
     resume: "L'impôt sur le revenu du calcul au paiement, l'IFI, et les réductions et crédits d'impôt.",
     cours: [
-      "Le champ d'application de l'impôt sur le revenu",
-      "Le revenu imposable",
+      { titre: "Le champ d'application de l'impôt sur le revenu", fichier: "cours/ct4-01-champ-application.html", duree: "25 min" },
+      { titre: "Le revenu imposable", fichier: "cours/ct4-02-revenu-imposable.html", duree: "30 min" },
       "La base d'imposition",
       "Le calcul de l'impôt sur le revenu",
       "Le paiement de l'impôt sur le revenu",

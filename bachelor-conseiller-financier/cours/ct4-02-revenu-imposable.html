@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le revenu imposable — CT4 · Bachelor Conseiller Financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/cours.css">
+</head>
+<body class="grain" data-matiere="fiscalite" data-index="1">
+<div class="progress-top"></div>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="../index.html#matieres">Matières</a></li><li><a href="../matiere.html?id=fiscalite">CT4</a></li><li><a href="../index.html#certification">Examen</a></li></ul>
+  <button class="btn" data-done>J'ai terminé ce chapitre</button>
+</nav>
+<header class="c-head">
+  <a class="back mono" href="../matiere.html?id=fiscalite">← CT4 · Fiscalité</a>
+  <p class="kicker mono" data-enter="1">Chapitre 02</p>
+  <h1 data-enter="2">Le revenu <em>imposable</em></h1>
+  <div class="meta mono" data-enter="3"><span>Lecture <b>30 min</b></span><span>Module <b>transversal</b></span><span>Quiz <b>8 questions</b></span></div>
+  <span class="big" aria-hidden="true">02</span>
+</header>
+<div class="c-layout">
+  <aside class="toc" aria-label="Sommaire du chapitre"><p class="mono">Sommaire</p><ol id="toc-list"></ol><button class="btn done" data-done>J'ai terminé ce chapitre</button></aside>
+  <article class="c">
+    <p class="lead">Une fois le foyer identifié, il faut savoir <strong>quels revenus</strong> il a, les ranger dans la bonne <strong>catégorie</strong>, puis calculer pour chacune un <strong>revenu net</strong>. Chaque catégorie a ses propres règles de déduction : c'est pour ça que le classement est la première chose à réussir.</p>
+
+    <div class="essentiel">
+      <b class="mono" style="color:var(--gold);font-size:.7rem;letter-spacing:.16em">L'essentiel en 30 secondes</b>
+      <ol>
+        <li><span>Il y a <strong>9 catégories</strong> de revenus : 5 liées à une activité ou une location, 4 liées au patrimoine.</span></li>
+        <li><span>Pour un salaire, on part du <strong>net imposable</strong> de la fiche de paie, puis on retire <strong>10 %</strong> (ou les frais réels).</span></li>
+        <li><span>Location <strong>vide</strong> = revenus fonciers. Location <strong>meublée</strong> = BIC.</span></li>
+        <li><span>En régime <strong>micro</strong>, un abattement forfaitaire remplace les frais : 71 %, 50 %, 34 %, 30 %… On ne déduit rien en plus.</span></li>
+        <li><span>La somme des revenus nets donne le <strong>revenu brut global</strong>. Ce n'est pas encore l'impôt.</span></li>
+      </ol>
+    </div>
+
+    <h2><span class="n">1</span> Le vocabulaire à maîtriser</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>En clair</th></tr></thead>
+      <tbody>
+        <tr><td>Revenu brut catégoriel</td><td>Le montant de départ d'une catégorie, avant ses déductions. Pour un salaire : le <strong>net imposable</strong> de la fiche de paie, pas le brut du contrat.</td></tr>
+        <tr><td>Revenu net catégoriel</td><td>Ce qui reste après les frais, charges ou abattements de cette catégorie.</td></tr>
+        <tr><td>Revenu brut global (RBG)</td><td>La somme des revenus nets catégoriels imposés au barème, après imputation des déficits.</td></tr>
+        <tr><td>Revenu net global (RNG)</td><td>Le RBG moins les charges déductibles (par exemple une pension alimentaire).</td></tr>
+        <tr><td>Revenu net imposable (RNI)</td><td>Le RNG moins certains abattements. C'est sur lui qu'on applique le barème.</td></tr>
+        <tr><td>Revenu fiscal de référence (RFR)</td><td>Un chiffre de l'avis d'imposition, qui réintègre certains revenus. Il sert à l'éligibilité (LEP, aides…).</td></tr>
+        <tr><td>Revenu disponible</td><td>Notion économique, pas fiscale : ce dont le foyer dispose vraiment après impôts et cotisations.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="calc">
+      <div><span>Exemple</span><span>Fiche de paie : 3 000 € de net imposable par mois, douze mois identiques</span></div>
+      <div><span>Brut catégoriel</span><code>3 000 × 12 = 36 000 €</code></div>
+      <div><span>Déduction 10 %</span><code>36 000 − 3 600 = 32 400 €</code></div>
+      <div><span>Net catégoriel</span><code class="res">32 400 €, qui n'est pas le salaire viré sur le compte</code></div>
+    </div>
+    <div class="box key"><b>À retenir</b><p>Revenu fiscal ≠ argent disponible. Pour un crédit, la banque regarde les revenus réellement perçus ; pour l'impôt, on applique des règles et des abattements qui ne correspondent pas à des dépenses réelles.</p></div>
+
+    <h2><span class="n">2</span> Les cinq catégories liées à une activité ou une location</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Catégorie</th><th>Ce qu'on y met</th><th>Réflexe bancaire</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Traitements et salaires</strong></td><td>Salaires, pensions, retraites, certaines rentes.</td><td>Lire le cumul net imposable ; repérer les revenus exonérés.</td></tr>
+        <tr><td><strong>BIC</strong> (bénéfices industriels et commerciaux)</td><td>Commerce, artisanat, prestations commerciales, <strong>location meublée</strong>.</td><td>Ne pas confondre chiffre d'affaires, bénéfice et trésorerie.</td></tr>
+        <tr><td><strong>BNC</strong> (bénéfices non commerciaux)</td><td>Professions libérales, consultants et formateurs indépendants.</td><td>Identifier le régime fiscal et les recettes.</td></tr>
+        <tr><td><strong>BA</strong> (bénéfices agricoles)</td><td>Cultures, élevage, exploitation agricole.</td><td>Identifier le régime et la période de référence.</td></tr>
+        <tr><td><strong>Revenus fonciers</strong></td><td><strong>Location vide</strong>, certaines parts de sociétés immobilières.</td><td>Vérifier le type de bail et les charges.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box ex"><b>Le piège classique</b><p>Un même appartement peut produire deux types de revenus. Loué <strong>vide</strong> : revenus fonciers. Loué <strong>meublé</strong> : BIC. Ce n'est pas le bien qui décide de la catégorie, c'est la façon de le louer.</p></div>
+    <p>Pour un <strong>dirigeant d'entreprise</strong>, ça dépend de la structure : sa rémunération peut être imposée comme un salaire, selon un régime propre à certains gérants, ou comme un bénéfice si l'entreprise est à l'impôt sur le revenu. Ce qu'un entrepreneur individuel prélève pour vivre n'est pas un salaire.</p>
+
+    <h2><span class="n">3</span> Les quatre catégories liées au patrimoine</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Catégorie</th><th>Exemples</th><th>À savoir</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Revenus de capitaux mobiliers</strong> (RCM)</td><td>Intérêts d'un compte à terme ou d'un livret B, dividendes.</td><td>Impôt forfaitaire de 12,8 % (plus les prélèvements sociaux), ou barème sur option.</td></tr>
+        <tr><td><strong>Plus-values mobilières</strong></td><td>Gain sur la vente d'actions d'un compte-titres.</td><td>Prix de vente − prix d'achat, avec des règles sur les pertes.</td></tr>
+        <tr><td><strong>Plus-values sur actifs numériques</strong></td><td>Gain sur la vente de crypto-actifs.</td><td>Régime à part, à ne pas confondre avec celui des actions.</td></tr>
+        <tr><td><strong>Plus-values immobilières</strong></td><td>Gain sur la vente d'un bien immobilier privé.</td><td>Résidence principale exonérée en général ; sinon 19 % d'impôt, payé à la vente, plus les prélèvements sociaux.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid3">
+      <div class="tile"><b>Dividende de 600 €</b><span>Revenu de capitaux mobiliers.</span></div>
+      <div class="tile"><b>Action achetée 4 000 €, revendue 5 200 €</b><span>Plus-value de 1 200 € (avant frais). Ce n'est pas un dividende.</span></div>
+      <div class="tile"><b>Intérêts du Livret A</b><span>Exonérés d'impôt et de prélèvements sociaux.</span></div>
+    </div>
+    <p>La vente d'un bien qui appartient à une <strong>entreprise</strong> (matériel, local professionnel) relève d'un autre régime : les plus-values professionnelles, vues plus tard dans le module.</p>
+
+    <h2><span class="n">4</span> Du brut au net : les règles par catégorie</h2>
+    <h3>Les salaires : 10 % ou frais réels</h3>
+    <p>Le salarié retire automatiquement <strong>10 %</strong> pour ses frais professionnels, avec un minimum et un maximum. S'il a plus de frais (long trajet, repas…), il peut déclarer ses <strong>frais réels</strong> à la place, avec justificatifs. Jamais les deux.</p>
+    <div class="grid2">
+      <div class="tile"><span class="num">509 €</span><span>déduction minimum par salarié (revenus 2025), sans dépasser le salaire.</span></div>
+      <div class="tile"><span class="num">14 555 €</span><span>déduction maximum par salarié (revenus 2025).</span></div>
+    </div>
+    <div class="calc">
+      <div><span>Salaire</span><code>40 000 € déclarés</code></div>
+      <div><span>Forfait 10 %</span><code>40 000 − 4 000 = 36 000 €</code></div>
+      <div><span>Frais réels 5 500 €</span><code>40 000 − 5 500 = 34 500 €</code></div>
+      <div><span>Conclusion</span><code class="res">Les frais réels sont plus intéressants dès qu'ils dépassent 4 000 €</code></div>
+    </div>
+    <h3>Les entreprises : forme juridique et régime fiscal, deux choses différentes</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Situation</th><th>Qui paie l'impôt sur le bénéfice ?</th></tr></thead>
+      <tbody>
+        <tr><td>Entreprise individuelle à l'impôt sur le revenu</td><td>L'entrepreneur, sur son bénéfice (BIC, BNC ou BA), au régime micro ou réel.</td></tr>
+        <tr><td>Société à l'impôt sur le revenu</td><td>Chaque associé, sur sa part du résultat, même si rien ne lui est versé.</td></tr>
+        <tr><td>Société à l'impôt sur les sociétés</td><td>La société. Le dirigeant est imposé personnellement sur sa rémunération et ses dividendes.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Une <strong>micro-entreprise</strong> n'est pas une société : c'est un régime simplifié, ouvert à certaines activités sous un plafond de chiffre d'affaires.</p>
+    <div class="grid2">
+      <div class="tile"><b>Régime micro</b><span>On applique un abattement forfaitaire au chiffre d'affaires ou aux recettes. Les vraies charges ne sont <strong>pas</strong> déduites en plus.</span></div>
+      <div class="tile"><b>Régime réel</b><span>On calcule le vrai bénéfice : recettes moins charges admises (et amortissements).</span></div>
+    </div>
+
+    <h3>Le tableau des régimes micro (revenus 2025)</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Activité</th><th>Plafond</th><th>Abattement</th><th>Part imposée</th></tr></thead>
+      <tbody>
+        <tr><td>Salaires</td><td>—</td><td class="num">10 % (509 € à 14 555 €) ou frais réels</td><td class="num">90 %</td></tr>
+        <tr><td>Micro-BIC achat-revente</td><td class="num">188 700 € HT</td><td class="num">71 %</td><td class="num">29 %</td></tr>
+        <tr><td>Micro-BIC prestations de services</td><td class="num">77 700 € HT</td><td class="num">50 %</td><td class="num">50 %</td></tr>
+        <tr><td>Micro-BNC</td><td class="num">77 700 € HT</td><td class="num">34 %</td><td class="num">66 %</td></tr>
+        <tr><td>Micro-BA</td><td class="num">120 000 € HT (moyenne sur 3 ans)</td><td class="num">87 %</td><td class="num">13 %</td></tr>
+        <tr><td>Micro-foncier (location vide)</td><td class="num">15 000 € de loyers</td><td class="num">30 %</td><td class="num">70 %</td></tr>
+        <tr><td>Meublé longue durée</td><td class="num">77 700 €</td><td class="num">50 %</td><td class="num">50 %</td></tr>
+        <tr><td>Meublé de tourisme classé, chambre d'hôtes</td><td class="num">77 700 €</td><td class="num">50 %</td><td class="num">50 %</td></tr>
+        <tr><td>Meublé de tourisme non classé</td><td class="num">15 000 €</td><td class="num">30 %</td><td class="num">70 %</td></tr>
+      </tbody>
+    </table></div>
+    <p>Abattement minimum de 305 € en micro-BIC et micro-BNC. Ces chiffres valent pour les revenus 2025 : les seuils changent pour 2026.</p>
+    <div class="box key"><b>Astuce de calcul</b><p>Plutôt que de calculer l'abattement puis de le soustraire, multiplie directement par la <strong>part imposée</strong> : 30 000 € de recettes en micro-BNC → 30 000 × 66 % = 19 800 €.</p></div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Situation</th><th>Calcul</th><th>Net imposable</th></tr></thead>
+      <tbody>
+        <tr><td>Salarié : 40 000 €</td><td class="num">40 000 × 90 %</td><td class="num">36 000 €</td></tr>
+        <tr><td>Commerçant : 60 000 € de ventes</td><td class="num">60 000 × 29 %</td><td class="num">17 400 €</td></tr>
+        <tr><td>Formateur indépendant : 30 000 €</td><td class="num">30 000 × 66 %</td><td class="num">19 800 €</td></tr>
+        <tr><td>Location vide : 12 000 €</td><td class="num">12 000 × 70 %</td><td class="num">8 400 €</td></tr>
+        <tr><td>Meublé longue durée : 10 000 €</td><td class="num">10 000 × 50 %</td><td class="num">5 000 €</td></tr>
+        <tr><td>Agriculteur : moyenne de 60 000 €</td><td class="num">60 000 × 13 %</td><td class="num">7 800 €</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Micro ou réel : comment comparer</h3>
+    <div class="calc">
+      <div><span>Loyers vides</span><code>12 000 € par an</code></div>
+      <div><span>Micro-foncier</span><code>12 000 × 70 % = 8 400 €</code></div>
+      <div><span>Réel, 5 000 € de charges</span><code>12 000 − 5 000 = 7 000 € → le réel est plus intéressant</code></div>
+      <div><span>Réel, 2 000 € de charges</span><code class="res">12 000 − 2 000 = 10 000 € → le micro est plus intéressant</code></div>
+    </div>
+    <p>Règle simple : le réel devient intéressant quand les vraies charges dépassent l'abattement forfaitaire (ici 30 %, soit 3 600 €). Mais l'option pour le réel <strong>engage pour 3 ans</strong> en foncier : regarde aussi les années suivantes.</p>
+    <div class="calc">
+      <div><span>Consultant</span><code>30 000 € encaissés, 6 000 € de charges réelles</code></div>
+      <div><span>Micro-BNC</span><code>30 000 × 66 % = 19 800 €</code></div>
+      <div><span>Réel</span><code>30 000 − 6 000 = 24 000 €</code></div>
+      <div><span>Conclusion</span><code class="res">Le micro est plus favorable fiscalement : ses charges (20 %) sont inférieures à l'abattement (34 %)</code></div>
+    </div>
+    <div class="box warn"><b>L'impôt n'est pas le seul critère</b><p>Pour choisir entre micro et réel, il faut aussi regarder les cotisations sociales, la TVA, la comptabilité à tenir et les projets de l'entreprise. Et attention : le plafond du micro n'est ni le seuil de la TVA ni un plafond de bénéfice.</p></div>
+
+    <h2><span class="n">5</span> Mise en application : la famille Michu</h2>
+    <p>M. et Mme Michu sont mariés, résidents fiscaux français, avec deux enfants mineurs à charge. Monsieur est salarié (40 000 € de net imposable). Madame est formatrice indépendante en micro-BNC (30 000 € de recettes). Ils louent un appartement vide au micro-foncier (12 000 € de loyers).</p>
+    <div class="flow">
+      <div><b>Étape 1 · Foyer</b><span>Mariés + 2 enfants mineurs : un foyer de 4 personnes, une déclaration commune (3 parts, vu plus tard).</span></div>
+      <div><b>Étape 2 · Classer</b><span>Salaires · BNC · revenus fonciers.</span></div>
+      <div><b>Étape 3 · Net par catégorie</b><span>On applique la règle de chaque catégorie.</span></div>
+    </div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Catégorie</th><th>Départ</th><th>Déduction</th><th>Net</th></tr></thead>
+      <tbody>
+        <tr><td>Salaires</td><td class="num">40 000 €</td><td class="num">4 000 € (10 %)</td><td class="num">36 000 €</td></tr>
+        <tr><td>BNC</td><td class="num">30 000 €</td><td class="num">10 200 € (34 %)</td><td class="num">19 800 €</td></tr>
+        <tr><td>Revenus fonciers</td><td class="num">12 000 €</td><td class="num">3 600 € (30 %)</td><td class="num">8 400 €</td></tr>
+        <tr><td><strong>Total</strong></td><td class="num">82 000 €</td><td class="num">17 800 €</td><td class="num"><strong>64 200 €</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Étape 4 :</strong> sans autre revenu ni déficit, le revenu brut global est de <strong>64 200 €</strong>, et non 82 000 €. Les étapes suivantes (charges, parts, barème) sont l'objet du chapitre 3.</p>
+    <div class="box exam"><b>À l'examen</b><p>Présente toujours ton calcul en tableau : catégorie, montant de départ, règle appliquée, net. Précise tes hypothèses (« régimes micro applicables, pas de versement libératoire »). Et ne conclus jamais sur l'impôt à partir du seul revenu brut global.</p></div>
+
+    <h2><span class="n">6</span> Fiche mémoire</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>Repère (revenus 2025)</th></tr></thead>
+      <tbody>
+        <tr><td>Point de départ d'un salaire</td><td class="num">Net imposable de la fiche de paie</td></tr>
+        <tr><td>Déduction salaires</td><td class="num">10 % (509 € à 14 555 €) ou frais réels</td></tr>
+        <tr><td>Location vide / meublée</td><td class="num">Revenus fonciers / BIC</td></tr>
+        <tr><td>Micro-BIC vente</td><td class="num">≤ 188 700 € · × 29 %</td></tr>
+        <tr><td>Micro-BIC services · meublé</td><td class="num">≤ 77 700 € · × 50 %</td></tr>
+        <tr><td>Micro-BNC</td><td class="num">≤ 77 700 € · × 66 %</td></tr>
+        <tr><td>Micro-BA</td><td class="num">≤ 120 000 € (moyenne) · × 13 %</td></tr>
+        <tr><td>Micro-foncier · tourisme non classé</td><td class="num">≤ 15 000 € · × 70 %</td></tr>
+        <tr><td>Option réel foncier</td><td class="num">Engage pour 3 ans</td></tr>
+        <tr><td>RCM</td><td class="num">12,8 % (part impôt) ou barème sur option</td></tr>
+        <tr><td>Plus-value immobilière</td><td class="num">19 % (part impôt), payée à la vente · résidence principale exonérée</td></tr>
+        <tr><td>Revenu brut global</td><td class="num">Somme des nets catégoriels (± déficits)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="n">7</span> Quiz</h2>
+    <div class="quiz">
+      <div class="q"><p>1. Pour déclarer un salaire, on part…</p><div class="opts">
+        <button>du salaire brut du contrat</button><button data-ok="1">du net imposable de la fiche de paie</button><button>du salaire viré sur le compte</button></div>
+        <p class="why">Le net imposable figure sur la fiche de paie ; il est différent du brut et du net versé.</p></div>
+      <div class="q"><p>2. Un studio loué meublé produit des…</p><div class="opts">
+        <button>revenus fonciers</button><button data-ok="1">BIC</button><button>BNC</button></div>
+        <p class="why">La location meublée relève des BIC ; la location vide, des revenus fonciers.</p></div>
+      <div class="q"><p>3. Un consultant en micro-BNC encaisse 15 000 €. Son bénéfice imposable ?</p><div class="opts">
+        <button data-ok="1">9 900 €</button><button>15 000 €</button><button>5 100 €</button></div>
+        <p class="why">15 000 × 66 % = 9 900 € (abattement de 34 %).</p></div>
+      <div class="q"><p>4. En micro-BIC, un commerçant peut-il déduire ses frais réels en plus de l'abattement ?</p><div class="opts">
+        <button>Oui, s'il a des factures</button><button data-ok="1">Non, l'abattement remplace les frais</button><button>Oui, la moitié</button></div>
+        <p class="why">En régime micro, l'abattement forfaitaire représente toutes les charges.</p></div>
+      <div class="q"><p>5. 12 000 € de loyers vides, 4 500 € de charges réelles. Quel régime est le plus favorable ?</p><div class="opts">
+        <button>Le micro-foncier</button><button data-ok="1">Le réel</button><button>C'est pareil</button></div>
+        <p class="why">Micro : 8 400 €. Réel : 7 500 €. Les charges (4 500 €) dépassent l'abattement (3 600 €).</p></div>
+      <div class="q"><p>6. Un dividende de 800 € appartient à quelle catégorie ?</p><div class="opts">
+        <button>Plus-values mobilières</button><button data-ok="1">Revenus de capitaux mobiliers</button><button>BIC</button></div>
+        <p class="why">Un dividende est un revenu de placement. La plus-value naît de la vente du titre.</p></div>
+      <div class="q"><p>7. Le revenu brut global des Michu (82 000 € de revenus de départ) est de…</p><div class="opts">
+        <button>82 000 €</button><button data-ok="1">64 200 €</button><button>Le montant de leur impôt</button></div>
+        <p class="why">C'est la somme des revenus nets catégoriels, pas des montants de départ. Et ce n'est pas l'impôt.</p></div>
+      <div class="q"><p>8. Un salarié déclare 30 000 € et a 2 500 € de frais réels justifiés. Que choisit-il ?</p><div class="opts">
+        <button data-ok="1">Le forfait de 10 % (3 000 €)</button><button>Les frais réels</button><button>Les deux</button></div>
+        <p class="why">Ses frais réels (2 500 €) sont inférieurs au forfait (3 000 €). On ne cumule jamais les deux.</p></div>
+    </div>
+    <div class="score" id="score"><span class="mono">Score</span><b>0 / 8</b></div>
+
+    <h2><span class="n">8</span> Cas pratiques</h2>
+    <div class="case"><div class="stmt"><p><strong>Cas 1 · Inès, salariée et loueuse.</strong> Inès est célibataire. Net imposable annuel : 32 000 €. Elle loue un studio meublé à l'année : 9 000 € de loyers. Elle a aussi touché 300 € de dividendes et 150 € d'intérêts sur son Livret A.</p>
+      <p>Classe ses revenus, calcule les revenus nets au barème et son revenu brut global.</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Salaires :</strong> 32 000 × 90 % = <strong>28 800 €</strong>.</p>
+        <p><strong>Studio meublé (BIC, micro, meublé longue durée) :</strong> 9 000 × 50 % = <strong>4 500 €</strong>.</p>
+        <p><strong>Dividendes (RCM) :</strong> 300 €, imposés en principe au taux forfaitaire, donc hors du barème (sauf option globale).</p>
+        <p><strong>Livret A :</strong> exonéré, on ne le compte pas.</p>
+        <p><strong>Revenu brut global :</strong> 28 800 + 4 500 = <strong>33 300 €</strong> (dividendes taxés à part).</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 2 · Thomas hésite entre micro et réel.</strong> Il loue un appartement vide 14 000 € par an. Cette année, il a 3 000 € de charges (taxe foncière, assurance, petites réparations). L'an prochain, il prévoit 9 000 € de travaux déductibles.</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Cette année :</strong> micro-foncier 14 000 × 70 % = 9 800 € ; réel 14 000 − 3 000 = 11 000 €. Le <strong>micro</strong> est plus favorable.</p>
+        <p><strong>L'an prochain :</strong> réel 14 000 − 3 000 − 9 000 = 2 000 € ; micro 9 800 €. Le <strong>réel</strong> serait très favorable.</p>
+        <p><strong>Conseil :</strong> l'option pour le réel engage pour 3 ans. Il faut donc comparer sur les trois années, pas seulement sur celle des travaux, et vérifier que les travaux sont bien déductibles.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 3 · Le dossier de crédit de Mme Roche.</strong> Formatrice en micro-BNC, elle a encaissé 48 000 €. Son avis d'imposition montre un revenu imposable de 31 680 €. Elle te demande pourquoi ce chiffre est « plus petit que ce qu'elle gagne » et lequel la banque va retenir.</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Le calcul fiscal :</strong> 48 000 × 66 % = 31 680 €. L'abattement de 34 % représente forfaitairement ses frais : c'est une convention fiscale, pas ce qu'elle a vraiment dépensé.</p>
+        <p><strong>Pour le crédit :</strong> la banque ne s'arrête pas à ce chiffre. Elle analyse ses recettes sur plusieurs années, ses charges réelles, ses cotisations sociales et ses relevés, pour estimer ce qu'il lui reste vraiment pour vivre et rembourser.</p>
+      </div></details></div>
+
+    <nav class="pager" id="pager" aria-label="Chapitres"></nav>
+    <p class="src">Rédigé à partir de ton cours de référence de fiscalité, séance 1 (Les fondamentaux de l’impôt sur le revenu, version de novembre 2026). Montants : impôt 2026 sur les revenus 2025.</p>
+  </article>
+</div>
+<footer class="mono"><span>Bachelor Conseiller Financier · CT4</span><a href="../matiere.html?id=fiscalite">Tous les chapitres</a></footer>
+<script src="../data/matieres.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

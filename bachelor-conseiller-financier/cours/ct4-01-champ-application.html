@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le champ d&#x27;application de l&#x27;impôt sur le revenu — CT4 · Bachelor Conseiller Financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/cours.css">
+</head>
+<body class="grain" data-matiere="fiscalite" data-index="0">
+<div class="progress-top"></div>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="../index.html#matieres">Matières</a></li><li><a href="../matiere.html?id=fiscalite">CT4</a></li><li><a href="../index.html#certification">Examen</a></li></ul>
+  <button class="btn" data-done>J'ai terminé ce chapitre</button>
+</nav>
+<header class="c-head">
+  <a class="back mono" href="../matiere.html?id=fiscalite">← CT4 · Fiscalité</a>
+  <p class="kicker mono" data-enter="1">Chapitre 01</p>
+  <h1 data-enter="2">Qui déclare, <em>et où ?</em></h1>
+  <div class="meta mono" data-enter="3"><span>Lecture <b>25 min</b></span><span>Module <b>transversal</b></span><span>Quiz <b>7 questions</b></span></div>
+  <span class="big" aria-hidden="true">01</span>
+</header>
+<div class="c-layout">
+  <aside class="toc" aria-label="Sommaire du chapitre"><p class="mono">Sommaire</p><ol id="toc-list"></ol><button class="btn done" data-done>J'ai terminé ce chapitre</button></aside>
+  <article class="c">
+    <p class="lead">Avant de calculer un impôt, il faut répondre à deux questions : <strong>qui</strong> déclare avec qui (le foyer fiscal), et <strong>où</strong> la personne doit payer ses impôts (le domicile fiscal). En agence, ces deux questions reviennent tout le temps : un avis d'imposition pour un LEP, un couple qui emprunte, un client qui part travailler à l'étranger…</p>
+
+    <div class="essentiel">
+      <b class="mono" style="color:var(--gold);font-size:.7rem;letter-spacing:.16em">L'essentiel en 30 secondes</b>
+      <ol>
+        <li><span>Mariés ou pacsés = <strong>une seule déclaration</strong>. Concubins = <strong>deux déclarations</strong>, même avec un compte joint et un crédit à deux.</span></li>
+        <li><span>Un enfant majeur peut être <strong>rattaché</strong> au foyer de ses parents jusqu'à 21 ans, ou 25 ans s'il est étudiant.</span></li>
+        <li><span>On ne cumule jamais, pour le même enfant, <strong>rattachement</strong> et <strong>pension alimentaire</strong> déduite.</span></li>
+        <li><span>Le domicile fiscal ne dépend <strong>pas de la nationalité</strong> : foyer, travail, intérêts économiques. Un seul critère suffit.</span></li>
+        <li><span>Un résident français est imposé sur ses revenus <strong>du monde entier</strong> ; un non-résident, sur ses revenus <strong>de source française</strong>.</span></li>
+      </ol>
+    </div>
+    <div class="box key"><b>Les chiffres de ce cours</b><p>En 2026, on paie l'impôt sur les <strong>revenus de 2025</strong>. Tous les montants de ce chapitre concernent les revenus 2025. Ne les mélange pas avec les règles qui s'appliqueront aux revenus 2026.</p></div>
+
+    <h2><span class="n">1</span> Le chemin de l'impôt</h2>
+    <p>Pour t'y retrouver dans tout le module, voici le trajet complet, du salaire jusqu'à l'impôt à payer. Ce chapitre traite l'étape 1 ; le suivant, les étapes 2 et 3.</p>
+    <ol class="etapes">
+      <li><strong>Qui ?</strong> Identifier le foyer fiscal et les personnes à charge.</li>
+      <li><strong>Quoi ?</strong> Recenser les revenus et les classer par catégorie.</li>
+      <li><strong>Combien par catégorie ?</strong> Calculer le revenu net de chaque catégorie.</li>
+      <li>Les additionner : c'est le <strong>revenu brut global</strong>.</li>
+      <li>Retirer les charges déductibles : <strong>revenu net global</strong>, puis les abattements : <strong>revenu net imposable</strong>.</li>
+      <li>Diviser par le nombre de <strong>parts</strong>, appliquer le <strong>barème</strong>, multiplier par les parts, puis appliquer les corrections (plafonnement, décote).</li>
+      <li>Retirer les <strong>réductions</strong> d'impôt.</li>
+      <li>Ajouter les impositions à taux fixe qui entrent dans le calcul.</li>
+      <li>Retirer les <strong>crédits</strong> d'impôt et ce qui a déjà été prélevé à la source.</li>
+    </ol>
+    <p>Certains revenus suivent un <strong>circuit à part</strong> : par exemple, l'impôt sur la plus-value de la vente d'un appartement locatif est payé chez le notaire, au moment de la vente. On ne le recompte pas dans l'impôt annuel.</p>
+    <div class="box warn"><b>Ce que corrige ton cours</b><p>Le schéma du formateur est un outil pour comprendre, pas un barème. Trois précisions du cours écrit : les « déductions du revenu global » sont en réalité des <strong>charges déductibles</strong> ; <strong>12,8 %</strong> n'est que la part « impôt sur le revenu » du prélèvement forfaitaire, pas le PFU complet ; et <strong>17,2 %</strong> de prélèvements sociaux n'est pas un taux universel (il varie selon les revenus, 18,6 % pour beaucoup de placements en 2026).</p></div>
+
+    <h2><span class="n">2</span> Le foyer fiscal : qui déclare avec qui ?</h2>
+    <p>Le foyer fiscal, ce sont les personnes réunies dans <strong>une même déclaration</strong> d'impôt sur le revenu. Ce n'est pas la même chose que les personnes qui vivent sous le même toit.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Situation</th><th>Règle</th></tr></thead>
+      <tbody>
+        <tr><td>Célibataire majeur</td><td>Sa propre déclaration (sauf rattachement aux parents).</td></tr>
+        <tr><td>Concubins</td><td><strong>Deux foyers</strong>, même après des années de vie commune.</td></tr>
+        <tr><td>Mariés ou pacsés</td><td><strong>Une déclaration commune</strong>, sauf exceptions.</td></tr>
+        <tr><td>L'année du mariage ou du PACS</td><td>Déclaration commune pour toute l'année, ou, sur option, deux déclarations séparées pour cette année-là seulement.</td></tr>
+        <tr><td>L'année du divorce ou de la rupture du PACS</td><td>Deux déclarations séparées pour toute l'année : chacun ses revenus et sa part des revenus communs.</td></tr>
+        <tr><td>Décès d'un conjoint</td><td>Une déclaration commune jusqu'au décès, puis une déclaration du survivant pour le reste de l'année.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Des époux peuvent être imposés séparément dans quelques cas : séparés de biens et vivant dans deux logements, autorisés à vivre séparément pendant une procédure de divorce, ou abandon du domicile avec des revenus distincts. Un conjoint qui travaille loin la semaine ne suffit pas.</p>
+    <div class="box ex"><b>En agence</b><p>Paul et Julie, en concubinage, achètent un appartement avec un crédit à deux et un compte joint. Pour la banque, ce sont des <strong>co-emprunteurs</strong> ; pour le budget, un <strong>ménage</strong> ; pour l'impôt, <strong>deux foyers fiscaux</strong>, donc deux avis d'imposition à demander.</p></div>
+
+    <h2><span class="n">3</span> Les enfants à charge</h2>
+    <h3>Les enfants mineurs</h3>
+    <p>En principe, ils font partie du foyer de leurs parents, et leurs revenus imposables sont déclarés avec ceux des parents. Un enfant qui a des revenus de son travail ou un patrimoine propre peut demander à être imposé séparément.</p>
+    <h3>Les enfants majeurs : déclarer seul ou être rattaché</h3>
+    <p>Un enfant majeur déclare normalement seul. Il peut demander à être <strong>rattaché</strong> au foyer de ses parents (pour les revenus 2025) s'il avait :</p>
+    <div class="grid2">
+      <div class="tile"><span class="num">moins de 21 ans</span><span>au 1<sup>er</sup> janvier 2025,</span></div>
+      <div class="tile"><span class="num">moins de 25 ans</span><span>au 1<sup>er</sup> janvier 2025, s'il était étudiant au 1<sup>er</sup> janvier ou au 31 décembre 2025.</span></div>
+    </div>
+    <p>Le rattachement se décide <strong>chaque année</strong> : l'enfant le demande, le parent l'accepte. Les revenus imposables de l'enfant s'ajoutent alors à ceux du foyer. Pour un enfant handicapé qui ne peut pas subvenir à ses besoins, il n'y a pas de limite d'âge.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Cas</th><th>Ce qui se passe</th></tr></thead>
+      <tbody>
+        <tr><td>Emma, 22 ans au 1<sup>er</sup> janvier 2025, étudiante</td><td>Elle choisit : rattachement à ses parents, ou sa propre déclaration.</td></tr>
+        <tr><td>Lucas, 27 ans, salarié</td><td>Sa propre déclaration.</td></tr>
+        <tr><td>Enfant majeur marié ou parent lui-même</td><td>Son foyer peut être rattaché ; les parents ont alors un <strong>abattement</strong> de 6 855 € par personne rattachée (au lieu de parts en plus).</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box ex"><b>L'année des 18 ans</b><p>Sans rattachement, les parents déclarent les revenus de l'enfant perçus <strong>avant</strong> ses 18 ans, et l'enfant déclare seul ceux perçus <strong>après</strong>. Avec rattachement, tout reste sur la déclaration des parents.</p></div>
+    <h3>Parents séparés</h3>
+    <p>En <strong>résidence alternée</strong>, l'enfant est considéré comme à la charge des deux parents, et l'avantage fiscal lié à l'enfant est partagé entre eux, sauf preuve qu'un des parents l'assume principalement.</p>
+    <h3>Rattachement ou pension alimentaire ?</h3>
+    <p>Pour un enfant majeur, les parents ont deux options. On ne peut <strong>pas cumuler</strong> les deux pour le même enfant :</p>
+    <div class="grid2">
+      <div class="tile"><b>Le rattachement</b><span>L'enfant entre dans le foyer des parents, qui ont un avantage fiscal (parts ou abattement).</span></div>
+      <div class="tile"><b>La pension déduite</b><span>L'enfant déclare seul ; les parents déduisent la pension versée (dans une limite), l'enfant la déclare comme un revenu.</span></div>
+    </div>
+    <p>La bonne option dépend des revenus de chacun : on fait les <strong>deux simulations</strong> avant de choisir.</p>
+
+    <h2><span class="n">4</span> Exonéré ne veut pas dire « rien à déclarer »</h2>
+    <p>Certaines ressources ne sont pas soumises à l'impôt : les intérêts du Livret A, certaines prestations familiales, une partie des salaires d'apprentis ou d'étudiants (dans des limites). Mais <strong>exonéré</strong> vise un revenu précis : ça ne dispense pas la personne de faire sa déclaration.</p>
+    <div class="grid2">
+      <div class="tile"><b>Déclarer sans payer</b><span>Un foyer peut avoir des revenus imposables et ne payer aucun impôt, grâce aux parts, à la décote ou aux réductions.</span></div>
+      <div class="tile"><b>Ne pas vivre en France et payer</b><span>À l'inverse, un non-résident peut devoir un impôt français sur ses revenus de source française.</span></div>
+    </div>
+    <div class="box key"><b>Réflexe bancaire</b><p>Regarde qui figure sur l'avis d'imposition, vérifie les personnes à charge, et ne confonds pas <strong>foyer fiscal</strong>, <strong>ménage</strong>, <strong>allocataire CAF</strong> et <strong>cotitulaires</strong> d'un compte. Pour le LEP par exemple, c'est le revenu du <strong>foyer fiscal</strong> qui compte.</p></div>
+
+    <h2><span class="n">5</span> Le domicile fiscal : où payer ses impôts ?</h2>
+    <p>La loi française (articles 4 A et 4 B du code général des impôts) dit qu'une personne a son domicile fiscal en France si elle remplit <strong>au moins un</strong> de ces trois critères. La nationalité n'entre pas en compte.</p>
+    <div class="grid3">
+      <div class="tile"><b>Personnel</b><span>Son foyer (là où vit sa famille) ou, à défaut, l'endroit où elle séjourne le plus est en France. Le nombre de jours n'est qu'un indice.</span></div>
+      <div class="tile"><b>Professionnel</b><span>Elle travaille en France, comme salariée ou indépendante, à titre principal.</span></div>
+      <div class="tile"><b>Économique</b><span>Ses principaux intérêts (affaires, investissements, sources de revenus) sont en France.</span></div>
+    </div>
+    <p>Si une personne est considérée comme résidente par deux pays, c'est la <strong>convention fiscale</strong> signée entre ces pays qui tranche.</p>
+    <div class="grid2">
+      <div class="tile"><b>Résident</b><span>Imposé en France sur <strong>tous ses revenus</strong>, d'où qu'ils viennent, sous réserve des conventions qui évitent d'être imposé deux fois.</span></div>
+      <div class="tile"><b>Non-résident</b><span>Imposé en France seulement sur certains revenus <strong>de source française</strong> (par exemple des loyers d'un bien situé en France).</span></div>
+    </div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Situation</th><th>Analyse</th></tr></thead>
+      <tbody>
+        <tr><td>Maria, espagnole, vit et travaille à Bordeaux</td><td>Résidente française : la nationalité ne compte pas.</td></tr>
+        <tr><td>Antoine, français, vit et travaille au Canada, sans intérêts en France</td><td>Non-résident.</td></tr>
+        <tr><td>David vit au Portugal et loue un appartement à Nantes</td><td>On ne peut pas conclure sur sa résidence sans plus d'informations ; ses loyers peuvent en tout cas être imposés en France.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box ex"><b>En agence</b><p>Demande où vit la famille, où le client travaille et où sont ses intérêts économiques. Dès qu'il y a de l'international, vérifie la convention fiscale et fais appel à un spécialiste si besoin. C'est aussi ce qui alimente l'<strong>auto-certification de résidence fiscale</strong> à l'ouverture d'un compte.</p></div>
+
+    <h2><span class="n">6</span> Fiche mémoire</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>Repère (revenus 2025)</th></tr></thead>
+      <tbody>
+        <tr><td>Mariés / pacsés</td><td class="num">1 déclaration commune</td></tr>
+        <tr><td>Concubins</td><td class="num">2 foyers fiscaux</td></tr>
+        <tr><td>Année du mariage / PACS</td><td class="num">Commune, ou séparées sur option</td></tr>
+        <tr><td>Année du divorce</td><td class="num">Séparées pour toute l'année</td></tr>
+        <tr><td>Rattachement d'un majeur</td><td class="num">&lt; 21 ans, ou &lt; 25 ans étudiant (au 1/1/2025)</td></tr>
+        <tr><td>Foyer d'un enfant marié rattaché</td><td class="num">Abattement de 6 855 € par personne</td></tr>
+        <tr><td>Rattachement + pension</td><td class="num">Jamais pour le même enfant</td></tr>
+        <tr><td>Domicile fiscal</td><td class="num">Foyer · travail · intérêts économiques : 1 critère suffit</td></tr>
+        <tr><td>Résident / non-résident</td><td class="num">Revenus mondiaux / revenus de source française</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="n">7</span> Quiz</h2>
+    <div class="quiz">
+      <div class="q"><p>1. Deux concubins ont un compte joint et un crédit immobilier commun. Font-ils une seule déclaration ?</p><div class="opts">
+        <button>Oui, à cause du crédit commun</button><button data-ok="1">Non, ce sont deux foyers fiscaux</button><button>Oui, après 2 ans de vie commune</button></div>
+        <p class="why">Seuls le mariage et le PACS créent une imposition commune.</p></div>
+      <div class="q"><p>2. Un couple se marie en juin 2025. Comment déclare-t-il ses revenus 2025 ?</p><div class="opts">
+        <button>Deux déclarations obligatoires</button><button data-ok="1">Une déclaration commune pour toute l'année, ou deux séparées sur option</button><button>Une déclaration à partir de juin seulement</button></div>
+        <p class="why">L'année du mariage, la déclaration commune vaut pour toute l'année ; l'option pour deux déclarations est possible pour cette année-là.</p></div>
+      <div class="q"><p>3. Léo avait 23 ans au 1er janvier 2025 et était étudiant toute l'année. Peut-il être rattaché ?</p><div class="opts">
+        <button data-ok="1">Oui, il a moins de 25 ans et fait des études</button><button>Non, il a plus de 21 ans</button><button>Oui, mais seulement s'il n'a aucun revenu</button></div>
+        <p class="why">Jusqu'à 25 ans au 1er janvier, le rattachement est possible pour un étudiant.</p></div>
+      <div class="q"><p>4. Des parents rattachent leur fils étudiant. Peuvent-ils aussi déduire la pension qu'ils lui versent ?</p><div class="opts">
+        <button>Oui, les deux se cumulent</button><button data-ok="1">Non, c'est l'un ou l'autre</button><button>Oui, dans la limite de 50 %</button></div>
+        <p class="why">Pour le même enfant, on choisit entre rattachement et pension déduite.</p></div>
+      <div class="q"><p>5. Une Italienne vit avec sa famille à Lyon et y travaille. Où a-t-elle son domicile fiscal ?</p><div class="opts">
+        <button>En Italie, à cause de sa nationalité</button><button data-ok="1">En France</button><button>Dans les deux pays</button></div>
+        <p class="why">Son foyer et son travail sont en France. La nationalité ne compte pas.</p></div>
+      <div class="q"><p>6. Un non-résident loue un appartement qu'il possède à Paris. Ses loyers…</p><div class="opts">
+        <button>ne sont jamais imposés en France</button><button data-ok="1">peuvent être imposés en France</button><button>sont imposés dans son pays seulement</button></div>
+        <p class="why">Un non-résident est imposé en France sur certains revenus de source française, comme des loyers d'un bien situé en France.</p></div>
+      <div class="q"><p>7. Un foyer qui ne paie aucun impôt grâce à la décote doit-il déclarer ses revenus ?</p><div class="opts">
+        <button>Non, puisqu'il ne paie rien</button><button data-ok="1">Oui</button><button>Seulement tous les deux ans</button></div>
+        <p class="why">Ne pas payer d'impôt ne dispense pas de déclarer.</p></div>
+    </div>
+    <div class="score" id="score"><span class="mono">Score</span><b>0 / 7</b></div>
+
+    <h2><span class="n">8</span> Cas pratiques</h2>
+    <div class="case"><div class="stmt"><p><strong>Cas 1 · La famille Bernard.</strong> M. et Mme Bernard sont mariés. Leur fille Chloé avait 20 ans au 1<sup>er</sup> janvier 2025 et travaille depuis septembre 2025. Leur fils Hugo, 24 ans au 1<sup>er</sup> janvier 2025, est en master toute l'année. Ils versent une pension à Hugo.</p>
+      <p>Combien de déclarations ? Qui peut être rattaché ? Que conseilles-tu pour Hugo ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Les parents :</strong> mariés, donc une déclaration commune.</p>
+        <p><strong>Chloé :</strong> moins de 21 ans au 1<sup>er</sup> janvier 2025, elle peut demander le rattachement même si elle travaille. Ses salaires s'ajouteront alors aux revenus du foyer. Sinon, elle déclare seule.</p>
+        <p><strong>Hugo :</strong> moins de 25 ans et étudiant, il peut être rattaché. Mais si les parents déduisent déjà sa pension, ils ne peuvent pas aussi le rattacher. Il faut <strong>simuler les deux options</strong> et garder la plus avantageuse pour l'ensemble de la famille.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 2 · Un couple non marié demande un prêt.</strong> Sarah et Karim vivent ensemble depuis 8 ans, non mariés, non pacsés. Pour leur dossier de prêt, ils te tendent un seul avis d'imposition, au nom de Karim.</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p>Ils sont concubins : <strong>deux foyers fiscaux</strong>, donc deux avis d'imposition. L'avis de Karim ne montre que ses revenus à lui.</p>
+        <p>Tu demandes l'avis de Sarah pour connaître ses revenus. Pour la banque, ils sont co-emprunteurs et forment un ménage ; pour l'impôt, ils restent séparés. S'ils se pacsent un jour, ils feront une déclaration commune.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 3 · Antoine part au Canada.</strong> Un client part vivre et travailler à Montréal avec sa famille. Il garde un appartement à Lyon, qu'il met en location.</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p>Son foyer et son travail seront au Canada : il deviendra en principe <strong>non-résident</strong> français (à confirmer avec la convention fiscale France-Canada).</p>
+        <p>Les <strong>loyers</strong> de l'appartement de Lyon restent des revenus de source française, imposables en France.</p>
+        <p>À la banque : mettre à jour son <strong>auto-certification de résidence fiscale</strong> (échanges d'informations entre pays) et lui conseiller de faire vérifier sa situation par un spécialiste.</p>
+      </div></details></div>
+
+    <nav class="pager" id="pager" aria-label="Chapitres"></nav>
+    <p class="src">Rédigé à partir de ton cours de référence de fiscalité, séance 1 (Les fondamentaux de l’impôt sur le revenu, version de novembre 2026). Montants : impôt 2026 sur les revenus 2025.</p>
+  </article>
+</div>
+<footer class="mono"><span>Bachelor Conseiller Financier · CT4</span><a href="../matiere.html?id=fiscalite">Tous les chapitres</a></footer>
+<script src="../data/matieres.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/cours.js"></script>
+</body>
+</html>
