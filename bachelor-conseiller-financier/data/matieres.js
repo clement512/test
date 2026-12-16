@@ -35,7 +35,7 @@ window.MATIERES = [
       { titre: "Les moyens de paiement", fichier: "cours/c11-03-moyens-paiement.html", duree: "40 min" },
       { titre: "L'épargne bancaire à vue", fichier: "cours/c11-04-epargne-a-vue.html", duree: "40 min" },
       { titre: "L'épargne bancaire à terme", fichier: "cours/c11-05-epargne-a-terme.html", duree: "40 min" },
-      "Le prêt à la consommation",
+      { titre: "Le prêt à la consommation", fichier: "cours/c11-06-pret-consommation.html", duree: "50 min" },
       "Le compte professionnel",
       "Le bilan bancaire",
       "La veille réglementaire et sectorielle",

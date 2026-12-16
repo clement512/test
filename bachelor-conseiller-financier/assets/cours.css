@@ -16,7 +16,7 @@
 .toc a.on{color:var(--gold);border-left-color:var(--gold)}
 .toc .done{margin-top:22px;width:100%;justify-content:center}
 
-article.c{font-size:1.04rem;line-height:1.75;color:#d6d0c7}
+article.c{min-width:0;overflow-wrap:break-word;font-size:1.04rem;line-height:1.75;color:#d6d0c7}
 article.c > * + *{margin-top:18px}
 article.c h2{font-size:clamp(1.7rem,3vw,2.3rem);color:var(--text);margin-top:72px;scroll-margin-top:110px;display:flex;gap:14px;align-items:baseline}
 article.c h2 .n{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);font-size:.9em}
@@ -117,7 +117,7 @@ table.t .num{font-family:var(--mono);color:var(--gold-2);white-space:nowrap}
 .progress-top{position:fixed;left:0;top:0;height:2px;background:linear-gradient(90deg,var(--gold-3),var(--gold-2));z-index:200;width:0}
 
 @media (max-width:1000px){
-  .c-layout{grid-template-columns:1fr}
+  .c-layout{grid-template-columns:minmax(0,1fr)}
   .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:16px;padding:18px}
   .grid3{grid-template-columns:1fr 1fr}
 }
