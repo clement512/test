@@ -87,7 +87,7 @@ window.MATIERES = [
     titre: "Économie financière et marchés des capitaux",
     resume: "Les marchés financiers, la bourse, les fonds, le compte-titres et le PEA, pour bâtir un portefeuille adapté au client.",
     cours: [
-      "Le système financier",
+      { titre: "Le système financier", fichier: "cours/c23-01-systeme-financier.html", duree: "50 min" },
       "Les marchés de capitaux",
       "La bourse",
       "La gestion collective",

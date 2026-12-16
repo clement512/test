@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le système financier — C23 · Bachelor Conseiller Financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/cours.css">
+</head>
+<body class="grain" data-matiere="economie-marches" data-index="0">
+<div class="progress-top"></div>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="../index.html#matieres">Matières</a></li><li><a href="../matiere.html?id=economie-marches">C23</a></li><li><a href="../index.html#certification">Examen</a></li></ul>
+  <button class="btn" data-done>J'ai terminé ce chapitre</button>
+</nav>
+<header class="c-head">
+  <a class="back mono" href="../matiere.html?id=economie-marches">← C23 · Économie financière et marchés des capitaux</a>
+  <p class="kicker mono" data-enter="1">Chapitre 01</p>
+  <h1 data-enter="2">Le système financier</h1>
+  <div class="meta mono" data-enter="3"><span>Lecture <b>50 min</b></span><span>Bloc <b>2</b></span><span>Quiz <b>10 questions</b></span></div>
+  <span class="big" aria-hidden="true">01</span>
+</header>
+<div class="c-layout">
+  <aside class="toc" aria-label="Sommaire du chapitre"><p class="mono">Sommaire</p><ol id="toc-list"></ol><button class="btn done" data-done>J'ai terminé ce chapitre</button></aside>
+  <article class="c">
+    <p class="lead">Quand ton client dépose 10 000 € à la banque, achète une action ou souscrit un fonds, où va son argent, et qui finance qui ? Ce premier chapitre pose la carte du système financier : les agents qui ont de l'argent et ceux qui en ont besoin, les deux circuits qui les relient (la banque et les marchés), la création de la monnaie, le rôle de la BCE, et les autorités qui surveillent le tout. Les produits (obligations, bourse, fonds, PEA) viendront dans les chapitres suivants.</p>
+
+    <div class="essentiel">
+      <b class="mono" style="color:var(--gold);font-size:.7rem;letter-spacing:.16em">L'essentiel en 30 secondes</b>
+      <ol>
+        <li><span>Des agents ont une <strong>capacité</strong> de financement (surtout les ménages), d'autres un <strong>besoin</strong> (entreprises, État). Le système financier les relie.</span></li>
+        <li><span>Deux circuits : <strong>indirect</strong> (la banque prête et porte le risque) et <strong>direct</strong> (l'investisseur achète des titres émis par l'emprunteur sur le marché primaire).</span></li>
+        <li><span>« <strong>Les crédits font les dépôts</strong> » : en accordant un prêt, la banque crée de la monnaie ; le remboursement la détruit.</span></li>
+        <li><span>La <strong>BCE</strong> vise <strong>2 % d'inflation</strong> à moyen terme et agit par ses taux directeurs. Trois marchés : <strong>monétaire</strong> (court terme), <strong>obligataire</strong> (dette), <strong>actions</strong> (capital).</span></li>
+        <li><span>Supervision : <strong>BCE/ACPR</strong> pour les banques et assureurs, <strong>AMF</strong> pour les marchés. Garantie des dépôts : <strong>100 000 €</strong> par déposant et par banque. Aucune autorité ne garantit contre une perte de marché.</span></li>
+      </ol>
+    </div>
+
+    <h2><span class="n">1</span> Qui a de l'argent, qui en a besoin ?</h2>
+    <p>Sur une période donnée, chaque agent compare ses ressources à ses dépenses et investissements. S'il lui reste de l'argent, il a une <strong>capacité de financement</strong> ; s'il en manque, un <strong>besoin de financement</strong>. Une même personne peut passer de l'un à l'autre : Julie épargne 300 € par mois, puis emprunte pour acheter son appartement.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Agent</th><th>Situation habituelle</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td>Ménages</td><td>Capacité (ils épargnent plus qu'ils n'investissent, en moyenne)</td><td>Livret, assurance-vie, mais aussi crédit immobilier</td></tr>
+        <tr><td>Entreprises</td><td>Besoin (elles investissent plus que leurs bénéfices)</td><td>Un boulanger achète un four</td></tr>
+        <tr><td>Administrations publiques</td><td>Besoin en cas de déficit</td><td>L'État emprunte en émettant des obligations (OAT)</td></tr>
+        <tr><td>Institutions financières</td><td>Intermédiaires</td><td>Banques, assureurs, sociétés de gestion</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div class="tile"><b>Financement interne</b><span>L'<strong>autofinancement</strong> : l'entreprise utilise ses bénéfices mis en réserve, sa trésorerie.</span></div>
+      <div class="tile"><b>Financement externe</b><span>L'argent vient de tiers : un prêt bancaire, des obligations, de nouvelles actions, des subventions.</span></div>
+    </div>
+    <div class="calc">
+      <div><span>Projet de Thomas, boulanger</span><code>Four de 50 000 €</code></div>
+      <div><span>Autofinancement</span><code>15 000 € de trésorerie (30 %)</code></div>
+      <div><span>Financement externe</span><code class="res">35 000 € de crédit bancaire (70 %)</code></div>
+    </div>
+
+    <h2><span class="n">2</span> Les deux circuits de financement</h2>
+    <h3>Le financement indirect : la banque s'interpose</h3>
+    <div class="flow">
+      <div><b>Épargnant</b><span>Dépose ou place son argent à la banque</span></div>
+      <div><b>Banque</b><span>Accorde le crédit, l'inscrit à son bilan et supporte le risque de non-remboursement</span></div>
+      <div><b>Emprunteur</b><span>Rembourse la banque, pas l'épargnant</span></div>
+    </div>
+    <h3>Le financement direct : l'investisseur achète des titres</h3>
+    <div class="flow">
+      <div><b>Investisseur</b><span>Souscrit des titres nouveaux</span></div>
+      <div><b>Marché primaire</b><span>Émission d'actions ou d'obligations</span></div>
+      <div><b>Émetteur</b><span>Reçoit les fonds et doit rémunérer l'investisseur</span></div>
+    </div>
+    <p>Une banque peut intervenir dans le circuit direct (elle place les titres, tient le compte-titres) sans que l'opération devienne un crédit : ce qui compte, c'est <strong>qui porte la créance</strong>.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Situation</th><th>Circuit</th></tr></thead>
+      <tbody>
+        <tr><td>Crédit immobilier, prêt professionnel</td><td class="num">Indirect</td></tr>
+        <tr><td>Une société émet de nouvelles actions</td><td class="num">Direct (marché primaire)</td></tr>
+        <tr><td>L'État émet des obligations</td><td class="num">Direct (marché primaire)</td></tr>
+        <tr><td>Un épargnant achète une action déjà existante en bourse</td><td class="num">Marché secondaire : aucun argent nouveau pour la société</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box key"><b>La désintermédiation</b><p>Depuis les années 1980, les grandes entreprises et les États se financent de plus en plus <strong>directement</strong> sur les marchés. Les banques restent pourtant au cœur du système, surtout pour les ménages et les PME, et se rémunèrent aussi par des commissions sur les opérations de marché.</p></div>
+
+    <h2><span class="n">3</span> Les acteurs bancaires</h2>
+    <p>Le <strong>statut</strong> (agrément donné par l'ACPR) dit ce qu'un acteur a le droit de faire ; le <strong>métier</strong> dit pour qui il travaille.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Statut</th><th>Ce qu'il peut faire</th></tr></thead>
+      <tbody>
+        <tr><td>Établissement de crédit</td><td>Recevoir des dépôts du public, accorder des crédits, fournir des moyens de paiement : banques commerciales, mutualistes, spécialisées</td></tr>
+        <tr><td>Société de financement</td><td>Accorder des crédits, sans collecter de dépôts du public (crédit-bail, crédit à la consommation)</td></tr>
+        <tr><td>Établissement de paiement</td><td>Virements, prélèvements, comptes de paiement (néobanques, services de paiement en ligne)</td></tr>
+        <tr><td>Établissement de monnaie électronique</td><td>Émettre de la monnaie électronique (cartes prépayées, portefeuilles en ligne)</td></tr>
+        <tr><td>Société de gestion de portefeuille</td><td>Gérer des fonds et des mandats (agréée par l'AMF)</td></tr>
+        <tr><td>IOBSP (intermédiaire en opérations de banque)</td><td>Rapprocher un client et une banque, par exemple un courtier en crédit immobilier. Il ne prête pas lui-même et doit être immatriculé à l'<strong>ORIAS</strong></td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div class="tile"><b>Les métiers</b><span><strong>Banque de détail</strong> (particuliers, professionnels), <strong>banque privée</strong> (clientèle patrimoniale), <strong>banque de financement et d'investissement</strong> (grandes entreprises, marchés), services spécialisés. En interne : front office (relation client), back office (traitement), fonctions support (risques, conformité, juridique).</span></div>
+      <div class="tile"><b>Les ressources d'une banque</b><span>Dépôts des clients, emprunts à d'autres banques, émission de titres, refinancement auprès de la banque centrale, et <strong>fonds propres</strong>, qui servent à absorber les pertes.</span></div>
+    </div>
+    <h3>Les risques bancaires</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Risque</th><th>Exemple</th><th>Protection</th></tr></thead>
+      <tbody>
+        <tr><td>Crédit</td><td>Un emprunteur ne rembourse pas</td><td>Analyse de solvabilité, garanties, fonds propres</td></tr>
+        <tr><td>Liquidité</td><td>La banque ne peut pas faire face à des retraits massifs, même si elle est solvable</td><td>Réserves de titres liquides (ratio LCR)</td></tr>
+        <tr><td>Taux</td><td>Des crédits à taux fixe financés par des ressources dont le coût monte</td><td>Couvertures, gestion actif-passif</td></tr>
+        <tr><td>Opérationnel</td><td>Panne informatique, erreur, fraude, cyberattaque</td><td>Contrôle interne, plans de continuité</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn"><b>Solvable mais pas liquide</b><p>Une banque « transforme » des ressources courtes (dépôts retirables à tout moment) en crédits longs (20 ans). C'est son utilité, et son point faible : si trop de clients retirent en même temps, elle peut manquer de liquidités sans être en perte. Les règles de Bâle III imposent donc des ratios de fonds propres (solvabilité) et de liquidité.</p></div>
+
+    <h2><span class="n">4</span> La monnaie et sa création</h2>
+    <div class="grid3">
+      <div class="tile"><b>Unité de compte</b><span>Elle sert à mesurer et comparer les prix : 10 € contre 15 €.</span></div>
+      <div class="tile"><b>Moyen d'échange</b><span>Elle permet de payer, en espèces, par carte ou par virement.</span></div>
+      <div class="tile"><b>Réserve de valeur</b><span>Elle garde du pouvoir d'achat dans le temps, tant que l'inflation ne le ronge pas.</span></div>
+    </div>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Forme</th><th>Contenu</th></tr></thead>
+      <tbody>
+        <tr><td>Monnaie fiduciaire</td><td>Billets et pièces</td></tr>
+        <tr><td>Monnaie scripturale</td><td>Soldes des comptes à vue, utilisables par carte, virement, chèque : l'essentiel de la monnaie</td></tr>
+        <tr><td>Monnaie centrale</td><td>Billets + réserves des banques sur leur compte à la banque centrale ; elle sert aux règlements entre banques</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Les crédits font les dépôts</h3>
+    <p>Une banque ne prête pas l'argent déposé par d'autres clients : quand elle accorde un crédit, elle inscrit <strong>en même temps</strong> une créance à son actif et un dépôt au passif. De la monnaie nouvelle apparaît.</p>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Bilan de la banque</th><th>Actif</th><th>Passif</th></tr></thead>
+      <tbody>
+        <tr><td>Octroi d'un crédit immobilier</td><td class="num">+ 200 000 € créance sur le client</td><td class="num">+ 200 000 € dépôt sur son compte</td></tr>
+        <tr><td>Remboursement de 5 000 € de capital</td><td class="num">− 5 000 € de créance</td><td class="num">− 5 000 € de dépôt : monnaie détruite</td></tr>
+      </tbody>
+    </table></div>
+    <p>Ce pouvoir n'est pas illimité : il faut des emprunteurs solvables, des fonds propres suffisants, de la liquidité pour régler les paiements vers les autres banques, et la politique de la banque centrale fixe le coût de ce refinancement.</p>
+
+    <h2><span class="n">5</span> La BCE, l'inflation et les taux</h2>
+    <p>L'<strong>Eurosystème</strong> réunit la Banque centrale européenne et les banques centrales nationales de la zone euro, dont la Banque de France. Sa mission principale : la <strong>stabilité des prix</strong>, définie comme une inflation de <strong>2 % à moyen terme</strong>, de façon symétrique (trop bas est aussi grave que trop haut).</p>
+    <div class="grid3">
+      <div class="tile"><b>Facilité de dépôt</b><span>Taux auquel les banques placent leurs excédents à la BCE. C'est aujourd'hui le taux qui pilote les taux de marché.</span></div>
+      <div class="tile"><b>Opérations principales de refinancement</b><span>Taux auquel les banques empruntent à une semaine auprès de la BCE.</span></div>
+      <div class="tile"><b>Facilité de prêt marginal</b><span>Taux, plus élevé, des emprunts au jour le jour en urgence.</span></div>
+    </div>
+    <div class="flow">
+      <div><b>Hausse des taux BCE</b><span>Décision du conseil des gouverneurs</span></div>
+      <div><b>Crédits plus chers</b><span>Les banques relèvent leurs taux</span></div>
+      <div><b>Demande freinée</b><span>Moins de consommation et d'investissement</span></div>
+      <div><b>Inflation qui ralentit</b><span>Avec un délai de 1 à 2 ans, incertain</span></div>
+    </div>
+    <div class="calc">
+      <div><span>Livret rémunéré</span><code>2 % par an</code></div>
+      <div><span>Inflation</span><code>5 % par an</code></div>
+      <div><span>Rendement réel ≈ 2 % − 5 %</span><code class="res">≈ −3 % : le client perd du pouvoir d'achat</code></div>
+    </div>
+    <p>Pour un client endetté à <strong>taux fixe</strong>, une décision de la BCE ne change rien à ses mensualités ; un crédit à taux variable, lui, suit l'évolution des taux selon son contrat.</p>
+
+    <h2><span class="n">6</span> Les marchés de capitaux</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Marché</th><th>Ce qui s'y échange</th><th>Exemples</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Monétaire</strong></td><td>Argent à court terme (jusqu'à 1 an environ) : trésorerie des banques, des entreprises, de l'État</td><td>Prêts interbancaires, BTF (bons du Trésor), NEU CP (titres d'entreprises)</td></tr>
+        <tr><td><strong>Obligataire</strong></td><td>Titres de <strong>dette</strong> à moyen et long terme</td><td>OAT de l'État à 10 ans, obligation d'entreprise</td></tr>
+        <tr><td><strong>Actions</strong></td><td>Titres de <strong>capital</strong></td><td>Augmentation de capital, introduction en bourse</td></tr>
+        <tr><td>Changes (repère)</td><td>Devises contre devises, sans émission de titres</td><td>Euros contre dollars</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Prêt, obligation ou action : que choisir ?</h3>
+    <div class="tw"><table class="t">
+      <thead><tr><th></th><th>Crédit bancaire</th><th>Obligation</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Nature</td><td>Dette envers la banque</td><td>Dette envers des investisseurs</td><td>Part du capital</td></tr>
+        <tr><td>Rémunération</td><td>Intérêts fixés au contrat</td><td>Coupon, remboursement à l'échéance</td><td>Dividende éventuel, non garanti</td></tr>
+        <tr><td>Remboursement</td><td>Oui, selon l'échéancier</td><td>Oui, à l'échéance</td><td>Non</td></tr>
+        <tr><td>Contrôle</td><td>Aucun nouvel associé</td><td>Aucun nouvel associé</td><td>Nouveaux associés : dilution, droits de vote</td></tr>
+        <tr><td>Accès</td><td>Toutes entreprises solvables</td><td>Surtout grandes entreprises et États</td><td>Sociétés par actions, souvent cotées</td></tr>
+      </tbody>
+    </table></div>
+    <p>Atlantic Industrie cherche 1 million d'euros pour une usine. Si son dirigeant ne veut pas d'associés, il choisira la dette (crédit ou obligations s'il a accès au marché). S'il veut renforcer ses fonds propres et éviter des remboursements, il émettra des actions. Aucune solution n'est la meilleure dans l'absolu : coût, capacité de remboursement et contrôle décident.</p>
+    <h3>Primaire, secondaire, gestion collective</h3>
+    <div class="grid2">
+      <div class="tile"><b>Marché primaire</b><span>L'émetteur vend des titres <strong>nouveaux</strong> et encaisse l'argent : 1 000 € souscrits, 1 000 € pour l'entreprise (moins les frais d'émission).</span></div>
+      <div class="tile"><b>Marché secondaire</b><span>Les investisseurs s'échangent des titres <strong>existants</strong> : l'acheteur paie 1 050 € au <strong>vendeur</strong>, l'entreprise ne touche rien. Ce marché donne de la liquidité et fixe les prix.</span></div>
+    </div>
+    <p>La <strong>gestion collective</strong> (fonds, OPC) réunit l'argent de nombreux épargnants dans un portefeuille géré selon une stratégie. Elle permet de diversifier avec peu de capital, accessible aussi par les unités de compte de l'assurance-vie. La diversification réduit certains risques, jamais tous.</p>
+
+    <h2><span class="n">7</span> Un système qui change</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Évolution</th><th>Ce que cela change</th><th>Point de vigilance pour le client</th></tr></thead>
+      <tbody>
+        <tr><td>Désintermédiation</td><td>Plus de financement par les marchés</td><td>Plus de produits, plus complexes</td></tr>
+        <tr><td>Mondialisation</td><td>Capitaux qui circulent entre pays</td><td>Risque de change, crises qui se propagent</td></tr>
+        <tr><td>Digitalisation, fintech</td><td>Courtiers en ligne, néobanques, paiements instantanés</td><td>Cyberattaques, fraude au faux conseiller</td></tr>
+        <tr><td>Financement participatif</td><td>Plateformes qui financent des projets (immobilier, PME)</td><td>Perte en capital, argent bloqué</td></tr>
+        <tr><td>Cryptoactifs</td><td>Actifs numériques reposant sur une blockchain</td><td>Forte volatilité, piratage, arnaques</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box warn"><b>Cryptoactifs : les bons réflexes</b><p>La blockchain est une technologie de registre, pas un placement. Le bitcoin n'a pas cours légal en France. Un stablecoin cherche à garder une valeur stable sans supprimer le risque. Depuis le règlement européen <strong>MiCA</strong>, les prestataires doivent être agréés comme <strong>PSCA</strong> ; l'ancien enregistrement français PSAN ne suffit plus depuis la fin de la période transitoire (juillet 2026). Une promesse de « 15 % par mois sans risque » avec une demande de virement urgent est le signe classique d'une arnaque : vérifie les listes noires de l'AMF.</p></div>
+
+    <h2><span class="n">8</span> Qui surveille quoi ?</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Acteur</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BCE</strong> (mécanisme de supervision unique)</td><td>Politique monétaire de la zone euro ; supervision directe des grandes banques</td></tr>
+        <tr><td><strong>ACPR</strong> (adossée à la Banque de France)</td><td>Agrément et contrôle des banques et assureurs ; protection de la clientèle (pratiques commerciales)</td></tr>
+        <tr><td><strong>AMF</strong></td><td>Protection de l'épargne investie en produits financiers, information des investisseurs, bon fonctionnement des marchés ; agrément des sociétés de gestion</td></tr>
+        <tr><td><strong>Banque de France</strong></td><td>Mise en œuvre de la politique monétaire, droit au compte, surendettement, sécurité des moyens de paiement</td></tr>
+        <tr><td><strong>ORIAS</strong></td><td>Registre des intermédiaires (IOBSP, CIF, courtiers en assurance). Être inscrit n'est pas une garantie de performance</td></tr>
+        <tr><td><strong>FGDR</strong></td><td>Garantie des dépôts jusqu'à <strong>100 000 €</strong> par déposant et par établissement si la banque fait faillite (plus une garantie des titres jusqu'à 70 000 €)</td></tr>
+        <tr><td><strong>HCSF</strong></td><td>Risques pour l'ensemble du système (macroprudentiel), par exemple les règles d'octroi des crédits immobiliers</td></tr>
+        <tr><td>MiFID II, MiCA, DDA</td><td>Des <strong>textes</strong> européens, pas des autorités</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box exam"><b>À l'examen : protection du client</b><p>Avant un conseil en investissement (MiFID II), le conseiller évalue les <strong>connaissances et l'expérience</strong> du client, sa <strong>situation financière</strong> et sa <strong>capacité à subir des pertes</strong>, ses <strong>objectifs</strong> et sa <strong>tolérance au risque</strong>, et ses <strong>préférences de durabilité</strong>. Il distingue conseil, gestion sous mandat et simple exécution d'ordres. La distribution d'assurance suit la DDA. Il applique aussi la lutte contre le blanchiment (<strong>LCB-FT</strong>) : connaissance du client, vigilance, déclaration de soupçon à <strong>Tracfin</strong>.</p></div>
+    <p>Retiens : la supervision et les garanties protègent contre la faillite d'un établissement ou les fraudes, <strong>pas contre la baisse des marchés</strong>. Un produit parfaitement autorisé peut faire perdre de l'argent.</p>
+
+    <h2><span class="n">9</span> Fiche mémoire</h2>
+    <div class="tw"><table class="t">
+      <thead><tr><th>Notion</th><th>Repère</th></tr></thead>
+      <tbody>
+        <tr><td>Capacité / besoin</td><td class="num">Ressources − (dépenses + investissements)</td></tr>
+        <tr><td>Indirect</td><td class="num">La banque prête et porte le risque</td></tr>
+        <tr><td>Direct</td><td class="num">Titres souscrits sur le marché primaire</td></tr>
+        <tr><td>Secondaire</td><td class="num">Le prix va au vendeur, pas à l'émetteur</td></tr>
+        <tr><td>Création monétaire</td><td class="num">Crédit = créance à l'actif + dépôt au passif · remboursement = destruction</td></tr>
+        <tr><td>BCE</td><td class="num">Inflation 2 % à moyen terme · 3 taux directeurs</td></tr>
+        <tr><td>Marchés</td><td class="num">Monétaire (court terme) · obligataire (dette) · actions (capital)</td></tr>
+        <tr><td>Risques bancaires</td><td class="num">Crédit · liquidité · taux · opérationnel</td></tr>
+        <tr><td>Autorités</td><td class="num">BCE/ACPR banques et assurances · AMF marchés · ORIAS registre</td></tr>
+        <tr><td>FGDR</td><td class="num">100 000 € par déposant et par banque</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="n">10</span> Quiz</h2>
+    <div class="quiz">
+      <div class="q"><p>1. Un crédit immobilier accordé par une banque relève du financement…</p><div class="opts">
+        <button>direct</button><button data-ok="1">indirect</button><button>autofinancé</button></div>
+        <p class="why">La banque s'interpose et porte la créance à son bilan.</p></div>
+      <div class="q"><p>2. Une banque accorde un crédit de 200 000 €. Que se passe-t-il à son bilan ?</p><div class="opts">
+        <button data-ok="1">Une créance à l'actif et un dépôt au passif de 200 000 €</button><button>Elle prélève 200 000 € sur les dépôts d'autres clients</button><button>Rien tant que le client n'a pas dépensé</button></div>
+        <p class="why">Les crédits font les dépôts : de la monnaie est créée.</p></div>
+      <div class="q"><p>3. Léa achète en bourse une action TotalEnergies à un autre investisseur. Qui reçoit son argent ?</p><div class="opts">
+        <button>TotalEnergies</button><button data-ok="1">Le vendeur de l'action</button><button>L'AMF</button></div>
+        <p class="why">Sur le marché secondaire, le prix va au vendeur.</p></div>
+      <div class="q"><p>4. L'objectif d'inflation de la BCE est de…</p><div class="opts">
+        <button>0 %</button><button data-ok="1">2 % à moyen terme</button><button>5 % par an</button></div>
+        <p class="why">Cible symétrique de 2 % à moyen terme.</p></div>
+      <div class="q"><p>5. La BCE relève ses taux. Quel effet sur un crédit immobilier déjà signé à taux fixe ?</p><div class="opts">
+        <button>Les mensualités augmentent</button><button data-ok="1">Aucun effet sur les mensualités</button><button>Le crédit est renégocié automatiquement</button></div>
+        <p class="why">Le taux fixe est garanti par le contrat.</p></div>
+      <div class="q"><p>6. Un placement à 3 % alors que l'inflation est de 4 %. Rendement réel approximatif ?</p><div class="opts">
+        <button>+7 %</button><button>+3 %</button><button data-ok="1">−1 %</button></div>
+        <p class="why">Rendement réel ≈ taux nominal − inflation.</p></div>
+      <div class="q"><p>7. Un NEU CP est un titre du marché…</p><div class="opts">
+        <button data-ok="1">monétaire</button><button>obligataire</button><button>des actions</button></div>
+        <p class="why">Titre de créance négociable à court terme émis par une entreprise.</p></div>
+      <div class="q"><p>8. Un courtier en crédit immobilier doit être inscrit…</p><div class="opts">
+        <button>à l'AMF</button><button data-ok="1">à l'ORIAS, comme IOBSP</button><button>au FGDR</button></div>
+        <p class="why">Registre des intermédiaires en assurance, banque et finance.</p></div>
+      <div class="q"><p>9. L'AMF garantit-elle le capital investi en actions ?</p><div class="opts">
+        <button>Oui, jusqu'à 100 000 €</button><button data-ok="1">Non, elle surveille les marchés mais ne garantit pas contre les pertes</button><button>Oui, pour les actions françaises</button></div>
+        <p class="why">Ni la supervision ni la régulation ne suppriment le risque de marché.</p></div>
+      <div class="q"><p>10. Une banque solvable peut-elle avoir un problème de liquidité ?</p><div class="opts">
+        <button>Non, c'est impossible</button><button data-ok="1">Oui, si trop de retraits arrivent en même temps</button><button>Seulement si elle est en perte</button></div>
+        <p class="why">Elle transforme des ressources courtes en crédits longs.</p></div>
+    </div>
+    <div class="score" id="score"><span class="mono">Score</span><b>0 / 10</b></div>
+
+    <h2><span class="n">11</span> Cas pratiques</h2>
+    <div class="case"><div class="stmt"><p><strong>Cas 1 · Les 30 000 € de M. Michalak.</strong> M. Michalak, 58 ans, a 30 000 € d'épargne. Son voisin lui conseille « d'acheter des actions ». Il ne sait pas ce qui distingue une action d'une obligation et te demande ton avis.</p>
+      <p>Quelles questions lui poses-tu, et comment expliques-tu les produits ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Les questions (MiFID II) :</strong> à quoi servira cet argent ? Dans combien de temps en aura-t-il besoin ? Quelle part veut-il garder disponible ? A-t-il déjà investi ? Quelle perte peut-il supporter financièrement, et accepter psychologiquement ? A-t-il des préférences de durabilité ?</p>
+        <p><strong>Action :</strong> « Vous devenez copropriétaire d'une entreprise. Sa valeur monte ou baisse, et les dividendes ne sont pas garantis. »</p>
+        <p><strong>Obligation :</strong> « Vous prêtez à un État ou une entreprise, qui vous verse des intérêts et vous rembourse à une date prévue, sauf défaillance. Sa valeur peut varier avant l'échéance. »</p>
+        <p><strong>Fonds :</strong> « Vous investissez avec d'autres épargnants dans un portefeuille géré ; le risque dépend de ce qu'il contient. »</p>
+        <p>On commence par garder une épargne de précaution disponible, puis on adapte la part risquée à son horizon (retraite proche) et à sa tolérance aux pertes.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 2 · Le financement d'Atlantic Industrie.</strong> Une PME rentable cherche 1 million d'euros pour une nouvelle unité. Le dirigeant détient 100 % du capital et veut le garder. Sa banque propose un prêt sur 7 ans ; un fonds propose d'entrer au capital à hauteur de 25 %.</p>
+      <p>Quels arguments pour chaque solution ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Prêt bancaire</strong> (financement indirect) : le dirigeant garde 100 % du capital ; les intérêts sont déductibles. Mais il faut rembourser chaque mois, quelle que soit l'activité : la capacité de remboursement doit être vérifiée, et la banque demandera des garanties.</p>
+        <p><strong>Entrée du fonds</strong> (financement direct, en actions) : renforce les fonds propres, pas de remboursement, partage du risque. Mais dilution à 75 %, droits de vote et partage des futurs dividendes et plus-values.</p>
+        <p><strong>Obligations</strong> : rarement accessibles à une PME seule, sauf émissions groupées ou plateformes.</p>
+        <p>Vu son objectif de contrôle et sa rentabilité, le prêt (éventuellement complété d'autofinancement) est cohérent.</p>
+      </div></details></div>
+    <div class="case"><div class="stmt"><p><strong>Cas 3 · L'offre trop belle de Mme Roche.</strong> Mme Roche reçoit un message d'une « plateforme crypto » qui promet 15 % par mois garantis et lui demande un virement avant ce soir pour profiter de l'offre. Elle a 45 000 € sur un livret dans sa banque, qui est en bonne santé.</p>
+      <p>Que lui dis-tu ?</p></div>
+      <details><summary>Voir le corrigé</summary><div class="sol">
+        <p><strong>Signaux d'alerte :</strong> rendement énorme et « garanti », absence de risque annoncée, urgence. C'est le schéma typique d'une escroquerie.</p>
+        <p><strong>Vérifications :</strong> la plateforme est-elle agréée <strong>PSCA</strong> (MiCA) ? Figure-t-elle sur les listes noires de l'AMF ? Ne rien virer en attendant.</p>
+        <p><strong>Son livret :</strong> ses 45 000 € sont couverts par le FGDR jusqu'à 100 000 € en cas de faillite de la banque. Les cryptoactifs, eux, ne sont couverts par aucune garantie des dépôts.</p>
+      </div></details></div>
+
+    <nav class="pager" id="pager" aria-label="Chapitres"></nav>
+    <p class="src">Synthèse rédigée à partir du cours de référence C23 séance 1 (comprendre le système financier).</p>
+  </article>
+</div>
+<footer class="mono"><span>Bachelor Conseiller Financier · C23</span><a href="../matiere.html?id=economie-marches">Tous les chapitres</a></footer>
+<script src="../data/matieres.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/cours.js"></script>
+</body>
+</html>
