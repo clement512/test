@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Bull Racing · Site de fan</title>
+<meta name="description" content="Site de fan non officiel sur l'écurie de Formule 1 Red Bull Racing : la monoplace s'assemble pendant qu'on fait défiler la page, puis les chiffres, les deux grandes ères et les dates clés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --navy:#0b1430;--navy2:#121f45;--deep:#070c1e;
+  --red:#e10b3f;--yellow:#ffc906;
+  --ink:#eef0f6;--dim:#8f98b3;--line:#ffffff17;
+  --paper:#eef0f5;--paperInk:#0b1430;--paperLine:#0b143022;
+  --max:1280px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.big{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:.9;margin:0}
+.mono{font:12.5px/1.45 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.02em;color:var(--dim);text-transform:uppercase}
+.wrap{max-width:var(--max);margin:0 auto;padding-inline:max(4vw,16px)}
+.tag{display:inline-flex;align-items:center;gap:8px}
+.tag::before{content:"";width:7px;height:7px;background:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;background:var(--red);color:#fff;text-decoration:none;font:500 14px/1 Inter,sans-serif;letter-spacing:.02em;transition:background .2s,transform .2s}
+.btn:hover,.btn:focus-visible{background:#ff2457;transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.ghost:hover{background:#ffffff10}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+
+/* fine grid with + markers, like the reference */
+.gridbox{position:relative;border:1px solid var(--line)}
+.gridbox>.cross{position:absolute;width:11px;height:11px;pointer-events:none}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--dim)}
+.cross::before{left:5px;top:0;width:1px;height:11px}
+.cross::after{top:5px;left:0;height:1px;width:11px}
+.c-tl{left:-6px;top:-6px}.c-tr{right:-6px;top:-6px}.c-bl{left:-6px;bottom:-6px}.c-br{right:-6px;bottom:-6px}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:#070c1ee8;backdrop-filter:blur(10px);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:20px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.logo i{width:22px;height:22px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 4px #ffc90626}
+.logo b{color:var(--red);font-weight:400}
+nav ul{display:flex;gap:26px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{text-decoration:none;font-size:14px;color:var(--dim);transition:color .2s}
+nav ul a:hover,nav ul a:focus-visible{color:var(--ink)}
+@media(max-width:720px){nav ul{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:96px;overflow:hidden;
+  background:radial-gradient(60% 55% at 70% 45%,#1d2f6b 0%,transparent 70%),radial-gradient(40% 40% at 15% 90%,#e10b3f2e 0%,transparent 70%),var(--deep)}
+.hero .bg-grid{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/calc(100%/6) 100%,linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%;
+  mask:linear-gradient(#000 40%,transparent)}
+.hero .sun{position:absolute;right:10%;top:14%;width:min(34vw,420px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#ffe066,var(--yellow) 55%,#e9a800);filter:blur(.3px);opacity:.92;box-shadow:0 0 120px #ffc90655}
+.hero .car-hero{position:absolute;right:-3%;top:calc(50% - min(20vw,280px));width:min(66vw,900px);filter:drop-shadow(0 40px 40px #0009)}
+.hero .meta{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.hero .meta>div{padding:18px 18px 22px;border-right:1px solid var(--line)}
+.hero .meta>div:last-child{border-right:0}
+.hero .meta b{display:block;font:28px Anton,sans-serif;color:var(--ink);margin-top:6px}
+@media(max-width:720px){.hero .meta{grid-template-columns:1fr 1fr}.hero .meta>div:nth-child(2){border-right:0}.hero .meta>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.hero .intro{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:22px;width:100%}
+.hero .intro>div:first-child{max-width:440px}
+.hero .intro p{max-width:420px;margin:10px 0 0;color:#c7cde0}
+.marquee{position:relative;white-space:nowrap;line-height:.82;overflow:hidden;padding-top:8px}
+.marquee .track{display:inline-block;font:clamp(96px,19vw,300px)/.82 Anton,Impact,sans-serif;text-transform:uppercase;will-change:transform}
+.marquee .track span{color:transparent;-webkit-text-stroke:1.5px #ffffff55}
+.marquee .track em{font-style:normal;color:var(--red)}
+@media(max-width:860px){.hero .sun{top:auto;bottom:34%;right:-12%;width:60vw}.hero .car-hero{top:auto;bottom:31%;width:118vw;right:-22%}.hero{padding-top:88px}}
+
+/* build section */
+.build{position:relative;height:640vh;background:var(--navy)}
+.build .stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(280px,380px) 1fr;
+  background:
+    linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/48px 48px,
+    linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/48px 48px,
+    radial-gradient(60% 60% at 65% 55%,#1a2d66,var(--navy))}
+.build .panel{position:relative;z-index:2;padding:96px 0 40px max(4vw,16px);display:flex;flex-direction:column;justify-content:space-between}
+.build .head h2{font-size:clamp(44px,5.4vw,78px);margin-top:12px}
+.build .head h2 em{font-style:normal;color:var(--yellow)}
+.steps{position:relative;margin-top:28px;min-height:290px}
+.step{position:absolute;inset:0;opacity:0;transform:translateY(18px);transition:opacity .45s,transform .45s;pointer-events:none}
+.step.on{opacity:1;transform:none}
+.step .num{font:15px "JetBrains Mono",monospace;color:var(--red)}
+.step h3{font-size:clamp(34px,3.6vw,52px);margin:8px 0 10px}
+.step p{margin:0;color:#c7cde0;max-width:340px}
+.step dl{display:flex;gap:26px;margin:18px 0 0}
+.step dt{font:11.5px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase}
+.step dd{margin:2px 0 0;font:30px Anton,sans-serif}
+.progress{display:flex;gap:6px;margin-top:24px}
+.progress i{flex:1;height:3px;background:#ffffff1c;position:relative;overflow:hidden}
+.progress i b{position:absolute;inset:0;background:var(--yellow);transform-origin:left;transform:scaleX(0)}
+.build .canvas{position:relative;display:grid;place-items:center;padding:80px 3vw 40px 0}
+.build svg{width:100%;max-width:1100px;height:auto;overflow:visible}
+.build .label{position:absolute;font:11.5px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase}
+.build .label.lt{top:90px;left:0}.build .label.br{bottom:34px;right:4vw}
+.part{transition:none;will-change:transform,opacity}
+.callout{opacity:0;transition:opacity .4s}
+.callout.on{opacity:1}
+.big-word{position:absolute;left:0;right:0;bottom:-2vw;text-align:center;font:clamp(90px,16vw,260px)/.8 Anton,sans-serif;color:#ffffff07;pointer-events:none;text-transform:uppercase;white-space:nowrap}
+@media(max-width:860px){
+  .build .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .build .panel{padding:80px 16px 0}
+  .build .head h2{font-size:40px}
+  .steps{min-height:236px;margin-top:14px}
+  .step p{font-size:14.5px}
+  .build .canvas{padding:0 8px 30px;align-items:start}
+  .build .label{display:none}
+}
+
+/* light statement section (Fractiona-like) */
+.paper{background:var(--paper);color:var(--paperInk)}
+.paper .mono{color:#56607d}
+.statement{padding-block:clamp(70px,10vw,140px)}
+.statement .gridbox{border-color:var(--paperLine);display:grid;grid-template-columns:1.1fr 1fr}
+.statement .gridbox .cross::before,.statement .gridbox .cross::after{background:#0b143066}
+.statement .left{padding:clamp(28px,4vw,56px);border-right:1px solid var(--paperLine);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.statement h2{font-size:clamp(54px,7vw,108px);color:var(--paperInk)}
+.statement h2 em{font-style:normal;color:var(--red)}
+.statement p{max-width:440px;color:#3b4668;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--paperLine)}
+.stats>div{padding:20px 16px 4px 0}
+.stats>div+div{padding-left:16px;border-left:1px solid var(--paperLine)}
+.stats b{display:block;font:clamp(36px,4vw,54px)/1 Anton,sans-serif}
+.statement .right{position:relative;min-height:440px;background:radial-gradient(80% 70% at 50% 55%,#1f3274,var(--navy));overflow:hidden}
+.statement .right svg{position:absolute;inset:auto -10% 8% -6%;width:116%}
+.statement .right .chip{position:absolute;top:18px;right:18px;background:#ffffff14;color:#fff;padding:6px 10px;font:11px "JetBrains Mono",monospace;text-transform:uppercase}
+.statement .right .bignum{position:absolute;left:22px;top:12px;font:clamp(120px,14vw,220px)/1 Anton,sans-serif;color:#ffffff10}
+@media(max-width:860px){.statement .gridbox{grid-template-columns:1fr}.statement .left{border-right:0;border-bottom:1px solid var(--paperLine)}.statement .right{min-height:300px}}
+
+/* eras cards */
+.eras{padding-bottom:clamp(70px,10vw,140px)}
+.eras .title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.eras h2{font-size:clamp(48px,6vw,92px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--paperLine)}
+.card{padding:16px;border-right:1px solid var(--paperLine);display:flex;flex-direction:column;gap:14px}
+.card:last-child{border-right:0}
+.card .img{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--navy)}
+.card .img svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .img svg{transform:scale(1.05)}
+.card h3{font-size:30px}
+.card p{margin:0;color:#3b4668;font-size:15px}
+@media(max-width:860px){.cards{grid-template-columns:1fr}.card{border-right:0;border-bottom:1px solid var(--paperLine)}.card:last-child{border-bottom:0}}
+
+/* liquid armour style big type */
+.slab{position:relative;min-height:90svh;display:grid;place-items:center;overflow:hidden;text-align:center;
+  background:radial-gradient(50% 50% at 50% 50%,#22377a,var(--deep) 75%)}
+.slab h2{font-size:clamp(84px,15vw,240px);line-height:.84;position:relative}
+.slab h2 .l{display:block;will-change:transform}
+.slab h2 .l:nth-child(2){color:var(--red)}
+.slab p{max-width:520px;margin:28px auto 0;color:#c7cde0;position:relative}
+.slab .rays{position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff06 0 6deg,transparent 6deg 12deg);animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+/* timeline */
+.timeline{padding-block:clamp(70px,10vw,130px);border-top:1px solid var(--line)}
+.timeline .title{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-bottom:34px}
+.timeline h2{font-size:clamp(48px,6vw,92px)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+.tl article{padding:24px 20px 28px;border-right:1px solid var(--line);position:relative;transition:background .3s}
+.tl article:last-child{border-right:0}
+.tl article:hover{background:#ffffff07}
+.tl .yr{font:clamp(54px,5.4vw,84px)/1 Anton,sans-serif;color:transparent;-webkit-text-stroke:1px var(--ink);transition:color .3s}
+.tl article:hover .yr{color:var(--yellow);-webkit-text-stroke-color:var(--yellow)}
+.tl h3{font-size:24px;margin:16px 0 8px}
+.tl p{margin:0;color:var(--dim);font-size:15px}
+@media(max-width:900px){.tl{grid-template-columns:1fr 1fr}.tl article:nth-child(2){border-right:0}.tl article:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.tl{grid-template-columns:1fr}.tl article{border-right:0;border-bottom:1px solid var(--line)}}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding-block:40px 30px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer h2{font-size:clamp(40px,5vw,70px)}
+footer h2 em{font-style:normal;color:var(--yellow)}
+footer ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+footer ul a{text-decoration:none;color:#c7cde0}
+footer ul a:hover{color:#fff}
+footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:720px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .slab .rays{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Reusable car drawing (side view), assembled from separate parts -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3d7d"/><stop offset=".55" stop-color="#16245a"/><stop offset="1" stop-color="#0a1233"/>
+    </linearGradient>
+    <linearGradient id="carbonG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#0c0e12"/>
+    </linearGradient>
+    <radialGradient id="glowG"><stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#ff5a1f" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tyreG"><stop offset=".62" stop-color="#2a2c33"/><stop offset=".64" stop-color="#121318"/><stop offset="1" stop-color="#070809"/></radialGradient>
+    <g id="wheel">
+      <circle r="62" fill="url(#tyreG)"/>
+      <circle r="62" fill="none" stroke="#000" stroke-width="2"/>
+      <circle r="44" fill="none" stroke="#ffc906" stroke-width="3"/>
+      <circle r="36" fill="#1b1e25"/>
+      <g stroke="#3a3f4b" stroke-width="5">
+        <line x1="-34" y1="0" x2="34" y2="0"/><line x1="0" y1="-34" x2="0" y2="34"/>
+        <line x1="-24" y1="-24" x2="24" y2="24"/><line x1="-24" y1="24" x2="24" y2="-24"/>
+      </g>
+      <circle r="9" fill="#e10b3f"/>
+    </g>
+    <g id="car">
+      <!-- floor -->
+      <path class="p-floor" d="M120 250 L880 238 L905 248 L880 258 L140 266 Z" fill="url(#carbonG)"/>
+      <!-- monocoque + nose -->
+      <path class="p-mono" d="M400 228 L420 150 Q450 138 520 150 L600 172 Q760 196 915 214 Q930 220 912 228 L560 236 Z" fill="url(#bodyG)"/>
+      <!-- engine cover / sidepod -->
+      <path class="p-engine" d="M118 214 Q150 182 250 168 L330 122 Q350 96 380 96 L410 98 Q425 104 420 150 L400 228 L130 236 Z" fill="url(#bodyG)"/>
+      <!-- sidepod inlet -->
+      <path class="p-engine" d="M360 165 L415 162 L408 205 L340 208 Z" fill="#070b1c"/>
+      <!-- livery -->
+      <g class="p-livery">
+        <path d="M150 214 Q250 196 400 192 L640 196 Q780 206 900 216 L896 222 Q760 214 640 206 L400 204 Q260 206 150 224 Z" fill="#e10b3f"/>
+        <circle cx="300" cy="160" r="18" fill="#ffc906"/>
+        <path d="M885 212 L918 216 Q930 220 912 228 L885 228 Z" fill="#ffc906"/>
+        <text x="600" y="190" font-family="Anton,Impact,sans-serif" font-size="22" fill="#fff" letter-spacing="2">RB</text>
+      </g>
+      <!-- wheels -->
+      <use class="p-wheelR" href="#wheel" x="232" y="212"/>
+      <use class="p-wheelF" href="#wheel" x="790" y="218" transform="translate(790 218) scale(.9) translate(-790 -218)"/>
+      <!-- rear wing -->
+      <g class="p-rwing">
+        <rect x="70" y="72" width="34" height="150" rx="3" fill="url(#bodyG)"/>
+        <path d="M58 70 L190 64 L190 82 L58 92 Z" fill="#0b1430"/>
+        <path d="M66 96 L180 88 L178 102 L66 110 Z" fill="#e10b3f"/>
+        <rect x="150" y="100" width="6" height="80" fill="#0b1430"/>
+      </g>
+      <!-- front wing -->
+      <g class="p-fwing">
+        <path d="M800 246 L980 240 L984 252 L804 258 Z" fill="#0b1430"/>
+        <path d="M820 234 L970 228 L972 238 L822 244 Z" fill="#e10b3f"/>
+        <rect x="960" y="210" width="10" height="46" rx="2" fill="#16245a"/>
+      </g>
+      <!-- halo + helmet -->
+      <g class="p-halo">
+        <circle cx="468" cy="134" r="19" fill="#f4f5f8"/>
+        <path d="M452 132 Q468 120 486 132 L486 140 L452 140 Z" fill="#0b1430"/>
+        <path d="M405 152 Q440 108 520 122 L560 160" fill="none" stroke="#1b1e25" stroke-width="9" stroke-linecap="round"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>Red Bull <b>Racing</b></a>
+    <ul>
+      <li><a href="#build">La monoplace</a></li>
+      <li><a href="#chiffres">Chiffres</a></li>
+      <li><a href="#eres">Les ères</a></li>
+      <li><a href="#dates">Dates clés</a></li>
+    </ul>
+    <a class="btn" href="#build">Monter la voiture</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="bg-grid"></div>
+  <div class="sun"></div>
+  <svg class="car-hero" viewBox="40 40 960 240" aria-hidden="true"><use href="#car"/></svg>
+
+  <div class="wrap intro">
+    <div>
+      <span class="mono tag">Formule 1 · Milton Keynes · depuis 2005</span>
+      <p>Une écurie née d'une boisson énergisante, devenue une machine à titres. Fais défiler : la monoplace se monte sous tes yeux.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="#build">Commencer ↓</a>
+      <a class="btn ghost" href="#dates">Les dates clés</a>
+    </div>
+  </div>
+  <div class="marquee" aria-hidden="true"><div class="track" id="marq">Built to win <em>·</em> <span>Red Bull Racing</span> <em>·</em> Built to win <em>·</em> <span>Red Bull Racing</span> <em>·</em></div></div>
+  <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Red Bull Racing, built to win</h1>
+  <div class="wrap meta">
+    <div><span class="mono">Titres constructeurs</span><b>6</b></div>
+    <div><span class="mono">Titres pilotes</span><b>8</b></div>
+    <div><span class="mono">Première victoire</span><b>Chine 2009</b></div>
+    <div><span class="mono">Saison record</span><b>21 / 22</b></div>
+  </div>
+</header>
+
+<section class="build" id="build">
+  <div class="stage">
+    <div class="panel">
+      <div class="head">
+        <span class="mono tag">Assemblage · fais défiler</span>
+        <h2>Pièce par pièce,<br><em>jusqu'à la grille.</em></h2>
+      </div>
+      <div>
+        <div class="steps" id="steps">
+          <div class="step" data-i="0"><span class="num">01 / 06</span><h3>Le fond plat</h3><p>Tout commence par le sol. Depuis 2022, l'effet de sol revient : le fond aspire la voiture vers la piste.</p><dl><div><dt>Garde au sol</dt><dd>~30 mm</dd></div><div><dt>Matière</dt><dd>Carbone</dd></div></dl></div>
+          <div class="step" data-i="1"><span class="num">02 / 06</span><h3>La monocoque</h3><p>Une cellule de survie en fibre de carbone, moulée, cuite, testée au choc. Le pilote est assis dedans, presque allongé.</p><dl><div><dt>Poids mini voiture</dt><dd>798 kg</dd></div><div><dt>Crash tests</dt><dd>FIA</dd></div></dl></div>
+          <div class="step" data-i="2"><span class="num">03 / 06</span><h3>Le moteur</h3><p>Un V6 turbo hybride de 1,6 litre, avec récupération d'énergie. Derrière le pilote, sous le capot bleu nuit.</p><dl><div><dt>Cylindrée</dt><dd>1,6 L</dd></div><div><dt>Régime max</dt><dd>15 000 tr</dd></div></dl></div>
+          <div class="step" data-i="3"><span class="num">04 / 06</span><h3>Les roues</h3><p>Quatre pneus de 18 pouces. Changés tous les quatre en moins de deux secondes quand l'équipe est en feu.</p><dl><div><dt>Jantes</dt><dd>18"</dd></div><div><dt>Record arrêt</dt><dd>1,82 s</dd></div></dl></div>
+          <div class="step" data-i="4"><span class="num">05 / 06</span><h3>L'aéro</h3><p>Aileron avant, aileron arrière. Ils plaquent la voiture au sol dans les virages et s'ouvrent en ligne droite avec le DRS.</p><dl><div><dt>Ailerons</dt><dd>2</dd></div><div><dt>DRS</dt><dd>Ouvert</dd></div></dl></div>
+          <div class="step" data-i="5"><span class="num">06 / 06</span><h3>Halo &amp; couleurs</h3><p>L'arceau halo protège la tête du pilote. Puis la livrée : bleu nuit mat, rouge, et le soleil jaune.</p><dl><div><dt>Halo</dt><dd>Titane</dd></div><div><dt>Livrée</dt><dd>Mat</dd></div></dl></div>
+        </div>
+        <div class="progress" id="prog"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      </div>
+    </div>
+    <div class="canvas">
+      <span class="label lt" id="lblTl">Assemblage 00%</span>
+      <svg id="buildCar" viewBox="20 20 1000 290" aria-label="Monoplace qui s'assemble pendant le défilement" role="img">
+        <g class="part" data-p="0" data-dx="0" data-dy="160" data-r="0"><use href="#car" style="--x:0"/></g>
+      </svg>
+      <span class="label br">Échelle 1:20 · vue de profil</span>
+      <div class="big-word" id="bigWord">Fond</div>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="chiffres">
+  <div class="wrap statement">
+    <div class="gridbox rv">
+      <span class="cross c-tl"></span><span class="cross c-tr"></span><span class="cross c-bl"></span><span class="cross c-br"></span>
+      <div class="left">
+        <div>
+          <span class="mono tag">La saison 2023</span>
+          <h2 style="margin-top:14px">Presque<br><em>parfaite.</em></h2>
+        </div>
+        <p>En 2023, la RB19 gagne 21 des 22 Grands Prix. Max Verstappen en remporte 19 à lui seul, un record. Une seule course leur échappe : Singapour.</p>
+        <div class="stats">
+          <div><b data-count="21">21</b><span class="mono">Victoires</span></div>
+          <div><b data-count="19">19</b><span class="mono">Pour Verstappen</span></div>
+          <div><b data-count="95" data-suffix="%">95%</b><span class="mono">Des courses</span></div>
+        </div>
+      </div>
+      <div class="right">
+        <span class="bignum">RB19</span>
+        <span class="chip">Saison 2023</span>
+        <svg viewBox="40 40 960 240" aria-hidden="true"><use href="#car"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap eras" id="eres">
+    <div class="title rv">
+      <h2>Deux ères,<br>un garage.</h2>
+      <p class="mono" style="max-width:340px">Deux pilotes ont donné à l'écurie ses titres. Et une usine anglaise a tout construit.</p>
+    </div>
+    <div class="cards">
+      <article class="card rv">
+        <div class="img"><svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#121f45"/><text x="20" y="250" font-family="Anton,sans-serif" font-size="210" fill="#ffffff10">4</text><circle cx="290" cy="110" r="64" fill="#ffc906"/><g transform="translate(-30 150) scale(.46)"><use href="#car"/></g></svg></div>
+        <span class="mono">2010 – 2013</span>
+        <h3>L'ère Vettel</h3>
+        <p>Sebastian Vettel gagne quatre titres de suite. L'écurie prend aussi les quatre titres constructeurs.</p>
+      </article>
+      <article class="card rv" style="transition-delay:.1s">
+        <div class="img"><svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#0b1430"/><text x="20" y="250" font-family="Anton,sans-serif" font-size="210" fill="#ffffff10">1</text><circle cx="110" cy="100" r="64" fill="#e10b3f"/><g transform="translate(-30 150) scale(.46)"><use href="#car"/></g></svg></div>
+        <span class="mono">2021 – 2024</span>
+        <h3>L'ère Verstappen</h3>
+        <p>Max Verstappen gagne quatre titres pilotes de suite, et Red Bull deux titres constructeurs en 2022 et 2023.</p>
+      </article>
+      <article class="card rv" style="transition-delay:.2s">
+        <div class="img"><svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#16245a"/><g stroke="#ffffff22"><path d="M0 75H400M0 150H400M0 225H400M100 0V300M200 0V300M300 0V300"/></g><text x="24" y="150" font-family="Anton,sans-serif" font-size="58" fill="#fff">MILTON</text><text x="24" y="210" font-family="Anton,sans-serif" font-size="58" fill="#ffc906">KEYNES</text></svg></div>
+        <span class="mono">Angleterre</span>
+        <h3>L'usine</h3>
+        <p>Le siège est à Milton Keynes, au Royaume-Uni. C'est là que les voitures sont dessinées, testées et construites.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="slab">
+  <div class="rays"></div>
+  <div>
+    <h2><span class="l" data-dir="-1">Énergie.</span><span class="l" data-dir="1">Vitesse.</span><span class="l" data-dir="-1">Titres.</span></h2>
+    <p>Une marque de boisson rachète l'écurie Jaguar fin 2004. Moins de dix ans après, elle est championne du monde.</p>
+  </div>
+</section>
+
+<section class="wrap timeline" id="dates">
+  <div class="title rv">
+    <h2>Dates clés</h2>
+    <span class="mono">Passe la souris sur une année</span>
+  </div>
+  <div class="tl">
+    <article class="rv"><div class="yr">2005</div><h3>Le départ</h3><p>Red Bull Racing fait ses débuts en F1 après le rachat de Jaguar Racing.</p></article>
+    <article class="rv" style="transition-delay:.08s"><div class="yr">2009</div><h3>Première victoire</h3><p>Sebastian Vettel gagne le Grand Prix de Chine sous la pluie. Premier doublé de l'équipe.</p></article>
+    <article class="rv" style="transition-delay:.16s"><div class="yr">2010</div><h3>Premier titre</h3><p>Doublé pilotes et constructeurs. Le début de quatre saisons de domination.</p></article>
+    <article class="rv" style="transition-delay:.24s"><div class="yr">2023</div><h3>21 sur 22</h3><p>La saison la plus dominante de l'histoire de la F1, avec la RB19.</p></article>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><h2>Built<br>to <em>win.</em></h2></div>
+      <div><span class="mono">Menu</span><ul><li><a href="#build">La monoplace</a></li><li><a href="#chiffres">Chiffres</a></li><li><a href="#eres">Les ères</a></li><li><a href="#dates">Dates clés</a></li></ul></div>
+      <div><span class="mono">Le site</span><ul><li><a href="#top">Retour en haut</a></li><li><a href="../verstappen/">Page Verstappen</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span class="mono">Site de fan personnel, non officiel</span>
+      <span class="mono">Red Bull et Red Bull Racing sont des marques de leurs propriétaires</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.getElementById('nav');
+
+  /* Build the exploded car: one group per part, each with its own fly-in vector */
+  const parts = [
+    {sel:'.p-floor',  step:0, dx:0,    dy:220, r:0},
+    {sel:'.p-mono',   step:1, dx:420,  dy:-160, r:8},
+    {sel:'.p-engine', step:2, dx:-420, dy:-180, r:-10},
+    {sel:'.p-livery', step:5, dx:0,    dy:0,    r:0, fade:true},
+    {sel:'.p-wheelR', step:3, dx:-260, dy:160, r:-90},
+    {sel:'.p-wheelF', step:3, dx:300,  dy:160, r:90},
+    {sel:'.p-rwing',  step:4, dx:-200, dy:-260, r:-14},
+    {sel:'.p-fwing',  step:4, dx:260,  dy:120, r:10},
+    {sel:'.p-halo',   step:5, dx:0,    dy:-260, r:0},
+  ];
+  const svg = document.getElementById('buildCar');
+  svg.innerHTML = '';
+  const tpl = document.getElementById('car');
+  const NS = 'http://www.w3.org/2000/svg';
+  const built = parts.map(p => {
+    const g = document.createElementNS(NS,'g');
+    g.classList.add('part');
+    tpl.querySelectorAll(p.sel).forEach(n => g.appendChild(n.cloneNode(true)));
+    svg.appendChild(g);
+    return {...p, g};
+  });
+  /* engine glow shown during step 2, then covered */
+  const glow = document.createElementNS(NS,'ellipse');
+  Object.entries({cx:300,cy:180,rx:120,ry:60,fill:'url(#glowG)'}).forEach(([k,v])=>glow.setAttribute(k,v));
+  svg.insertBefore(glow, built[2].g);
+
+  const steps = [...document.querySelectorAll('.step')];
+  const bars = [...document.querySelectorAll('#prog b')];
+  const lbl = document.getElementById('lblTl');
+  const bigWord = document.getElementById('bigWord');
+  const words = ['Fond','Coque','Moteur','Roues','Aéro','Prête'];
+  const build = document.getElementById('build');
+  const marq = document.getElementById('marq');
+  const slabLines = [...document.querySelectorAll('.slab .l')];
+  const slab = document.querySelector('.slab');
+  const N = 6;
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
+  let lastStep = -1;
+
+  function frame(){
+    const y = scrollY, vh = innerHeight;
+    nav.classList.toggle('solid', y > 40);
+
+    if (!reduce) marq.style.transform = `translateX(${-y * 0.6}px)`;
+
+    const r = build.getBoundingClientRect();
+    const total = build.offsetHeight - vh;
+    const p = reduce ? 1 : clamp(-r.top / total);
+    const pos = p * N;                       // 0..6
+    built.forEach(b => {
+      const t = ease(clamp((pos - b.step) / 0.85));
+      if (b.fade){ b.g.style.opacity = t; b.g.style.transform=''; return; }
+      const k = 1 - t;
+      b.g.style.transform = `translate(${b.dx*k}px,${b.dy*k}px) rotate(${b.r*k}deg)`;
+      b.g.style.transformOrigin = 'center';
+      b.g.style.transformBox = 'fill-box';
+      b.g.style.opacity = clamp(t * 1.6);
+    });
+    const gl = clamp(pos - 2) * (1 - clamp(pos - 2.9) );
+    glow.style.opacity = gl;
+
+    const cur = Math.min(N - 1, Math.floor(pos));
+    if (cur !== lastStep){
+      steps.forEach((s,i) => s.classList.toggle('on', i === cur));
+      bigWord.textContent = words[cur];
+      lastStep = cur;
+    }
+    bars.forEach((b,i) => b.style.transform = `scaleX(${clamp(pos - i)})`);
+    lbl.textContent = `Assemblage ${String(Math.round(p*100)).padStart(2,'0')}%`;
+
+    if (!reduce){
+      const sr = slab.getBoundingClientRect();
+      const sp = (sr.top + sr.height/2 - vh/2) / vh;   // -1..1 around center
+      slabLines.forEach(l => l.style.transform = `translateX(${sp * 18 * +l.dataset.dir}vw)`);
+    }
+  }
+  let ticking = false;
+  addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } }, {passive:true});
+  addEventListener('resize', frame);
+  frame();
+
+  /* reveal on view + count up */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(el => {
+      const end = +el.dataset.count, suf = el.dataset.suffix || '';
+      if (reduce) return;
+      const t0 = performance.now();
+      const tick = now => { const t = clamp((now - t0) / 1200); el.textContent = Math.round(end * ease(t)) + suf; if (t < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    io.unobserve(e.target);
+  }), {threshold:.18});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
