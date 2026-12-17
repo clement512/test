@@ -58,9 +58,9 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--ink)}
 .hero .bg-grid{position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/calc(100%/6) 100%,linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%;
   mask:linear-gradient(#000 40%,transparent)}
-.hero .sun{position:absolute;right:10%;top:14%;width:min(34vw,420px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 40% 40%,#ffe066,var(--yellow) 55%,#e9a800);filter:blur(.3px);opacity:.92;box-shadow:0 0 120px #ffc90655}
-.hero .car-hero{position:absolute;right:-3%;top:calc(50% - min(20vw,280px));width:min(66vw,900px);filter:drop-shadow(0 40px 40px #0009)}
+.hero .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%;transform:scale(1.06);will-change:transform}
+.hero .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,#070c1ed9 0%,#070c1e00 26%),linear-gradient(90deg,#070c1ef2 0%,#070c1ec0 32%,#070c1e33 60%,#070c1e66 100%),linear-gradient(0deg,#070c1e 4%,#070c1e00 45%)}
+.hero .hero-cap{position:absolute;right:max(4vw,16px);top:96px;z-index:1}
 .hero .meta{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
 .hero .meta>div{padding:18px 18px 22px;border-right:1px solid var(--line)}
 .hero .meta>div:last-child{border-right:0}
@@ -73,7 +73,10 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--ink)}
 .marquee .track{display:inline-block;font:clamp(96px,19vw,300px)/.82 Anton,Impact,sans-serif;text-transform:uppercase;will-change:transform}
 .marquee .track span{color:transparent;-webkit-text-stroke:1.5px #ffffff55}
 .marquee .track em{font-style:normal;color:var(--red)}
-@media(max-width:860px){.hero .sun{top:auto;bottom:34%;right:-12%;width:60vw}.hero .car-hero{top:auto;bottom:31%;width:118vw;right:-22%}.hero{padding-top:88px}}
+@media(max-width:860px){.hero .hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%;transform:scale(1.06);will-change:transform}
+.hero .hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,#070c1ed9 0%,#070c1e00 26%),linear-gradient(90deg,#070c1ef2 0%,#070c1ec0 32%,#070c1e33 60%,#070c1e66 100%),linear-gradient(0deg,#070c1e 4%,#070c1e00 45%)}
+.hero .hero-cap{position:absolute;right:max(4vw,16px);top:96px;z-index:1}
+.hero{padding-top:88px}.hero .hero-photo{object-position:58% 50%}.hero .hero-cap{display:none}.hero .hero-shade{background:linear-gradient(180deg,#070c1ef0 0%,#070c1ea6 40%,#070c1e66 62%,#070c1e 92%)}}
 
 /* build section */
 .build{position:relative;height:640vh;background:var(--navy)}
@@ -131,7 +134,8 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--ink)}
 .stats b{display:block;font:clamp(36px,4vw,54px)/1 Anton,sans-serif}
 .statement .right{position:relative;min-height:440px;background:radial-gradient(80% 70% at 50% 55%,#1f3274,var(--navy));overflow:hidden}
 .statement .right svg{position:absolute;inset:auto -10% 8% -6%;width:116%}
-.statement .right .chip{position:absolute;top:18px;right:18px;background:#ffffff14;color:#fff;padding:6px 10px;font:11px "JetBrains Mono",monospace;text-transform:uppercase}
+.statement .right img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 60%}
+.statement .right .chip{z-index:1;position:absolute;top:18px;right:18px;background:#ffffff14;color:#fff;padding:6px 10px;font:11px "JetBrains Mono",monospace;text-transform:uppercase}
 .statement .right .bignum{position:absolute;left:22px;top:12px;font:clamp(120px,14vw,220px)/1 Anton,sans-serif;color:#ffffff10}
 @media(max-width:860px){.statement .gridbox{grid-template-columns:1fr}.statement .left{border-right:0;border-bottom:1px solid var(--paperLine)}.statement .right{min-height:300px}}
 
@@ -144,7 +148,8 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--ink)}
 .card:last-child{border-right:0}
 .card .img{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--navy)}
 .card .img svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.card:hover .img svg{transform:scale(1.05)}
+.card .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .img svg,.card:hover .img img{transform:scale(1.05)}
 .card h3{font-size:30px}
 .card p{margin:0;color:#3b4668;font-size:15px}
 @media(max-width:860px){.cards{grid-template-columns:1fr}.card{border-right:0;border-bottom:1px solid var(--paperLine)}.card:last-child{border-bottom:0}}
@@ -156,7 +161,10 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--ink)}
 .slab h2 .l{display:block;will-change:transform}
 .slab h2 .l:nth-child(2){color:var(--red)}
 .slab p{max-width:520px;margin:28px auto 0;color:#c7cde0;position:relative}
-.slab .rays{position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff06 0 6deg,transparent 6deg 12deg);animation:spin 80s linear infinite}
+.slab .slab-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:saturate(.8)}
+.slab::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,#0b143099,var(--deep) 85%);z-index:0}
+.slab>div{position:relative;z-index:1}
+.slab .rays{z-index:0;position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff06 0 6deg,transparent 6deg 12deg);animation:spin 80s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 
 /* timeline */
@@ -182,6 +190,8 @@ footer h2 em{font-style:normal;color:var(--yellow)}
 footer ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 footer ul a{text-decoration:none;color:#c7cde0}
 footer ul a:hover{color:#fff}
+footer .credits{margin-top:36px;text-transform:none;line-height:1.7}
+footer .credits a{color:#c7cde0}
 footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 @media(max-width:720px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
 
@@ -191,7 +201,10 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .rv{opacity:1;transform:none;transition:none}
-  .slab .rays{animation:none}
+  .slab .slab-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:saturate(.8)}
+.slab::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,#0b143099,var(--deep) 85%);z-index:0}
+.slab>div{position:relative;z-index:1}
+.slab .rays{z-index:0;animation:none}
 }
 </style>
 </head>
@@ -275,9 +288,10 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
 </nav>
 
 <header class="hero" id="top">
+  <img class="hero-photo" src="img/rb8-goodwood.jpg" alt="Monoplace Red Bull RB8 en pleine accélération à Goodwood" fetchpriority="high">
+  <div class="hero-shade"></div>
   <div class="bg-grid"></div>
-  <div class="sun"></div>
-  <svg class="car-hero" viewBox="40 40 960 240" aria-hidden="true"><use href="#car"/></svg>
+  <span class="mono hero-cap">RB8 · Goodwood</span>
 
   <div class="wrap intro">
     <div>
@@ -346,9 +360,8 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
         </div>
       </div>
       <div class="right">
-        <span class="bignum">RB19</span>
-        <span class="chip">Saison 2023</span>
-        <svg viewBox="40 40 960 240" aria-hidden="true"><use href="#car"/></svg>
+        <img src="img/rb19.jpg" alt="La Red Bull RB19 exposée au musée Petersen" loading="lazy">
+        <span class="chip">RB19 · Saison 2023</span>
       </div>
     </div>
   </div>
@@ -360,14 +373,14 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
     </div>
     <div class="cards">
       <article class="card rv">
-        <div class="img"><svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#121f45"/><text x="20" y="250" font-family="Anton,sans-serif" font-size="210" fill="#ffffff10">4</text><circle cx="290" cy="110" r="64" fill="#ffc906"/><g transform="translate(-30 150) scale(.46)"><use href="#car"/></g></svg></div>
-        <span class="mono">2010 – 2013</span>
+        <div class="img"><img src="img/rb6.jpg" alt="La Red Bull RB6, voiture du premier titre en 2010" loading="lazy"></div>
+        <span class="mono">2010 – 2013 · RB6</span>
         <h3>L'ère Vettel</h3>
         <p>Sebastian Vettel gagne quatre titres de suite. L'écurie prend aussi les quatre titres constructeurs.</p>
       </article>
       <article class="card rv" style="transition-delay:.1s">
-        <div class="img"><svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="#0b1430"/><text x="20" y="250" font-family="Anton,sans-serif" font-size="210" fill="#ffffff10">1</text><circle cx="110" cy="100" r="64" fill="#e10b3f"/><g transform="translate(-30 150) scale(.46)"><use href="#car"/></g></svg></div>
-        <span class="mono">2021 – 2024</span>
+        <div class="img"><img src="img/rb19-garage.jpg" alt="La Red Bull RB19 numéro 1 de Max Verstappen" loading="lazy"></div>
+        <span class="mono">2021 – 2024 · RB19</span>
         <h3>L'ère Verstappen</h3>
         <p>Max Verstappen gagne quatre titres pilotes de suite, et Red Bull deux titres constructeurs en 2022 et 2023.</p>
       </article>
@@ -382,6 +395,7 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
 </section>
 
 <section class="slab">
+  <img class="slab-photo" src="img/rb-showroom.jpg" alt="" loading="lazy">
   <div class="rays"></div>
   <div>
     <h2><span class="l" data-dir="-1">Énergie.</span><span class="l" data-dir="1">Vitesse.</span><span class="l" data-dir="-1">Titres.</span></h2>
@@ -408,6 +422,14 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
       <div><h2>Built<br>to <em>win.</em></h2></div>
       <div><span class="mono">Menu</span><ul><li><a href="#build">La monoplace</a></li><li><a href="#chiffres">Chiffres</a></li><li><a href="#eres">Les ères</a></li><li><a href="#dates">Dates clés</a></li></ul></div>
       <div><span class="mono">Le site</span><ul><li><a href="#top">Retour en haut</a></li><li><a href="../verstappen/">Page Verstappen</a></li></ul></div>
+    </div>
+    <div class="credits mono">
+      Photos : Wikimedia Commons ·
+      <a href="https://commons.wikimedia.org/wiki/File:Goodwood_edited-232_(53864875335).jpg">RB8 à Goodwood</a>, Michele Borioli, CC BY 2.0 ·
+      <a href="https://commons.wikimedia.org/wiki/File:RB19_Petersen.jpg">RB19</a>, HAL333, CC0 ·
+      <a href="https://commons.wikimedia.org/wiki/File:2010_Red_Bull_RB6.jpg">RB6</a>, Calreyn88, CC BY-SA 4.0 ·
+      <a href="https://commons.wikimedia.org/wiki/File:2023_Red_Bull_RB19.jpg">RB19 au garage</a>, Calreyn88, CC BY-SA 4.0 ·
+      <a href="https://commons.wikimedia.org/wiki/File:Austria190626_020_(48190741226).jpg">Exposition en Autriche</a>, Peter Wright, CC BY-SA 2.0
     </div>
     <div class="legal">
       <span class="mono">Site de fan personnel, non officiel</span>
@@ -456,6 +478,7 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
   const words = ['Fond','Coque','Moteur','Roues','Aéro','Prête'];
   const build = document.getElementById('build');
   const marq = document.getElementById('marq');
+  const heroImg = document.querySelector('.hero-photo');
   const slabLines = [...document.querySelectorAll('.slab .l')];
   const slab = document.querySelector('.slab');
   const N = 6;
@@ -467,7 +490,7 @@ footer .legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);
     const y = scrollY, vh = innerHeight;
     nav.classList.toggle('solid', y > 40);
 
-    if (!reduce) marq.style.transform = `translateX(${-y * 0.6}px)`;
+    if (!reduce){ marq.style.transform = `translateX(${-y * 0.6}px)`; if (y < vh*1.2) heroImg.style.transform = `scale(1.06) translateY(${y*0.18}px)`; }
 
     const r = build.getBoundingClientRect();
     const total = build.offsetHeight - vh;
