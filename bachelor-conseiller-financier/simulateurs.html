@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/cours.css">
+<link rel="stylesheet" href="assets/simulateurs.css">
+<title>Simulateurs de cas pratiques — Bachelor Conseiller Financier</title>
+<meta name="description" content="Crédit, capacité d'emprunt, endettement, épargne, découvert, impôt sur le revenu, revenus fonciers et plus-values : des simulateurs avec le calcul pas à pas et des cas d'examen corrigés.">
+</head>
+<body>
+<nav class="nav" aria-label="Navigation principale">
+  <a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 8.2a4.6 4.6 0 1 0 0 7.6M6.5 11h6M6.5 13.4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Bachelor <em style="font-style:italic;color:var(--gold)">CF</em></a>
+  <ul><li><a href="index.html#matieres">Matières</a></li><li><a href="simulateurs.html" aria-current="page">Simulateurs</a></li><li><a href="index.html#certification">Examen</a></li></ul>
+  <a class="btn" href="index.html#matieres">Réviser</a>
+</nav>
+<header class="page-head sim-head">
+  <a class="back mono" href="index.html">← Accueil</a>
+  <p class="kicker mono" data-enter="1">Préparer les études de cas</p>
+  <h1 data-enter="2">Les <em>simulateurs</em></h1>
+  <p data-enter="3">Les calculs qui tombent aux épreuves, expliqués comme on les poserait sur une copie. Tu entres les chiffres du client, tu lis le résultat et chaque étape du calcul.</p>
+  <ol class="how" data-enter="3">
+    <li><b>Choisis un simulateur</b><span>Classés par bloc d'examen.</span></li>
+    <li><b>Charge un cas d'examen</b><span>Ou entre tes propres chiffres.</span></li>
+    <li><b>Passe en mode entraînement</b><span>Tu calcules d'abord, puis tu vérifies.</span></li>
+  </ol>
+</header>
+<section class="block sims" aria-label="Simulateurs">
+  <div id="sim-pick" class="sim-pick"></div>
+  <div id="sim" class="sim-host"></div>
+</section>
+<footer class="mono"><span>Bachelor Conseiller Financier</span><a href="index.html">Accueil</a></footer>
+<script src="assets/app.js"></script>
+<script src="assets/simulateurs.js"></script>
+</body>
+</html>
