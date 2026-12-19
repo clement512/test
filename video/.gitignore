@@ -1,0 +1,4 @@
+node_modules/
+projects/*/out/
+projects/*/frames/
+*.mp4
