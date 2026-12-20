@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), FPS = 30;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
 
 function serve() {
   return new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -15,9 +15,10 @@ function serve() {
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
     s.listen(0, '127.0.0.1', () => ok(s)); });
 }
-function imgList(proj) { const d = path.join(ROOT, proj, 'img'); const l = fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4)) : []; fs.writeFileSync(path.join(d, 'list.json'), JSON.stringify(l)); }
+function imgList(proj) { const d = path.join(ROOT, proj, 'img'); const l = fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.jpg')).map(f => f.slice(0, -4)) : []; fs.writeFileSync(path.join(d, 'list.json'), JSON.stringify(l));
+  const d3 = path.join(ROOT, proj, '3d'); if (fs.existsSync(d3)) fs.writeFileSync(path.join(d3, 'list.json'), JSON.stringify(fs.readdirSync(d3).filter(f => f.endsWith('.glb')).map(f => f.slice(0, -4)))); }
 async function open(srv, proj) {
-  const b = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb'] });
+  const b = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const pg = await b.newPage({ viewport: { width: 540, height: 960 } });
   pg.on('pageerror', e => console.error('ERREUR PAGE', e.message));
   await pg.goto(`http://127.0.0.1:${srv.address().port}/engine/index.html?p=${proj}`);

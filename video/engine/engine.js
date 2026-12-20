@@ -246,6 +246,8 @@ window.init = async () => {
   makeGrain(); await loadScript(`${PROJ}/build/timeline.js`); initWords();
   let list = []; try { list = await (await fetch(`${PROJ}/img/list.json`)).json(); } catch (e) { }
   await Promise.all(list.map(loadImg));
+  let m3 = []; try { m3 = await (await fetch(`${PROJ}/3d/list.json`)).json(); } catch (e) { }
+  if (m3.length) { window.COLLECT_ON = () => COLLECT; await import('./three3d.js'); await Promise.all(m3.map(n => M3D.load(n, `${PROJ}/3d/${n}.glb`))); }   // modèles 3D (sculta → .glb)
   try { await loadScript(`${PROJ}/lib.js`); } catch (e) { }   // aides partagées d'une série (facultatif)
   await loadScript(`${PROJ}/scenes.js`);
   window.DUR = window.DUR || 10; renderFrame(0); window.READY = true;
