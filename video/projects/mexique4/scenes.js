@@ -193,8 +193,8 @@ scene(w11('suivent') - .05, w12('en') - .05, t => {
     cap(t, w11('miracle'), '≈ 6 % DE CROISSANCE PAR AN EN MOYENNE', 1330);
   } else if (t < tc) {
     pic(['olymp'], t, tb, 4.8, { z0: 1.04, z1: 1.12, filter: 'saturate(.9) contrast(1.08) brightness(.5)' }, tt => { bgDark(tt);
-      const a = eo(prog(tt, tb + .2, .5)), cols = ['#3b82f6', '#f5f5f5', '#ff3b4a', '#facc15', '#22c55e']; X.save(); X.globalAlpha = a * .9; X.lineWidth = 16;
-      [[-240, 0], [0, 0], [240, 0], [-120, 110], [120, 110]].forEach(([dx, dy], i) => { X.strokeStyle = cols[i]; X.beginPath(); X.arc(CX + dx, 860 + dy, 105, 0, 7); X.stroke(); }); X.restore(); });
+      const a = eo(prog(tt, tb + .2, .5)); txt('J–10', CX, 820, Object.assign({ font: 'anton', size: 280, color: GO, alpha: a, scale: lerp(1.2, 1, a) }, SH));
+      txt("AVANT L'OUVERTURE DES JEUX", CX, 1000, { font: 'mono', size: 36, color: '#cfd6e4', ls: 4, alpha: a }); });
     dateTag(t, w11('deux'), '2 OCTOBRE 1968');
     pop(t, w11('jours'), '10 JOURS AVANT LES JO DE MEXICO', CX, 1250, SWB({ size: 62 }));
   } else {
@@ -252,7 +252,7 @@ scene(w13('le') - .05, w14('en') - .05, t => {
 scene(w14('en') - .05, w15('en') - .05, t => {
   const tb = w14('en', 2) - .05, tc = w14("aujourd'hui") - .05;
   if (t < tb) {
-    pic(['fox'], t, w14('en') - .05, 6.5, { z0: 1.04, z1: 1.12, py0: -.25, py1: -.2, filter: 'saturate(.95) contrast(1.08) brightness(.55)' }, tt => bgDark(tt, BLC));
+    pic(['fox'], t, w14('en') - .05, 6.5, { z0: 1.04, z1: 1.12, py0: -.25, py1: -.2, filter: 'saturate(.95) contrast(1.08) brightness(.55)' }, tt => { bgDark(tt, BLC); const pr = cam(CAM.mex), path = drawMap(pr); hiC(path, 'Mexico', BLC, .25); dim(.35); });
     dateTag(t, w14('deux'), '2000');
     pop(t, w14('vicente'), 'VICENTE FOX ÉLU', CX, 470, SWB({ size: 90, color: '#fff' }));
     yearBar(t, w14('après') - .3, .8, 1050, { col: GR });
