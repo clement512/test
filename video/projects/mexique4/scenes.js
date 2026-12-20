@@ -272,7 +272,7 @@ scene(w14('en') - .05, w15('en') - .05, t => {
 });
 
 scene(w15('en') - .05, w16("aujourd'hui") - .05, t => {
-  pic(['sheinbaum'], t, w15('en') - .05, 4.4, { z0: 1.04, z1: 1.12, py0: -.3, py1: -.25, filter: 'saturate(.95) contrast(1.06) brightness(.6)' }, tt => bgDark(tt, GRC));
+  pic(['sheinbaum'], t, w15('en') - .05, 4.4, { mode: 'fit', fw: .8, cy: 780, z0: 1, z1: 1.06, bg: '#0b0d12', filter: 'saturate(.95) contrast(1.06) brightness(.7)' }, tt => bgDark(tt, GRC));
   dateTag(t, w15('deux'), '2024');
   pop(t, w15('claudia'), 'CLAUDIA SHEINBAUM', CX, 1120, SWB({ size: 96, color: GO }));
   pop(t, w15('première'), '1re FEMME PRÉSIDENTE DU PAYS', CX, 1240, SWB({ size: 64 }));
