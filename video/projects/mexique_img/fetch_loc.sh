@@ -1,0 +1,42 @@
+#!/bin/bash
+cd "$(dirname "$0")/../.."
+python3 tools/loc.py projects/mexique_img/img \
+ zapata_l "Gen. Emiliano Zapata|avant=1920" \
+ huerta_l "Victoriano Huerta|avant=1920" \
+ carranza "Venustiano Carranza|avant=1925" \
+ obregon "Alvaro Obregon|avant=1930" \
+ revsoldiers "Mexican revolution soldiers|avant=1920" \
+ soldadera_l "Mexican women soldiers|avant=1925" \
+ columbus "Columbus New Mexico Villa raid|avant=1920" \
+ pershing "Pershing punitive expedition Mexico|avant=1920" \
+ cardenas_l "Lazaro Cardenas|avant=1945" \
+ diaz_l "Porfirio Diaz|avant=1915" \
+ railway "Mexican Central Railway|avant=1910" \
+ railway2 "Mexican National Railway train|avant=1910" \
+ hacienda "hacienda Mexico|avant=1915" \
+ peons "peons Mexico|avant=1915" \
+ juarez_l "Benito Juarez|avant=1930" \
+ maximilian_l "Maximilian emperor of Mexico|avant=1900" \
+ execution "execution Maximilian|avant=1900" \
+ puebla_l "battle Puebla 1862|avant=1900" \
+ hidalgo_l "Miguel Hidalgo|avant=1930" \
+ iturbide_l "Iturbide|avant=1900" \
+ santaanna_l "Santa Anna general|avant=1900" \
+ alamo_l "Alamo|avant=1920" \
+ chapultepec_l "Storming of Chapultepec|avant=1900" \
+ scott "Scott entrance into Mexico city|avant=1900" \
+ goldrush "California gold mining forty-niners|avant=1900" \
+ cortes_l "Fernando Cortes|avant=1900" \
+ moctezuma_l "Montezuma|avant=1900" \
+ conquest "conquest of Mexico Cortes|avant=1900" \
+ cathedral_l "cathedral City of Mexico|avant=1930" \
+ guadalupe_l "Guadalupe Mexico church|avant=1930" \
+ guanajuato_l "Guanajuato|avant=1930" \
+ zacatecas_l "Zacatecas|avant=1930" \
+ sunstone_l "Aztec calendar stone|avant=1930" \
+ teoti_l "pyramid of the sun|avant=1930" \
+ chichen_l "Chichen Itza|avant=1930" \
+ palenque_l "Palenque ruins|avant=1930" \
+ popocatepetl "Popocatepetl|avant=1930" \
+ xochimilco "Xochimilco|avant=1930" \
+ cdmx_old "City of Mexico panorama|avant=1930"

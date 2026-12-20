@@ -78,8 +78,10 @@ function dateTag(t, t0, s, o = {}) {
 // phrase dite, affichée mot à mot au rythme de la voix
 function say(t, k, from, to, x, y, o = {}) {
   const s = TLS[k]; if (!s) return; let i0 = 0, i1 = s.words.length - 1;
-  if (from) { i0 = s.words.findIndex(w => w.w === from.toLowerCase()); if (i0 < 0) { MISSING.add(k + ':' + from); return; } }
-  if (to) { i1 = s.words.findIndex((w, i) => i >= i0 && w.w === to.toLowerCase()); if (i1 < 0) { MISSING.add(k + ':' + to); return; } }
+  // from / to : 'mot' ou ['mot', n] (n-ième occurrence)
+  const nth = (spec, after) => { const [w, n] = Array.isArray(spec) ? spec : [spec, 1]; let c = 0; return s.words.findIndex((x, i) => i >= after && x.w === w.toLowerCase() && ++c === n); };
+  if (from) { i0 = nth(from, 0); if (i0 < 0) { MISSING.add(k + ':' + from); return; } }
+  if (to) { i1 = nth(to, i0); if (i1 < 0) { MISSING.add(k + ':' + to); return; } }
   const size = o.size || 80, f = o.font || 'serif', maxW = o.maxW || 940, ws = s.words.slice(i0, i1 + 1), sp = size * .28, lh = size * (o.lh || 1.12);
   const disp = ws.map(w => { let r = w.raw.replace(/[.,:;!?…«»"]/g, ''); return o.upper ? r.toUpperCase() : r; });
   const lines = [[]]; let lw = 0; disp.forEach((d, i) => { const w = measure(d, f, size); if (lw + w > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(i); lw += w + sp; });
@@ -174,6 +176,27 @@ function drawHud(t) {
   const c = C[i]; if (c[1]) { txt('CHAPITRE ' + c[1], CX, 180, { font: 'mono', size: 20, color: HUD.col, ls: 5, alpha: a }); txt(c[2], CX, 214, Object.assign({ font: 'anton', size: 36, color: '#fff', alpha: a }, SH)); }
 }
 
+// ---------- chiffres ----------
+const fmtN = n => Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+// compteur animé de a à b entre t0 et t0+d ; o.fmt(n) pour personnaliser
+function counter(t, t0, d, a, b, x, y, o = {}) {
+  if (t < t0) return; if (o.sfx !== false && !o._s) sfx(t0, o.sfx || 'riser', -6);
+  const n = lerp(a, b, eo(prog(t, t0, d))); pop(t, t0, (o.pre || '') + (o.fmt || fmtN)(n) + (o.suf || ''), x, y, Object.assign({}, SWB(o), { sfx: false }));
+}
+// barres horizontales comparatives : rows = [[label, valeur, couleur]]
+function bars(t, t0, rows, x0, y0, w, o = {}) {
+  const max = o.max || Math.max(...rows.map(r => r[1])), h = o.h || 74, gap = o.gap || 34;
+  rows.forEach(([l, v, col], i) => { const ti = t0 + i * (o.stagger ?? .35); if (t < ti) return; if (o.sfx !== false) sfx(ti, 'pop');
+    const p = eo5(prog(t, ti, .8)), y = y0 + i * (h + gap), bw = w * v / max * p;
+    txt(l, x0, y - h * .5 - 4, Object.assign({ font: 'anton', size: o.ls || 40, color: '#fff', align: 'left', alpha: clamp(p * 3) }, SH));
+    X.save(); X.fillStyle = 'rgba(255,255,255,.08)'; X.fillRect(x0, y, w, h); X.fillStyle = col; X.shadowColor = col; X.shadowBlur = 20; X.fillRect(x0, y, bw, h); X.restore();
+    txt((o.fmt || fmtN)(v * p) + (o.suf || ''), x0 + Math.max(bw, 0) + 16, y + h / 2 + 2, Object.assign({ font: 'anton', size: h * .62, color: col, align: 'left', alpha: clamp(p * 3) }, SH)); });
+}
+// pastille de série « PARTIE 2/4 »
+function badge(t, s, o = {}) { const y = o.y ?? 96, a = o.a ?? 1, w = measure(s, 'mono', 26, 4) + 50; X.save(); X.globalAlpha = a; X.fillStyle = 'rgba(6,8,12,.7)'; roundRect(CX - w / 2, y - 24, w, 48, 24); X.fill(); X.strokeStyle = o.col || '#e8c56a'; X.lineWidth = 3; X.stroke(); X.restore(); txt(s, CX, y + 1, { font: 'mono', size: 26, color: o.col || '#e8c56a', ls: 4, alpha: a }); }
+// projection Mercator recentrée (utile pour traverser le Pacifique)
+const mercR = (lon, lat, sc, cy = CY) => d3.geoMercator().rotate([-lon, 0]).center([0, lat]).scale(sc).translate([CX, cy]);
+
 // ---------- fin : abonne-toi ----------
 function subscribeEnd(t, t0, o = {}) {
   const acc = o.acc || '#e8c56a'; fill(o.bg || '#07080b'); grid('#fff', 108, .03); glow(CX, 900, 700, rgba(acc, .12));
@@ -223,6 +246,7 @@ window.init = async () => {
   makeGrain(); await loadScript(`${PROJ}/build/timeline.js`); initWords();
   let list = []; try { list = await (await fetch(`${PROJ}/img/list.json`)).json(); } catch (e) { }
   await Promise.all(list.map(loadImg));
+  try { await loadScript(`${PROJ}/lib.js`); } catch (e) { }   // aides partagées d'une série (facultatif)
   await loadScript(`${PROJ}/scenes.js`);
   window.DUR = window.DUR || 10; renderFrame(0); window.READY = true;
   return { dur: window.DUR, missing: [...MISSING] };

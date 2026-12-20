@@ -1,0 +1,51 @@
+zapata_l | Gen. Zapata & staff | 1911-01-01 | tif
+huerta_l : rien de libre pour « Victoriano Huerta »
+carranza | V. Carranza | 1915-01-01 | tif
+obregon | Gen. Alvaro Obregon | 1915-01-01 | tif
+revsoldiers | [Mexican revolution] | 1911-01-01 | tif
+soldadera_l : ERREUR 'NoneType' object has no attribute 'groups'
+columbus | Columbus, N.M. after Villa's raid | 1915-01-01 | tif
+pershing | The Pershing "punitive" expedition : well named | 1916 | tif
+cardenas_l : rien de libre pour « Lazaro Cardenas »
+diaz_l | [Porfirio Diaz] | 1905-01-01 | h=150&w=102
+railway | [Mexican Central Railway train at station, Mexico] | 1880-01-01 | tif
+railway2 : ERREUR 'NoneType' object has no attribute 'groups'
+hacienda | A Mexican hacienda | 1884 | tif
+peons | Peon potter--Mexico | 1890-01-01 | tif
+juarez_l | [Benito Juárez, head-and-shoulders portrait, facing front] | 1850-01-01 | tif
+maximilian_l | Maximilian, Emperor of Mexico | 1857-01-01 | tif
+execution | View of Queretaro, Mexico--Execution of Maximilian, Mejia, and Miramon | 1867-01-01 | tif
+puebla_l : rien de libre pour « battle Puebla 1862 »
+hidalgo_l | Miguel Hidalgo y Costilla | 1910-01-01 | h=1024&w=781
+iturbide_l | Patio Hotel Iturbide, Mex. City | 1900-01-01 | tif
+santaanna_l | Houston, Santa Anna, and Cos | 1836-01-01 | tif
+alamo_l | The Alamo, San Antonio, Tex. | 1909-01-01 | tif
+chapultepec_l | The storming of Chapultepec Sept. 13, 1847 | 1849-01-01 | tif
+scott : ERREUR 'NoneType' object has no attribute 'groups'
+goldrush : ERREUR 'NoneType' object has no attribute 'groups'
+cortes_l : rien de libre pour « Fernando Cortes »
+[vist#0:0/tiff @ 0x56400b924580] Decoding error: Invalid data found when processing input
+Cannot determine format of input stream 0:0 after EOF
+Error marking filters as finished
+Error while filtering: Invalid data found when processing input
+[vist#0:0/tiff @ 0x56400b924580] Decode error rate 1 exceeds maximum 0.666667
+[out#0/image2 @ 0x56400b91dbc0] Nothing was written into output file, because at least one of its streams received no packets.
+moctezuma_l | Montezuma's tree, Mexico | 1880-01-01 | tif
+conquest | [Four illustrations concerning the conquest of Mexico by Hernando Cort | 1855-01-01 | tif
+cathedral_l | [Cathedral, Mexico City] | 1880-01-01 | tif
+guadalupe_l | Church of Guadalupe, near city of Mexico | 1906-01-01 | tif
+guanajuato_l | Guanajuato, street view | 1880 | tif
+zacatecas_l | [Guadalupe near Zacatecas, Mexico] | 1891-01-01 | tif
+[vist#0:0/tiff @ 0x5652d7575580] Decoding error: Invalid data found when processing input
+Cannot determine format of input stream 0:0 after EOF
+Error marking filters as finished
+Error while filtering: Invalid data found when processing input
+[vist#0:0/tiff @ 0x5652d7575580] Decode error rate 1 exceeds maximum 0.666667
+[out#0/image2 @ 0x5652d756ebc0] Nothing was written into output file, because at least one of its streams received no packets.
+sunstone_l | Aztec calendar stone | 1891-01-01 | tif
+teoti_l | Pyramid of the Sun from Pyramid of Moon, San Juan Teotihuacan, Mexico | 1900-01-01 | tif
+chichen_l | Chichen Itza, Stone Serpent-Column Toltec Period. XI-XII Centuries A.D | 1923 | tif
+palenque_l | Palenque, Portion of the Palace and Square Tower | 1923 | tif
+popocatepetl | Snow-capped Popocatepetl | 1919-01-01 | tif
+xochimilco : rien de libre pour « Xochimilco »
+cdmx_old | Esplicacion de la 1a. vista del panorama de Mexico / imprenta lito cal | 1880-01-01 | h=723&w=1024

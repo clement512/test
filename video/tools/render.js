@@ -3,6 +3,7 @@
 //   node tools/render.js stills projects/<nom> "0,3.5,10" out.jpg → planche d'images (aperçu)
 //   node tools/render.js sfx    projects/<nom>                → build/sfx.json (bruitages à placer)
 //   node tools/render.js video  projects/<nom> [workers=4]    → out/video.mp4 (sans son), 30 i/s
+//   node tools/render.js used   projects/<nom>                → images réellement affichées (JSON)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), FPS = 30;
@@ -32,6 +33,17 @@ async function open(srv, proj) {
     if (mode === 'sfx') { const ev = await pg.evaluate(d => { window._c = 1; return collectSfx(d); }, info.dur); fs.writeFileSync(path.join(ROOT, proj, 'build/sfx.json'), JSON.stringify(ev)); console.log(ev.length, 'bruitages'); }
     const miss = await pg.evaluate(d => { if (!window._c) collectSfx(d); return [...MISSING]; }, info.dur);
     console.log('durée', info.dur.toFixed(2), 's | manquants :', miss.length ? miss.join(' ') : 'aucun');
+    await b.close(); srv.close(); return;
+  }
+  if (mode === 'used') {   // images réellement affichées (pour les crédits)
+    const { b, pg, info } = await open(srv, proj);
+    const used = await pg.evaluate(d => { const u = new Set(); for (const k of Object.keys(IMG)) { const v = IMG[k]; Object.defineProperty(IMG, k, { get() { u.add(k); return v; } }); } collectSfx(d); return [...u]; }, info.dur);
+    console.log(JSON.stringify(used)); await b.close(); srv.close(); return;
+  }
+  if (mode === 'frames') {   // images pleine résolution : node tools/render.js frames projects/<nom> "0.5,1.5" préfixe → préfixe_1.jpg…
+    const ts = a3.split(',').map(Number), { b, pg } = await open(srv, proj);
+    for (const [i, t] of ts.entries()) { const u = await pg.evaluate(t => { renderFrame(t); return CNV.toDataURL('image/jpeg', .93); }, t);
+      fs.writeFileSync(`${a4}_${i + 1}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`${a4}_${i + 1}.jpg`); }
     await b.close(); srv.close(); return;
   }
   if (mode === 'stills') {

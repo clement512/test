@@ -1,0 +1,505 @@
+{
+ "tenoch2": {
+  "title": "File:Vista completa de Tenochtitlán.jpg",
+  "license": "CC BY 4.0",
+  "artist": "thomas kole",
+  "page": "https://commons.wikimedia.org/wiki/File%3AVista_completa_de_Tenochtitl%C3%A1n.jpg",
+  "desc": "Full view of Tenochtitlán",
+  "size": [
+   1920,
+   960
+  ]
+ },
+ "olmec": {
+  "title": "File:San Lorenzo Monument 4 crop.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Marshall Astor (Life on the Edge)",
+  "page": "https://commons.wikimedia.org/wiki/File%3ASan_Lorenzo_Monument_4_crop.jpg",
+  "desc": "Colossal Head 4 from San Lorenzo Tenochtitlán, Veracruz, Mexico. Photographed at at a temporary exhibition in the De Young Museum, San Francisco in 2006. The head is on permanent display at the Museo ",
+  "size": [
+   807,
+   1152
+  ]
+ },
+ "maize": {
+  "title": "File:Corncobs edit1.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Original version: Image:Corncobs.jpg - Edit by User:Waugsberg (overexposed part removed)",
+  "page": "https://commons.wikimedia.org/wiki/File%3ACorncobs_edit1.jpg",
+  "desc": "Cobs of corn",
+  "size": [
+   840,
+   667
+  ]
+ },
+ "teoti": {
+  "title": "File:ZA77 Teotihuacán edo de mex Herberto de la rosa.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Hdlrosa",
+  "page": "https://commons.wikimedia.org/wiki/File%3AZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg",
+  "desc": "This is a photo of a monument in Mexico, identified by ID",
+  "size": [
+   3008,
+   2000
+  ]
+ },
+ "sol": {
+  "title": "File:2020-02-11 Teotihuacan la Avenida de los Muertos y la Pirámide del Sol.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Burkhard Mücke",
+  "page": "https://commons.wikimedia.org/wiki/File%3A2020-02-11_Teotihuacan_la_Avenida_de_los_Muertos_y_la_Pir%C3%A1mide_del_Sol.jpg",
+  "desc": "Archäologische Bauten in der Ruinenstadt Teotihuacán",
+  "size": [
+   5472,
+   3080
+  ]
+ },
+ "flag": {
+  "title": "File:Flag of Mexico.svg",
+  "license": "Public domain",
+  "artist": "Gobierno de México",
+  "page": "https://commons.wikimedia.org/wiki/File:Flag_of_Mexico.svg",
+  "desc": "Flag of Mexico",
+  "size": []
+ },
+ "palenque": {
+  "title": "File:Palenque Collage.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Ricraider",
+  "page": "https://commons.wikimedia.org/wiki/File%3APalenque_Collage.jpg",
+  "desc": "Collage of pictures taken from wikimedia commons to describe palenque in a few pictures",
+  "size": [
+   724,
+   1441
+  ]
+ },
+ "chichen": {
+  "title": "File:Chichen Itza 3.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Daniel Schwen",
+  "page": "https://commons.wikimedia.org/wiki/File%3AChichen_Itza_3.jpg",
+  "desc": "El Castillo (pyramid of Kukulcán) in Chichén Itzá",
+  "size": [
+   9771,
+   5197
+  ]
+ },
+ "dresden": {
+  "title": "File:Dresden Codex pp.58-62 78.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3ADresden_Codex_pp.58-62_78.jpg",
+  "desc": "Six sheets of the Dresden Codex (pp. 55-59, 74) depicting eclipses, multiplication tables and the flood",
+  "size": [
+   2667,
+   1008
+  ]
+ },
+ "mendoza": {
+  "title": "File:CodexMendoza01.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3ACodexMendoza01.jpg",
+  "desc": "Codex Mendoza depicting the coat of arms of Mexico",
+  "size": [
+   2541,
+   3706
+  ]
+ },
+ "chinampa": {
+  "title": "File:Camas chinampas.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "The original uploader was Kristinoller at English Wikipedia.",
+  "page": "https://commons.wikimedia.org/wiki/File%3ACamas_chinampas.jpg",
+  "desc": "modern chinampas",
+  "size": [
+   320,
+   240
+  ]
+ },
+ "sunstone": {
+  "title": "File:Monolito de la Piedra del Sol.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "El Comandante",
+  "page": "https://commons.wikimedia.org/wiki/File%3AMonolito_de_la_Piedra_del_Sol.jpg",
+  "desc": "Monolith of the Stone of the Sun, also named Aztec calendar stone (National Museum of Anthropology and History, Mexico City).",
+  "size": [
+   3648,
+   2736
+  ]
+ },
+ "templo": {
+  "title": "File:Model of Tenochtitlan Ceremonial Center Great Temple (9755406755).jpg",
+  "license": "CC0",
+  "artist": "Gary Todd from Xinzheng, China",
+  "page": "https://commons.wikimedia.org/wiki/File%3AModel_of_Tenochtitlan_Ceremonial_Center_Great_Temple_%289755406755%29.jpg",
+  "desc": "Aztec (Mexica) Gallery, INAH, National Museum of Anthropology, Mexico City. Complete indexed photo collection at WorldHistoryPics.com.",
+  "size": [
+   4752,
+   3168
+  ]
+ },
+ "tzompantli": {
+  "title": "File:Tzompantli Duran.jpeg",
+  "license": "Public domain",
+  "artist": "Auteur inconnu",
+  "page": "https://commons.wikimedia.org/wiki/File%3ATzompantli_Duran.jpeg",
+  "desc": "",
+  "size": [
+   435,
+   580
+  ]
+ },
+ "moctezuma": {
+  "title": "File:Moctezuma Mendoza.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3AMoctezuma_Mendoza.jpg",
+  "desc": "Moctezuma II, from the Codex Mendoza (folio 15v).",
+  "size": [
+   572,
+   920
+  ]
+ },
+ "cortes": {
+  "title": "File:Retrato de Hernán Cortés.jpg",
+  "license": "Public domain",
+  "artist": "Unknown artistUnknown artist",
+  "page": "https://commons.wikimedia.org/wiki/File%3ARetrato_de_Hern%C3%A1n_Cort%C3%A9s.jpg",
+  "desc": "This work is an anonymous portrait of the famous Spanish conqueror Hernán Cortés (C.E.1485-1547), based on the painting sent by the portrayed himself to Paulo Giovio, in which he appeared in profile a",
+  "size": [
+   788,
+   928
+  ]
+ },
+ "malinche": {
+  "title": "File:MOM D093 Donna Marina (La Malinche).jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3AMOM_D093_Donna_Marina_%28La_Malinche%29.jpg",
+  "desc": "Donna Marina (La Malinche), from \"The Mastering of Mexico\" by Kate Stephens (1916) New York: The MacMillan Company. Illustration between pages 64-65.",
+  "size": [
+   1180,
+   1637
+  ]
+ },
+ "lienzo": {
+  "title": "File:Lienzo de tlaxcala full SD.jpg",
+  "license": "Public domain",
+  "artist": "Byron Ellsworth Hamann, The Mesolore Project",
+  "page": "https://commons.wikimedia.org/wiki/File%3ALienzo_de_tlaxcala_full_SD.jpg",
+  "desc": "Full image of the Lienzo de Tlaxcala. 2010 reconstruction from lithographs published in 1892 and based on tracings made in the 1860s from a now lost 1552 painted cloth",
+  "size": [
+   2459,
+   5400
+  ]
+ },
+ "conquista": {
+  "title": "File:Conquista-de-México-por-Cortés-Tenochtitlan-Painting.png",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3AConquista-de-M%C3%A9xico-por-Cort%C3%A9s-Tenochtitlan-Painting.png",
+  "desc": "From the Conquest of México series. Depicts the 1521 Fall of Tenochtitlan by Spanish Conquistador Hernán Cortés, in the Spanish conquest of the Aztec Empire.",
+  "size": [
+   2560,
+   1702
+  ]
+ },
+ "noche": {
+  "title": "File:The Sad Night (Noche Triste) (Conquest of Mexico) Painting.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3AThe_Sad_Night_%28Noche_Triste%29_%28Conquest_of_Mexico%29_Painting.jpg",
+  "desc": "After the death of Moctezuma, Cortés and his forces leave Tenochtitlán. The Mexica spot them and fiercely attack the Spanish and their allies. Second half of the seventeenth century. Oil on canvas.",
+  "size": [
+   1895,
+   1250
+  ]
+ },
+ "siege": {
+  "title": "File:Conquista-de-México-por-Cortés-Tenochtitlan-Painting.png",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3AConquista-de-M%C3%A9xico-por-Cort%C3%A9s-Tenochtitlan-Painting.png",
+  "desc": "From the Conquest of México series. Depicts the 1521 Fall of Tenochtitlan by Spanish Conquistador Hernán Cortés, in the Spanish conquest of the Aztec Empire.",
+  "size": [
+   2560,
+   1702
+  ]
+ },
+ "cathedral": {
+  "title": "File:Catedral y Sagrario Metropolitano 33.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Ulisesmorales",
+  "page": "https://commons.wikimedia.org/wiki/File%3ACatedral_y_Sagrario_Metropolitano_33.jpg",
+  "desc": "This is a photo of a monument in Mexico, identified by ID",
+  "size": [
+   4752,
+   3168
+  ]
+ },
+ "guadalupe": {
+  "title": "File:Virgen de guadalupe1.jpg",
+  "license": "Public domain",
+  "artist": "Auteur inconnu",
+  "page": "https://commons.wikimedia.org/wiki/File%3AVirgen_de_guadalupe1.jpg",
+  "desc": "",
+  "size": [
+   788,
+   1226
+  ]
+ },
+ "peso": {
+  "title": "File:Reyes Católicos 8 reales 28829.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Unknown authorUnknown author, ordered by Catholic Monarchs",
+  "page": "https://commons.wikimedia.org/wiki/File%3AReyes_Cat%C3%B3licos_8_reales_28829.jpg",
+  "desc": "REYES CATÓLICOS. 8 Reales. AR. Sevilla D Cuadrada. s/f. Con S y valor a los lados del escudo. En rev. D cuadrada. 27,32 g. CAL.185. Rara así. EBC-/EBC (original description from pliego.eu)",
+  "size": [
+   1536,
+   768
+  ]
+ },
+ "castas": {
+  "title": "File:Casta painting all.jpg",
+  "license": "Public domain",
+  "artist": "anonymous",
+  "page": "https://commons.wikimedia.org/wiki/File%3ACasta_painting_all.jpg",
+  "desc": "Casta painting containing complete set of 16 casta combinations (racial classifications in Spanish colonies in the Americas). Oil on canvas, 148 cm x 104 cm (58 1/4 inches x 40 15/16 inches).",
+  "size": [
+   1419,
+   2000
+  ]
+ },
+ "guanajuato": {
+  "title": "File:Vista aérea de Guanajuato.jpg",
+  "license": "CC0",
+  "artist": "Carlos ZGZ",
+  "page": "https://commons.wikimedia.org/wiki/File%3AVista_a%C3%A9rea_de_Guanajuato.jpg",
+  "desc": "As all the pictures in my gallery, this is a FREE picture. You can download it and do whatever you want with it: share it, adapt it and/or combine it with other material and distribute the resulting w",
+  "size": [
+   3872,
+   2592
+  ]
+ },
+ "hidalgo": {
+  "title": "File:Generalísimo Miguel Hidalgo y Costilla.png",
+  "license": "Public domain",
+  "artist": "Joaquín Ramírez",
+  "page": "https://commons.wikimedia.org/wiki/File%3AGeneral%C3%ADsimo_Miguel_Hidalgo_y_Costilla.png",
+  "desc": "Portrait of Miguel Hidalgo y Costilla (1753-1811)",
+  "size": [
+   1788,
+   2220
+  ]
+ },
+ "grito": {
+  "title": "File:Dolores hidalgo.jpg",
+  "license": "CC BY-SA 2.5",
+  "artist": "Paigemorrison at English Wikipedia",
+  "page": "https://commons.wikimedia.org/wiki/File%3ADolores_hidalgo.jpg",
+  "desc": "Photo taken March 2004 by Paige Morrison. (That's me.)",
+  "size": [
+   1536,
+   2048
+  ]
+ },
+ "alhondiga": {
+  "title": "File:Alhondiga de Granaditas.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Ruiz",
+  "page": "https://commons.wikimedia.org/wiki/File%3AAlhondiga_de_Granaditas.jpg",
+  "desc": "Alhondiga de Granaditas (colonial granary) of Guanajuato, Guanajuato, Mexico",
+  "size": [
+   1600,
+   1200
+  ]
+ },
+ "morelos": {
+  "title": "File:José María Morelos.png",
+  "license": "CC0",
+  "artist": "Bekaeftende",
+  "page": "https://commons.wikimedia.org/wiki/File%3AJos%C3%A9_Mar%C3%ADa_Morelos.png",
+  "desc": "José María Morelos",
+  "size": [
+   662,
+   736
+  ]
+ },
+ "iturbide": {
+  "title": "File:Agustin I of Mexico.jpg",
+  "license": "Public domain",
+  "artist": "Primitivo Miranda",
+  "page": "https://commons.wikimedia.org/wiki/File%3AAgustin_I_of_Mexico.jpg",
+  "desc": "Portrait of Agustín I of Mexico",
+  "size": [
+   1911,
+   2780
+  ]
+ },
+ "santaanna": {
+  "title": "File:Antonio Lopez de Santa Anna c1853.png",
+  "license": "Public domain",
+  "artist": "Meade Brothers",
+  "page": "https://commons.wikimedia.org/wiki/File%3AAntonio_Lopez_de_Santa_Anna_c1853.png",
+  "desc": "Daguerreotype of Antonio López de Santa Anna",
+  "size": [
+   816,
+   1154
+  ]
+ },
+ "alamo": {
+  "title": "File:1854 Alamo.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3A1854_Alamo.jpg",
+  "desc": "This is a drawing of the Alamo Mission in San Antonio. It was first printed in 1854 in Gleason's Pictorial Drawing Room Companion and was reprinted in Frank Thompson's 2005 \"The Alamo\", p 106.",
+  "size": [
+   808,
+   513
+  ]
+ },
+ "chapultepec": {
+  "title": "File:Nebel Mexican War 10 Chapultepec Pillow (cropped).jpg",
+  "license": "Public domain",
+  "artist": "Adolphe Jean-Baptiste Bayot / Carl Nebel",
+  "page": "https://commons.wikimedia.org/wiki/File%3ANebel_Mexican_War_10_Chapultepec_Pillow_%28cropped%29.jpg",
+  "desc": "Storming of Chapultepec – Pillow's attack (September 13, 1847) in the Mexican-American War. Hand-colored lithograph; original size of painted area: 42.7×28 cm.",
+  "size": [
+   4961,
+   3221
+  ]
+ },
+ "ninos": {
+  "title": "File:Logo Basado en Medalla 1847.svg",
+  "license": "CC BY 3.0",
+  "artist": "Sarumo74",
+  "page": "https://commons.wikimedia.org/wiki/File%3ALogo_Basado_en_Medalla_1847.svg",
+  "desc": "Logo based on the medal given to Mexican soldiers on 12 and September 13, 1847 in Chapultepec, during the US-Mexico war.",
+  "size": [
+   1541,
+   1904
+  ]
+ },
+ "gold": {
+  "title": "File:1850 Woman and Men in California Gold Rush.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3A1850_Woman_and_Men_in_California_Gold_Rush.jpg",
+  "desc": "Three men and one woman panning for gold during the California Gold Rush",
+  "size": [
+   500,
+   362
+  ]
+ },
+ "juarez": {
+  "title": "File:Photograph of Benito Juarez.jpg",
+  "license": "Public domain",
+  "artist": "Unknown photographer",
+  "page": "https://commons.wikimedia.org/wiki/File%3APhotograph_of_Benito_Juarez.jpg",
+  "desc": "Photograph of Mexican President Benito Juárez, c. 1872",
+  "size": [
+   855,
+   1179
+  ]
+ },
+ "puebla": {
+  "title": "File:Batalla de Puebla, 5-5-1862 (1870).png",
+  "license": "Public domain",
+  "artist": "anonymous",
+  "page": "https://commons.wikimedia.org/wiki/File%3ABatalla_de_Puebla%2C_5-5-1862_%281870%29.png",
+  "desc": "Contemporary painting of the Battle of Puebla, fought in Mexico on 5 May 1862 (from which the Cinco de Mayo celebrations originate) between the forces of the French Empire and the Mexican Republic. In",
+  "size": [
+   2700,
+   2176
+  ]
+ },
+ "maximilien": {
+  "title": "File:Maximilian of Mexico bw.jpg",
+  "license": "Public domain",
+  "artist": "Original glass negative (LC-BH824-4754) made by Andrew Burgess, one of Mathew Brady's operators, on a trip to Mexico City.",
+  "page": "https://commons.wikimedia.org/wiki/File%3AMaximilian_of_Mexico_bw.jpg",
+  "desc": "Portrait of Maximilian I of Mexico (1832-1867)",
+  "size": [
+   1593,
+   2343
+  ]
+ },
+ "manet": {
+  "title": "File:Edouard Manet 022.jpg",
+  "license": "Public domain",
+  "artist": "Édouard Manet",
+  "page": "https://commons.wikimedia.org/wiki/File%3AEdouard_Manet_022.jpg",
+  "desc": "",
+  "size": [
+   2024,
+   1714
+  ]
+ },
+ "diaz": {
+  "title": "File:Porfirio diaz.jpg",
+  "license": "Public domain",
+  "artist": "Aurelio Escobar Castellanos, Archive",
+  "page": "https://commons.wikimedia.org/wiki/File%3APorfirio_diaz.jpg",
+  "desc": "A Escobar C, digital Archive Mexico's hundred years of independece festivity, 1910; president Porfirio Díaz",
+  "size": [
+   1260,
+   1661
+  ]
+ },
+ "huerta": {
+  "title": "File:Victoriano Huerta en 1912.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "page": "https://commons.wikimedia.org/wiki/File%3AVictoriano_Huerta_en_1912.jpg",
+  "desc": "General Huerta en 1912",
+  "size": [
+   720,
+   901
+  ]
+ },
+ "zapata": {
+  "title": "File:Emiliano Zapata4.jpg",
+  "license": "Public domain",
+  "artist": "Agustín Casasola",
+  "page": "https://commons.wikimedia.org/wiki/File%3AEmiliano_Zapata4.jpg",
+  "desc": "Emiliano Zapata Salazar fue uno de los líderes militares y campesinos más importantes de la Revolución mexicana y un símbolo de la resistencia campesina en México.",
+  "size": [
+   970,
+   1326
+  ]
+ },
+ "soldadera": {
+  "title": "File:Museo Nacional de la Revolución - Adelita.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "ProtoplasmaKid",
+  "page": "https://commons.wikimedia.org/wiki/File%3AMuseo_Nacional_de_la_Revoluci%C3%B3n_-_Adelita.jpg",
+  "desc": "Sculptural depiction of an Adelita at the National Museum of the Revolution. Mexico City.",
+  "size": [
+   1944,
+   2896
+  ]
+ },
+ "constitution": {
+  "title": "File:Portada Original de la Constitucion Mexicana de 1917.png",
+  "license": "Public domain",
+  "artist": "Hpav7",
+  "page": "https://commons.wikimedia.org/wiki/File%3APortada_Original_de_la_Constitucion_Mexicana_de_1917.png",
+  "desc": "Original Cover of the Political Constitution of the United Mexican States",
+  "size": [
+   670,
+   941
+  ]
+ },
+ "sheinbaum": {
+  "title": "File:Claudia Sheinbaum (2025) (cropped).jpg",
+  "license": "CC BY 4.0",
+  "artist": "Eneas",
+  "page": "https://commons.wikimedia.org/wiki/File%3AClaudia_Sheinbaum_%282025%29_%28cropped%29.jpg",
+  "desc": "La Presidenta luce radiante el día de hoy en su conferencia mañanera en donde desglosó los avances en reducción de la pobreza llevada a cabo por su gobierno y el sexenio anterior con el Presidente Lóp",
+  "size": [
+   2356,
+   3145
+  ]
+ }
+}

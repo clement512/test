@@ -24,6 +24,15 @@ LIB = {
     'swords': ('medieval swords clashing, short battle', 2.5),
     'riser': ('short tense cinematic riser', 2.0),
     'click': ('single crisp mouse click', 0.5),
+    'drums': ('two deep ancient tribal war drum hits with reverb', 2.0),
+    'conch': ('ancient conch shell horn blown, one long low note', 2.5),
+    'volley': ('firing squad rifle volley, one simultaneous burst with echo', 2.0),
+    'train': ('old steam locomotive whistle then chugging', 3.0),
+    'fire': ('sudden fire burst then crackling flames', 2.5),
+    'gallop': ('cavalry horses galloping on dry ground', 2.5),
+    'coins': ('handful of silver coins dropping and clinking on a table', 1.5),
+    'gunfire': ('distant sporadic rifle gunshots in desert hills', 2.5),
+    'heart': ('two slow deep heartbeats', 1.5),
 }
 
 def gen(name, text, d):
