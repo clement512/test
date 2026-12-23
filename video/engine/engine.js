@@ -239,6 +239,7 @@ function loadScript(src) { return new Promise((ok, ko) => { const s = document.c
 function loadImg(n) { return new Promise(ok => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => ok(); im.src = `${PROJ}/img/${n}.jpg`; }); }
 window.init = async () => {
   await Promise.all(['Anton', '"Bodoni Moda"', 'Poppins', '"JetBrains Mono"'].map(f => document.fonts.load(`${f.includes('Bodoni') ? 'italic 900' : f === 'Poppins' ? '800' : '400'} 40px ${f}`)));
+  await Promise.all(['400 40px Anton', '800 40px Poppins', '500 40px Poppins', '500 40px "JetBrains Mono"', 'italic 900 40px "Bodoni Moda"'].map(f => document.fonts.load(f, 'ČŘŠŽĚÍă')));   // glyphes étendus
   await document.fonts.load('500 40px Poppins'); await document.fonts.load('500 40px "JetBrains Mono"');
   TOPO = await (await fetch('assets/countries-50m.json')).json();
   LAND = topojson.feature(TOPO, TOPO.objects.land); BORDERS = topojson.mesh(TOPO, TOPO.objects.countries, (a, b) => a !== b);

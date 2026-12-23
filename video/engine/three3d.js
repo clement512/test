@@ -1,5 +1,6 @@
 // Rendu 3D (three.js) des modèles .glb d'un projet (fabriqués avec sculta) : projects/<nom>/3d/*.glb
-// M3D.draw(nom, x, y, taille, { ry, rx, rz, zoom, exposure, alpha }) dessine le modèle centré en (x, y) sur le canvas principal.
+// M3D.draw(nom, x, y, taille, { ry, rx, rz, zoom, exposure, alpha, parts }) dessine le modèle centré en (x, y) sur le canvas principal.
+// parts : { nomDePièce: { x, y, z, rz, hide } } déplace ou masque une pièce nommée dans sculta (unités du modèle).
 import * as THREE from 'three';
 import { GLTFLoader } from '/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '/node_modules/three/examples/jsm/environments/RoomEnvironment.js';
@@ -21,6 +22,8 @@ function draw(name, x, y, size, o = {}) {
   if (window.COLLECT_ON && window.COLLECT_ON()) return; const m = M[name]; if (!m) { MISSING.add('3d:' + name); return; }
   for (const k in M) M[k].visible = k === name;
   m.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); cam.position.z = 4.3 / (o.zoom || 1); R.toneMappingExposure = o.exposure ?? 1.1;
+  m.traverse(n => { if (!n.name) return; const b = n.userData.b || (n.userData.b = { p: n.position.clone(), r: n.rotation.z }), q = (o.parts || {})[n.name];
+    n.position.set(b.p.x + (q?.x || 0), b.p.y + (q?.y || 0), b.p.z + (q?.z || 0)); n.rotation.z = b.r + (q?.rz || 0); n.visible = !q?.hide; });
   R.render(scene, cam); X.save(); X.globalAlpha *= o.alpha ?? 1; if (o.shadow !== false) { X.shadowColor = o.glow || 'rgba(232,197,106,.35)'; X.shadowBlur = 60; }
   X.drawImage(cv, x - size / 2, y - size / 2, size, size); X.restore();
 }
