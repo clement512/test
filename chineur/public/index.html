@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chineur</title>
+<meta name="description" content="Photographie ce que tu vois et estime le prix de revente des objets en brocante.">
+<meta name="theme-color" content="#0f2f6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="camera" hidden aria-label="Appareil photo">
+    <div class="cadre">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="camera-message" class="camera-message" hidden></div>
+      <div class="camera-haut">
+        <button id="torche" class="rond" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#i-torche"/></svg><span class="sr">Lampe</span></button>
+        <button id="retourner" class="rond"><svg aria-hidden="true"><use href="#i-tourner"/></svg><span class="sr">Changer de caméra</span></button>
+      </div>
+      <div id="eclair" aria-hidden="true"></div>
+    </div>
+    <div class="commandes">
+      <div id="brocante-saisie" hidden>
+        <div id="prises" class="prises"></div>
+        <div class="ligne">
+          <label class="champ-prix">Prix demandé
+            <span><input id="prix" inputmode="decimal" autocomplete="off" placeholder="?"> €</span></label>
+          <button id="estimer" class="bouton" disabled>Estimer</button>
+        </div>
+        <input id="note" class="champ" maxlength="300" autocomplete="off" aria-label="Précision (facultatif)" placeholder="Une précision ? Ex. : signé dessous, fonctionne">
+      </div>
+      <div class="declencheur-ligne">
+        <a id="vers-photos" class="vignette" href="#photos" aria-label="Voir mes photos"></a>
+        <button id="declencher" class="declencheur"><span class="sr">Prendre la photo</span></button>
+        <label class="rond clair" for="importer"><svg aria-hidden="true"><use href="#i-importer"/></svg><span class="sr">Importer une image</span></label>
+        <input id="importer" class="sr" type="file" accept="image/*" multiple>
+      </div>
+    </div>
+  </section>
+  <section id="page" hidden tabindex="-1"></section>
+</main>
+<nav id="nav" aria-label="Navigation principale">
+  <a href="#capturer"><svg aria-hidden="true"><use href="#i-photo"/></svg>Capturer</a>
+  <a href="#brocante"><svg aria-hidden="true"><use href="#i-etiquette"/></svg>Brocante</a>
+  <a href="#trouvailles"><svg aria-hidden="true"><use href="#i-panier"/></svg>Trouvailles</a>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<svg class="sr" aria-hidden="true">
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-etiquette" viewBox="0 0 24 24"><path d="M4 4h8l8.5 8.5-8 8L4 12z"/><circle cx="8.3" cy="8.3" r="1.3"/></symbol>
+  <symbol id="i-panier" viewBox="0 0 24 24"><path d="M3.5 10h17L18.500 20h-13zM8 10l3-6M16 10l-3-6M9.500 13.500v3M14.500 13.500v3"/></symbol>
+  <symbol id="i-torche" viewBox="0 0 24 24"><path d="M13 3 6 13.500h5L10 21l8-11h-5.500z"/></symbol>
+  <symbol id="i-tourner" viewBox="0 0 24 24"><path d="M19.500 11a7.600 7.600 0 0 0-14-3M4.500 13a7.600 7.600 0 0 0 14 3M5 3.500V8h4.500M19 20.500V16h-4.500"/></symbol>
+  <symbol id="i-importer" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l4.500-4.500 4 4L15.500 12l4.500 4"/><circle cx="9" cy="9" r="1.200"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<script type="module" src="app.js"></script>
+</body>
+</html>
