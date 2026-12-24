@@ -15,9 +15,19 @@ export const ESTIMATION = {
 };
 const DESCRIPTION = { titre: 'Un moulin à café', description: 'Un moulin posé sur une table.', details: ['Manivelle en fer'], texte_visible: 'PEUGEOT' };
 
+export const DIRECT = { objets: [
+  { nom: 'Moulin à café Peugeot', x1: 100, y1: 300, x2: 420, y2: 640, prix_bas: 25, prix_median: 45, prix_haut: 70, confiance: 'moyenne', prix_affiche: 12, conseil: 'Tourne la manivelle : elle doit accrocher sans sauter.' },
+  { nom: 'Vase en grès', x1: 520, y1: 420, x2: 760, y2: 900, prix_bas: 10, prix_median: 20, prix_haut: 60, confiance: 'faible', prix_affiche: null, conseil: 'Retourne-le et cherche une signature.' },
+  { nom: 'Assiette dépareillée', x1: 200, y1: 850, x2: 420, y2: 1000, prix_bas: 1, prix_median: 2, prix_haut: 4, confiance: 'élevée', prix_affiche: null, conseil: 'Elle ne vaut le coup qu’en lot.' },
+  { nom: 'Cadre vide', x1: 5, y1: 5, x2: 5, y2: 5, prix_bas: 1, prix_median: 2, prix_haut: 4, confiance: 'élevée', prix_affiche: null, conseil: '' },
+] };
+
 export function fauxAnthropic({ delai = 0 } = {}) {
   const recues = [];
   const serveur = http.createServer(async (req, res) => {
+    res.setHeader('access-control-allow-origin', '*');
+    res.setHeader('access-control-allow-headers', '*');
+    if (req.method === 'OPTIONS') return res.end();
     let brut = '';
     for await (const m of req) brut += m;
     const corps = JSON.parse(brut);
@@ -34,7 +44,7 @@ export function fauxAnthropic({ delai = 0 } = {}) {
       : [{ type: 'text', text: '' }];
     for (const [index, b] of blocs.entries()) {
       ev('content_block_start', { index, content_block: b });
-      if (b.type === 'text') ev('content_block_delta', { index, delta: { type: 'text_delta', text: JSON.stringify(estimation ? ESTIMATION : DESCRIPTION) } });
+      if (b.type === 'text') ev('content_block_delta', { index, delta: { type: 'text_delta', text: JSON.stringify(estimation ? ESTIMATION : corps.system.includes('en direct') ? DIRECT : DESCRIPTION) } });
       ev('content_block_stop', { index });
       await new Promise((r) => setTimeout(r, delai));
     }

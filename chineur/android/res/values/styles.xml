@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="email">#0f2f6e</color>
+    <color name="email_fonce">#0a2150</color>
+    <style name="Chineur" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/email_fonce</item>
+        <item name="android:statusBarColor">@color/email_fonce</item>
+        <item name="android:navigationBarColor">@color/email</item>
+        <item name="android:colorAccent">@color/email</item>
+    </style>
+</resources>

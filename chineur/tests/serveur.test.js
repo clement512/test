@@ -9,7 +9,7 @@ const PORT = 38417, BASE = `http://127.0.0.1:${PORT}`, PHOTO = '/9j/4AAQSkZJRg==
 before(async () => {
   faux = await fauxAnthropic();
   enfant = spawn(process.execPath, ['serveur/index.js'], {
-    env: { ...process.env, PORT, CODE_ACCES: 'brocante-été', ANALYSES_PAR_JOUR: '3', ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: faux.url },
+    env: { ...process.env, PORT, CODE_ACCES: 'brocante-été', ANALYSES_PAR_JOUR: '4', ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: faux.url },
   });
   await new Promise((ok, ko) => { enfant.stdout.once('data', ok); enfant.once('exit', ko); });
 });
@@ -41,6 +41,13 @@ test('la même demande rend le même résultat sans nouvel appel payant', async 
   const m = await lignes(await poster('estimer', { id: 'objet-001', photos: [PHOTO] }));
   assert.equal(m.at(-1).type, 'resultat');
   assert.equal(faux.recues.length, 2);
+});
+test('mode direct : écarte les cadres vides et compte la dépense', async () => {
+  const m = await lignes(await poster('direct', { id: 'direct-01', photos: [PHOTO], largeur: 800, hauteur: 1288 }));
+  const { objets, depense } = m.at(-1).resultat;
+  assert.deepEqual(objets.map((o) => o.nom), ['Moulin à café Peugeot', 'Vase en grès', 'Assiette dépareillée']);
+  assert.ok(depense > 0);
+  assert.equal(faux.recues.at(-1).tools, undefined);
 });
 test('décrit une photo, puis respecte la limite du jour', async () => {
   const m = await lignes(await poster('decrire', { id: 'photo-001', photos: [PHOTO] }));

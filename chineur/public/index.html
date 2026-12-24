@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chineur</title>
-<meta name="description" content="Photographie ce que tu vois et estime le prix de revente des objets en brocante.">
+<meta name="description" content="Vise un objet en brocante et vois en direct son prix de revente.">
 <meta name="theme-color" content="#0f2f6e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
@@ -21,19 +21,19 @@
         <button id="torche" class="rond" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#i-torche"/></svg><span class="sr">Lampe</span></button>
         <button id="retourner" class="rond"><svg aria-hidden="true"><use href="#i-tourner"/></svg><span class="sr">Changer de caméra</span></button>
       </div>
+      <div id="etiquettes"></div>
+      <p id="etat" role="status" hidden></p>
       <div id="eclair" aria-hidden="true"></div>
     </div>
     <div class="commandes">
-      <div id="brocante-saisie" hidden>
-        <div id="prises" class="prises"></div>
-        <div class="ligne">
-          <label class="champ-prix">Prix demandé
-            <span><input id="prix" inputmode="decimal" autocomplete="off" placeholder="?"> €</span></label>
-          <button id="estimer" class="bouton" disabled>Estimer</button>
+      <div id="direct-bas" hidden>
+        <div id="vus" class="vus" aria-label="Objets repérés"></div>
+        <div class="direct-ligne">
+          <p id="depense"></p>
+          <button id="pause" class="bouton">Pause</button>
         </div>
-        <input id="note" class="champ" maxlength="300" autocomplete="off" aria-label="Précision (facultatif)" placeholder="Une précision ? Ex. : signé dessous, fonctionne">
       </div>
-      <div class="declencheur-ligne">
+      <div id="capture-bas" class="declencheur-ligne" hidden>
         <a id="vers-photos" class="vignette" href="#photos" aria-label="Voir mes photos"></a>
         <button id="declencher" class="declencheur"><span class="sr">Prendre la photo</span></button>
         <label class="rond clair" for="importer"><svg aria-hidden="true"><use href="#i-importer"/></svg><span class="sr">Importer une image</span></label>
@@ -44,10 +44,11 @@
   <section id="page" hidden tabindex="-1"></section>
 </main>
 <nav id="nav" aria-label="Navigation principale">
-  <a href="#capturer"><svg aria-hidden="true"><use href="#i-photo"/></svg>Capturer</a>
-  <a href="#brocante"><svg aria-hidden="true"><use href="#i-etiquette"/></svg>Brocante</a>
+  <a href="#direct"><svg aria-hidden="true"><use href="#i-etiquette"/></svg>En direct</a>
+  <a href="#capturer"><svg aria-hidden="true"><use href="#i-photo"/></svg>Photos</a>
   <a href="#trouvailles"><svg aria-hidden="true"><use href="#i-panier"/></svg>Trouvailles</a>
 </nav>
+<dialog id="fiche" aria-label="Estimation rapide"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <svg class="sr" aria-hidden="true">
   <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>

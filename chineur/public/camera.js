@@ -42,7 +42,31 @@ function enJpeg(source, l, h) {
   const c = document.createElement('canvas');
   c.width = Math.round(l * k); c.height = Math.round(h * k);
   c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+  return enBlob(c);
+}
+
+export function enBlob(c) {
   return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error('image vide'))), 'image/jpeg', 0.85));
+}
+
+/** Dessine la partie de la vidéo visible à l'écran (object-fit: cover), miroir compris. */
+export function cadrer(video, ratio, canevas, ctx) {
+  const { videoWidth: l, videoHeight: h } = video;
+  const sl = Math.min(l, h * ratio), sh = Math.min(h, l / ratio);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (face === 'user') ctx.setTransform(-1, 0, 0, 1, canevas.width, 0);
+  ctx.drawImage(video, (l - sl) / 2, (h - sh) / 2, sl, sh, 0, 0, canevas.width, canevas.height);
+}
+
+/** Découpe un objet avec un peu de marge autour. */
+export function recadrer(vue, { x1, y1, x2, y2 }) {
+  const mx = (x2 - x1) * 0.15, my = (y2 - y1) * 0.15;
+  const x = Math.max(0, x1 - mx), y = Math.max(0, y1 - my);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(Math.min(vue.width, x2 + mx) - x));
+  c.height = Math.max(1, Math.round(Math.min(vue.height, y2 + my) - y));
+  c.getContext('2d').drawImage(vue, x, y, c.width, c.height, 0, 0, c.width, c.height);
+  return c;
 }
 
 export function enBase64(blob) {

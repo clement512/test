@@ -25,6 +25,7 @@ test('valeur inférieure aux frais : achat max à zéro', () => {
   const c = rentabilite({ ...e, prix_median: 3 }, 1, r);
   assert.equal(c.achatMax, 0);
   assert.equal(c.verdict, 'passer');
+  assert.equal(rentabilite({ ...e, prix_median: 3 }, null, r).verdict, 'passer');
 });
 test('lecture des prix saisis', () => {
   assert.equal(lirePrix('12,50 €'), 12.5);

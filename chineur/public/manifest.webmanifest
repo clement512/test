@@ -1,10 +1,10 @@
 {
   "name": "Chineur",
   "short_name": "Chineur",
-  "description": "Photographie ce que tu vois et estime le prix de revente des objets en brocante.",
+  "description": "Vise un objet en brocante et vois en direct son prix de revente.",
   "lang": "fr",
   "id": "./",
-  "start_url": "./#brocante",
+  "start_url": "./#direct",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -16,7 +16,7 @@
     { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Estimer un objet", "url": "./#brocante" },
+    { "name": "Estimer en direct", "url": "./#direct" },
     { "name": "Prendre une photo", "url": "./#capturer" }
   ]
 }

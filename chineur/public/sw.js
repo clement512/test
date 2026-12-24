@@ -1,6 +1,6 @@
 // Réseau d'abord, cache en secours : l'application s'ouvre même sans réseau au milieu d'un champ.
-const CACHE = 'chineur-1';
-const FICHIERS = ['./', 'style.css', 'app.js', 'calcul.js', 'stockage.js', 'camera.js', 'manifest.webmanifest',
+const CACHE = 'chineur-2';
+const FICHIERS = ['./', 'style.css', 'app.js', 'calcul.js', 'stockage.js', 'camera.js', 'direct.js', 'suivi.js', 'manifest.webmanifest',
   'polices/bricolage.woff2', 'polices/marqueur.woff2', 'icones/icone.svg', 'icones/icone-192.png'];
 
 self.addEventListener('install', (e) => {

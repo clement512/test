@@ -18,7 +18,8 @@ export function rentabilite(e, demande, r = REGLAGES_DEFAUT) {
   if (revente == null) return { verdict: 'inconnu', revente: null, net: null, achatMax: null, benefice: null };
   const net = arrondi(revente * (1 - r.frais / 100) - r.fixes);
   const achatMax = Math.max(0, Math.floor(net / (1 + r.marge / 100)));
-  if (demande == null) return { verdict: 'sans-prix', revente, net, achatMax, benefice: null };
+  // Prix inconnu : inutile de négocier un objet qui ne vaut pas les frais de vente.
+  if (demande == null) return { verdict: achatMax < 1 ? 'passer' : 'sans-prix', revente, net, achatMax, benefice: null };
   const benefice = arrondi(net - demande);
   let verdict = 'passer';
   if (benefice > 0) verdict = demande <= achatMax ? 'acheter' : 'negocier';

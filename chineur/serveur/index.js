@@ -3,14 +3,15 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decrire, estimer, messageErreur } from './ia.js';
+import Anthropic from '@anthropic-ai/sdk';
+import { creerIA, messageErreur } from './ia.js';
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const PORT = Number(process.env.PORT) || 3000;
 const CODE = process.env.CODE_ACCES || '';
 // Sans code d'accès, n'importe qui pourrait dépenser le crédit d'IA : on reste sur cette machine.
 const HOTE = CODE ? '0.0.0.0' : '127.0.0.1';
-const LIMITE_JOUR = Number(process.env.ANALYSES_PAR_JOUR) || 100;
+const LIMITE_JOUR = Number(process.env.ANALYSES_PAR_JOUR) || 300;
 const TAILLE_MAX = 12 * 1024 * 1024;
 const CONSERVATION = 30 * 60 * 1000;
 
@@ -28,6 +29,14 @@ const SECURITE = {
 // Les analyses continuent même si le téléphone perd le réseau : la même demande retrouve son résultat.
 const travaux = new Map();
 let compteur = { jour: '', n: 0 };
+
+// Le client lit les identifiants dans l'environnement. Il est créé au premier appel.
+let ia;
+const outil = (nom) => async (demande, etape) => {
+  ia ??= creerIA({ client: new Anthropic(), modele: process.env.MODELE || undefined, modeleDirect: process.env.MODELE_DIRECT || undefined });
+  return ia[nom](demande, etape);
+};
+const ROUTES = new Map([['/api/estimer', [outil('estimer'), 4]], ['/api/decrire', [outil('decrire'), 1]], ['/api/direct', [outil('direct'), 1]]]);
 
 const decoder = (v) => { try { return decodeURIComponent(v ?? ''); } catch { return ''; } };
 const condense = (s) => createHash('sha256').update(s).digest();
@@ -52,14 +61,15 @@ async function lireCorps(req) {
 function valider(brut, max) {
   let d;
   try { d = JSON.parse(brut); } catch { return null; }
-  const { id, photos, prix = null, note = '' } = d ?? {};
+  const { id, photos, prix = null, note = '', largeur = 0, hauteur = 0 } = d ?? {};
   if (typeof id !== 'string' || !/^[\w-]{8,64}$/.test(id)) return null;
   if (!Array.isArray(photos) || photos.length < 1 || photos.length > max) return null;
   // « /9j/ » : début en base64 de tout fichier JPEG.
   if (!photos.every((p) => typeof p === 'string' && p.startsWith('/9j/') && /^[A-Za-z0-9+/]+={0,2}$/.test(p))) return null;
   if (prix !== null && !(typeof prix === 'number' && prix >= 0 && prix < 1e6)) return null;
   if (typeof note !== 'string') return null;
-  return { id, photos, prix, note: note.slice(0, 300) };
+  if (![largeur, hauteur].every((n) => Number.isInteger(n) && n >= 0 && n <= 2576)) return null;
+  return { id, photos, prix, note: note.slice(0, 500), largeur, hauteur };
 }
 
 function lancer(cle, fonction, demande) {
@@ -136,8 +146,7 @@ async function fichier(req, res) {
 }
 
 const serveur = http.createServer((req, res) => {
-  const suite = req.method === 'POST' && req.url === '/api/estimer' ? api(req, res, estimer, 4)
-    : req.method === 'POST' && req.url === '/api/decrire' ? api(req, res, decrire, 1)
+  const suite = req.method === 'POST' && ROUTES.has(req.url) ? api(req, res, ...ROUTES.get(req.url))
     : req.method === 'GET' || req.method === 'HEAD' ? fichier(req, res)
     : json(res, 405, { message: 'Méthode non autorisée' });
   Promise.resolve(suite).catch((err) => {

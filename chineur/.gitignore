@@ -1,2 +1,5 @@
 node_modules/
 .env
+android/construction/
+*.apk
+*.keystore
