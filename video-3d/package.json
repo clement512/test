@@ -1,0 +1,14 @@
+{
+  "name": "video-3d",
+  "private": true,
+  "description": "Courts-métrages 3D verticaux en style blocs, générés par du code",
+  "scripts": {
+    "apercu": "node moteur/fabrique.js apercu",
+    "film": "node moteur/fabrique.js film"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

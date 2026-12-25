@@ -1,0 +1,10 @@
+{
+  "titre": "La flamme",
+  "decalageVoix": 0.15,
+  "duree": 51.2,
+  "plans": {
+    "hook": 0, "school": 3.2, "forget": 6.2, "door": 9.5, "seen": 14.65,
+    "alone": 17.15, "hands": 21.8, "pass": 23.8, "please": 26.5, "choice": 29,
+    "touch": 33.35, "two": 36.2, "others": 39.9, "city": 42.85, "merchant": 45.75
+  }
+}
