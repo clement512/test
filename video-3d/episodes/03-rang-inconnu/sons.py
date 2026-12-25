@@ -3,11 +3,6 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "moteur"))
 from son import *
 
-def nappe(t0, notes, d, g=.05):
-    for m in notes: put(mus, t0, pad(m, d), g)
-def arpege(t0, t1, accords, pas, oct_=12, g=.08, mesure=2.4):
-    for i, q in enumerate(np.arange(t0, t1, pas)): put(mus, q, bell(accords[int((q - t0) / mesure) % len(accords)][(0, 1, 2, 1)[i % 4]] + oct_, 1.8), g, (-.4, .4)[i % 2])
-
 # ---- musique
 nappe(0, (45, 57, 60), 4.2); nappe(3.2, (44, 56, 59), 3.9); arpege(.55, 3.2, [(57, 60, 64)], .4)
 FETE = [(60, 64, 67), (55, 59, 62), (57, 60, 64), (53, 57, 60)]                              # la fête, en plein jour

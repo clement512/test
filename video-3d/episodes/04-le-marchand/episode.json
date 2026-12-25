@@ -1,0 +1,10 @@
+{
+  "titre": "Le marchand d'allumettes",
+  "decalageVoix": 0.15,
+  "duree": 57,
+  "plans": {
+    "minuit": 0, "disparu": 4, "sauf": 5.85, "porte": 7.5, "boites": 11.1, "craque": 13.8, "dehors": 15.8, "volait": 18.1,
+    "lui": 21.35, "premier": 23.65, "refus": 25.7, "statue": 28.2, "brule": 31.1, "ville": 32.9, "noe": 34.9,
+    "fuir": 38.25, "tend": 39.55, "jamais": 42, "efface": 44.5, "ouvertes": 46.5, "comptoir": 48.45, "sacha": 51.8
+  }
+}

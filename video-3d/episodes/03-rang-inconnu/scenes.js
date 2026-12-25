@@ -1,17 +1,13 @@
 // Épisode 3, « Le rang sans lettre » : mise en scène, plan par plan.
 import * as T from 'three';
-import { scene, S, box, M, ease, seg, mix, clamp, badge, halo, makeChar, at, look, sad, happy } from '../../moteur/moteur.js';
+import { scene, S, box, M, ease, seg, mix, clamp, halo, at, look, sad, happy } from '../../moteur/moteur.js';
 import { street, shop, setLight, cityWins, winOff } from '../../moteur/decors.js';
 import { BLEU, N, sacha, nour, prof, rois, foule, eleves, golem, panneau, colis, pile, ouvre, rayonne, poussiere, fenetre, quete, cle, nuit, furie, peur, cri, yeuxB, yeuxN, pop, remise } from '../../moteur/rangs.js';
+import { merch, allu, flamme, flammeH, oeilM } from '../../moteur/marchand.js';
 import { film } from '../../moteur/film.js';
 
 const D = Math.PI, OR = '#ffd13f';
 Object.assign(quete, { alerte: 'DERNIÈRE QUÊTE', l1: 'Donne ton rang', l2: 'à tous les autres' });
-const merch = badge(N({ top: '#7e1f27', hair: '#2b2230', acc: '#ffd45e', hat: 'top', kind: 'suit', mous: 1, skin: '#f0bb93' }), '?r', 3.45);
-// l'allumette du marchand
-const allu = new T.Group(); allu.position.set(0, -.72, .1); merch.armR.add(allu); allu.add(box(.04, .04, .5, '#e8c890', 0, 0, .2));
-const flamme = new T.Mesh(new T.SphereGeometry(.06, 10, 8), new T.MeshBasicMaterial({ color: '#fff0b8', toneMapped: false })), flammeH = halo('#ff9a3d', 1.5); flamme.position.z = flammeH.position.z = .47; allu.add(flamme, flammeH);
-const oeilM = [-1, 1].map(s => { const h = halo('#ff3b3b', .42); h.position.set(s * .13, .33, .4); merch.head.add(h); return h; });
 
 // ---------- le monde vide : blocs flottants, foule de statues
 const vide = new T.Group(); scene.add(vide);

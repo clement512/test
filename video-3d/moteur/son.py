@@ -28,6 +28,11 @@ def scie(m, d, g_=6):                                          # basse / cordes 
     t = T(d); x = sum(sin(f(m) * k * (1 + e), t) / k for k in range(1, g_) for e in (-.003, .003)) / 2; return x * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .06).clip(0)
 def bip(t0, ms, pas=.06, g=.12, d=.5):
     for i, m in enumerate(ms): put(fx, t0 + i * pas, bell(m, d) + .3 * sin(f(m) * 2, T(d)) * np.exp(-T(d) * 12), g, (-.3, .3)[i % 2])
+# nappe = accord tenu, arpege = notes égrenées sur une suite d'accords
+def nappe(t0, notes, d, g=.05):
+    for m in notes: put(mus, t0, pad(m, d), g)
+def arpege(t0, t1, accords, pas, oct_=12, g=.08, mesure=2.4):
+    for i, q in enumerate(np.arange(t0, t1, pas)): put(mus, q, bell(accords[int((q - t0) / mesure) % len(accords)][(0, 1, 2, 1)[i % 4]] + oct_, 1.8), g, (-.4, .4)[i % 2])
 def save(n,x):
     w=wave.open(n,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x.clip(-1,1)*32767).astype('<i2').tobytes());w.close()
 def finir():
