@@ -37,10 +37,14 @@ export function house(w, h, d, col, lit) {
   const face = new T.Mesh(new T.CircleGeometry(.52, 32), new T.MeshBasicMaterial({ map: canvasTex(256, 256, g => { g.fillStyle = '#fff3cf'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#222'; g.lineWidth = 9; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(128 + 98 * Math.cos(a), 128 + 98 * Math.sin(a)); g.lineTo(128 + 112 * Math.cos(a), 128 + 112 * Math.sin(a)); g.stroke(); } g.lineWidth = 13; g.beginPath(); g.moveTo(128, 50); g.lineTo(128, 128); g.lineTo(82, 100); g.stroke(); }) })); face.rotation.y = -Math.PI / 2; face.position.set(4.05, 3.9, -1.2); street.add(face);
   const w = M('#7a4d30'); street.add(box(.6, .1, 2, w, 5.1, .62, 1.1), box(.1, .5, 2, w, 5.4, 1, 1.1), box(.5, .6, .1, m, 5.1, .3, .3), box(.5, .6, .1, m, 5.1, .3, 1.9), box(.6, .07, 2, snowM, 5.1, .7, 1.1));
 }
+// tableau('TITRE', ['LIGNE 1', 'LIGNE 2', 'LIGNE 3']) réécrit le tableau de la classe
+export let tableau;
 { // classroom
   const fl = box(12, .1, 14, studs('#a87447', 24, 28), 0, -.05, 0); school.add(fl, box(12, 7, .2, M('#cda873'), 0, 3.5, -4.5), box(12, 1.6, .24, M('#7b5236'), 0, .8, -4.48));
   school.add(box(.2, 7, 14, M('#c39c69'), -5.5, 3.5, 0), box(.2, 7, 14, M('#c39c69'), 5.5, 3.5, 0));
-  const bt = canvasTex(1024, 720, g => { g.fillStyle = '#1f4a3c'; g.fillRect(0, 0, 1024, 720); g.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < 30; i++) g.fillRect(rnd() * 900, rnd() * 700, 220, 14); g.textAlign = 'center'; g.font = '800 104px Baloo'; g.fillStyle = '#ffd45e'; g.fillText('RÈGLE N°1', 512, 160); g.fillStyle = '#f4f1e6'; g.font = '800 122px Baloo'; g.fillText('NE PARTAGE', 512, 330); g.fillText('JAMAIS', 512, 465); g.fillText('TA FLAMME', 512, 600); });
+  const taches = [...Array(30)].map(() => [rnd() * 900, rnd() * 700]);
+  const bt = canvasTex(1024, 720, () => {}); tableau = (titre, lignes) => { const g = bt.image.getContext('2d'); g.fillStyle = '#1f4a3c'; g.fillRect(0, 0, 1024, 720); g.fillStyle = 'rgba(255,255,255,.04)'; for (const [x, y] of taches) g.fillRect(x, y, 220, 14); g.textAlign = 'center'; g.font = '800 104px Baloo'; g.fillStyle = '#ffd45e'; g.fillText(titre, 512, 160); g.fillStyle = '#f4f1e6'; g.font = '800 122px Baloo'; lignes.forEach((l, i) => g.fillText(l, 512, 330 + i * 135)); bt.needsUpdate = true; };
+  tableau('RÈGLE N°1', ['NE PARTAGE', 'JAMAIS', 'TA FLAMME']);
   school.add(box(4.6, 3.3, .1, '#6a4227', 0, 3.35, -4.36)); const b = new T.Mesh(new T.PlaneGeometry(4.3, 3), M('#fff', { map: bt })); b.position.set(0, 3.35, -4.3); school.add(b);
   for (const x of [-1.7, 0, 1.7]) for (const z of [-.6, 1.7]) { school.add(box(1.25, .1, .7, M('#b57a48'), x, .82, z - .75)); for (const a of [-.5, .5]) school.add(box(.08, .8, .08, '#3b3f52', x + a, .4, z - .75)); }
 }

@@ -22,6 +22,11 @@ npm run film -- 01-la-flamme              # vidéo complète (quelques minutes)
 
 Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 
+## Épisodes
+
+1. `01-la-flamme` : une ville où l'on ne partage jamais sa flamme.
+2. `02-rang-e` : une ville où chacun porte un rang, de E à S, qui ne change jamais.
+
 ## Organisation
 
 | Fichier | Rôle |
@@ -30,6 +35,7 @@ Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 | `moteur/decors.js` | Rue enneigée, classe, porche, boutique, neige, ambiances (`setLight`) |
 | `moteur/film.js` | Assemblage de l'image, sous-titres |
 | `moteur/son.py` | Instruments et bruitages |
+| `moteur/aligner.py` | Calcule `mots.json` à partir de la voix et de `texte.txt` |
 | `moteur/fabrique.js` | Aperçu, rendu et montage |
 | `episodes/<nom>/episode.json` | Durée et début de chaque plan, en secondes de voix off |
 | `episodes/<nom>/scenes.js` | Personnages et mise en scène de chaque plan |
@@ -41,7 +47,7 @@ Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 
 1. Copier `episodes/01-la-flamme` vers `episodes/02-mon-titre`.
 2. Écrire l'histoire : une règle étrange, son danger, quelqu'un qui la casse, une chute. Compter environ 15 phrases pour 50 s.
-3. Générer la voix, la placer dans `voix.mp3`, et mettre les temps des mots dans `mots.json` (`text`, `start`, `end`). ElevenLabs les fournit avec l'audio ; retirer les indications comme `[whispering]`.
+3. Générer la voix, la placer dans `voix.mp3`, et mettre les temps des mots dans `mots.json` (`text`, `start`, `end`). Si le générateur de voix ne les fournit pas : écrire le texte exact dans `texte.txt`, puis `pip install faster-whisper` et `python3 moteur/aligner.py 02-mon-titre`. Relire les mots signalés comme estimés.
 4. Régler `episode.json` : un plan toutes les 1 à 5 s, calé sur le début des phrases.
 5. Écrire une fonction par plan dans `scenes.js`, avec le même nom que dans `episode.json`. Elle reçoit `p` (avancement de 0 à 1), `s` (secondes dans le plan) et `t` (secondes dans le film).
 6. Adapter `sons.py`, vérifier avec `apercu`, puis lancer `film`.
@@ -61,3 +67,11 @@ const lea = makeChar({ top: '#d9582f', pants: '#2d3a5e', hair: '#5e3824', skin: 
 - `perso.setFace({ brow, eyes, mouth }, t)` : sourcils `normal sad angry up none`, yeux `open closed happy wide`, bouche `line frown smile wavy o`.
 - `perso.grey(0 à 1)` décolore, `perso.breakUp(secondes)` démonte le personnage en blocs.
 - Ambiances de `setLight` : `night`, `cold`, `warm`, `hope`.
+
+### Effets
+
+- `badge(perso, 'E')` ajoute un rang au-dessus de la tête ; `perso.badge.rang('S', taille, opacité)` le change.
+- `tableau('TITRE', ['LIGNE 1', 'LIGNE 2'])` réécrit le tableau de la classe.
+- `S.lights = [{ p: [x, y, z], c: '#4fd8ff', i: 20 }]` ajoute jusqu'à 5 lumières, `S.shake = .05` secoue la caméra, `S.flash = ['#fff', .8]` voile l'image. Ces réglages sont remis à zéro à chaque image.
+- `film(shots, avant)` : `avant` cache au début de chaque image les objets propres à l'épisode.
+- Le portail, l'aura, la fenêtre de quête, la poussière et les débris sont dans `episodes/02-rang-e/scenes.js`.

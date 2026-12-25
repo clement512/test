@@ -1,0 +1,11 @@
+{
+  "titre": "Rang E",
+  "decalageVoix": 0.15,
+  "duree": 52.2,
+  "plans": {
+    "hook": 0, "regle": 3.1, "rois": 6.35, "sacs": 8.65, "faible": 10.85, "portail": 14.5, "geant": 17.85,
+    "fuite": 20.1, "petite": 23.5, "devant": 25.4, "fenetre": 27.85, "quete": 31.5, "oui": 34.95,
+    "rangD": 35.85, "rangC": 36.65, "rangB": 37.35, "rangA": 38.05, "poing": 39.05,
+    "foule": 41.5, "sourire": 44.6, "twist": 47.5
+  }
+}

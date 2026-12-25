@@ -67,8 +67,10 @@ export function makeLantern(frame = '#3a3f55') {
   const o = { g, flame, halo, door, lit: 1, ph: rnd() * 9, prio: 0 };
   lanterns.push(o); return o;
 }
-// réglages remis à zéro à chaque image : PK = force des lanternes, shopLit = lampe de la boutique
-export const S = { PK: 1, shopLit: false };
+// réglages remis à zéro à chaque image : PK = force des lanternes, shopLit = lampe de la boutique,
+// lights = lumières libres [{ p: [x, y, z], c: '#couleur', i: force }] (5 au plus), shake = secousse, flash = voile [couleur, opacité]
+export const S = { PK: 1, shopLit: false, lights: [], shake: 0, flash: null };
+export const resetS = () => Object.assign(S, { PK: 1, shopLit: false, lights: [], shake: 0, flash: null });
 export const PL = [...Array(5)].map(() => { const l = new T.PointLight('#ffa94d', 0, 9, 1.6); scene.add(l); return l; });
 export const isShown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 export const v3 = new T.Vector3();
@@ -82,7 +84,8 @@ export function updateLanterns(t) {
     if (L.lit > .01) { L.flame.getWorldPosition(v3); act.push([L.prio * 100 - v3.distanceTo(cam.position), v3.clone(), k]); }
   }
   act.sort((a, b) => b[0] - a[0]);
-  PL.forEach((l, i) => { const a = act[i]; if (a) { l.position.copy(a[1]); l.intensity = 7 * a[2] * S.PK; } else l.intensity = 0; });
+  PL.forEach((l, i) => { const a = act[i]; if (a) { l.position.copy(a[1]); l.intensity = 7 * a[2] * S.PK; } else l.intensity = 0; l.color.set('#ffa94d'); l.distance = 9; });
+  S.lights.forEach((q, i) => { const l = PL[i]; l.position.set(...q.p); l.color.set(q.c); l.intensity = q.i; l.distance = q.d || 14; });
 }
 
 // ---------- characters (toy figures, own design)
@@ -119,6 +122,8 @@ export function shirtTex(kind, col, acc, part) { // part: torso front / torso ba
     g.fillStyle = col; g.fillRect(0, 0, 256, 256);
     if (kind === 'stripe') { g.fillStyle = '#f4efe4'; for (let y = 22; y < 256; y += 58) g.fillRect(0, y, 256, 29); }
     if (kind === 'plaid') { g.fillStyle = shade(col, .55); for (let i = 0; i < 256; i += 64) { g.globalAlpha = .6; g.fillRect(i, 0, 26, 256); g.fillRect(0, i, 256, 26); } g.globalAlpha = .7; g.fillStyle = acc; for (let i = 44; i < 256; i += 64) { g.fillRect(i, 0, 5, 256); g.fillRect(0, i, 256, 5); } g.globalAlpha = 1; }
+    if (kind === 'pierre') for (let i = 0; i < 26; i++) { g.fillStyle = shade(col, .72 + (i * 37 % 10) / 16); g.fillRect((i * 97) % 240, (i * 61) % 240, 26 + (i * 13) % 46, 20 + (i * 29) % 34); }
+    if (kind === 'pierre' && part !== 'arm') { g.strokeStyle = '#59e0ff'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 10); g.lineTo(96, 74); g.lineTo(80, 130); g.lineTo(140, 176); g.lineTo(126, 240); g.moveTo(96, 74); g.lineTo(170, 60); g.lineTo(220, 96); g.moveTo(140, 176); g.lineTo(214, 200); g.stroke(); }
     if (part === 'front') {
       if (kind === 'hoodie') { g.strokeStyle = shade(col, .55); g.lineWidth = 6; g.beginPath(); g.moveTo(62, 236); g.lineTo(82, 158); g.lineTo(174, 158); g.lineTo(194, 236); g.closePath(); g.stroke(); g.fillStyle = shade(col, .7); g.beginPath(); g.ellipse(128, 0, 78, 34, 0, 0, 7); g.fill(); g.strokeStyle = '#f5f2ea'; g.lineWidth = 7; for (const x of [104, 152]) { g.beginPath(); g.moveTo(x, 26); g.lineTo(x, 102); g.stroke(); } }
       if (kind === 'jacket') { g.fillStyle = '#eef0f2'; g.fillRect(100, 0, 56, 256); g.fillStyle = shade(col, .6); g.fillRect(92, 0, 9, 256); g.fillRect(155, 0, 9, 256); g.fillRect(24, 160, 50, 8); g.fillRect(182, 160, 50, 8); }
@@ -188,3 +193,23 @@ export function makeChar(o) {
 export const at = (c, x, z, ry = 0, y = 0) => { c.root.position.set(x, y, z); c.root.rotation.y = ry; c.root.visible = true; };
 export const look = (px, py, pz, tx, ty, tz, fov = 42) => { cam.position.set(px, py, pz); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(tx, ty, tz); };
 export const sad = { brow: 'sad', mouth: 'frown' }, happy = { brow: 'up', eyes: 'happy', mouth: 'smile' };
+
+// ---------- badges de rang flottants et outils lumineux
+const RANGS = { E: '#aab4c8', D: '#5fd38a', C: '#4fa8ff', B: '#b36bff', A: '#ff6a4d', S: '#ffd13f', '?': '#59e0ff' };
+const rangTex = {};
+const texRang = r => rangTex[r] ||= canvasTex(256, 256, g => {
+  g.textAlign = 'center'; g.lineJoin = 'round'; g.shadowColor = RANGS[r]; g.shadowBlur = 26;
+  g.font = '800 50px Baloo'; g.lineWidth = 12; g.strokeStyle = '#12101f'; g.strokeText('RANG', 128, 58); g.fillStyle = '#fff'; g.fillText('RANG', 128, 58);
+  g.font = '800 190px Baloo'; g.lineWidth = 22; g.strokeText(r, 128, 216); g.fillStyle = RANGS[r]; g.fillText(r, 128, 216);
+});
+export const couleurRang = r => RANGS[r];
+// c.badge.rang('S', taille, opacité) change la lettre affichée au-dessus du personnage
+export function badge(c, r = 'E', y = 2.95) {
+  const s = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, fog: false })); s.position.y = y; c.root.add(s);
+  c.badge = { s, rang: (q, k = 1, o = 1) => { s.material.map = texRang(q); s.scale.setScalar(.95 * k); s.material.opacity = o; s.visible = o > .01; } }; c.badge.rang(r); return c;
+}
+// halo de couleur libre
+const haloTex = canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(.25, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+export function halo(col, taille, additif = true) {
+  const s = new T.Sprite(new T.SpriteMaterial({ map: haloTex, color: col, transparent: true, depthWrite: false, fog: false, blending: additif ? T.AdditiveBlending : T.NormalBlending })); s.scale.setScalar(taille); return s;
+}
