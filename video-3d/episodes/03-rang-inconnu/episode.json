@@ -1,0 +1,11 @@
+{
+  "titre": "Le rang sans lettre",
+  "decalageVoix": 0.15,
+  "duree": 53,
+  "plans": {
+    "seul": 0, "voir": 3.2, "acclame": 6.5, "sacs": 8.85, "cherche": 10.95, "horloge": 12.85, "viens": 15.5,
+    "vide": 17.35, "statues": 20.6, "choisis": 22.6, "rangS": 24.5, "partage": 26.35,
+    "fenetre": 28.35, "quete": 30.1, "regarde": 33.1, "oui": 36.9, "eclat": 38.1, "reveil": 40.05,
+    "retour": 42.5, "efface": 44.6, "sauf": 46.7, "marchand": 48.45
+  }
+}

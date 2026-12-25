@@ -26,6 +26,7 @@ Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 
 1. `01-la-flamme` : une ville où l'on ne partage jamais sa flamme.
 2. `02-rang-e` : une ville où chacun porte un rang, de E à S, qui ne change jamais.
+3. `03-rang-inconnu`, « Le rang sans lettre » : la suite, où Sacha doit choisir entre garder son rang et le partager. La fin rejoint l'épisode 1.
 
 ## Organisation
 
@@ -33,6 +34,7 @@ Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 |---|---|
 | `moteur/moteur.js` | Rendu, matières, lanternes, avatars (`makeChar`), caméra (`look`) |
 | `moteur/decors.js` | Rue enneigée, classe, porche, boutique, neige, ambiances (`setLight`) |
+| `moteur/rangs.js` | Univers des épisodes 2 et 3 : Sacha, Nour, rangs S, géant, portail, aura, fenêtre de quête |
 | `moteur/film.js` | Assemblage de l'image, sous-titres |
 | `moteur/son.py` | Instruments et bruitages |
 | `moteur/aligner.py` | Calcule `mots.json` à partir de la voix et de `texte.txt` |
@@ -66,7 +68,7 @@ const lea = makeChar({ top: '#d9582f', pants: '#2d3a5e', hair: '#5e3824', skin: 
 - `at(perso, x, z, rotation)` place, `perso.walk(t)` fait marcher, `perso.pose({...})` règle bras, jambes et tête.
 - `perso.setFace({ brow, eyes, mouth }, t)` : sourcils `normal sad angry up none`, yeux `open closed happy wide`, bouche `line frown smile wavy o`.
 - `perso.grey(0 à 1)` décolore, `perso.breakUp(secondes)` démonte le personnage en blocs.
-- Ambiances de `setLight` : `night`, `cold`, `warm`, `hope`.
+- Ambiances de `setLight` : `night`, `cold`, `warm`, `hope`, `jour`, `vide`.
 
 ### Effets
 
@@ -74,4 +76,5 @@ const lea = makeChar({ top: '#d9582f', pants: '#2d3a5e', hair: '#5e3824', skin: 
 - `tableau('TITRE', ['LIGNE 1', 'LIGNE 2'])` réécrit le tableau de la classe.
 - `S.lights = [{ p: [x, y, z], c: '#4fd8ff', i: 20 }]` ajoute jusqu'à 5 lumières, `S.shake = .05` secoue la caméra, `S.flash = ['#fff', .8]` voile l'image. Ces réglages sont remis à zéro à chaque image.
 - `film(shots, avant)` : `avant` cache au début de chaque image les objets propres à l'épisode.
-- Le portail, l'aura, la fenêtre de quête, la poussière et les débris sont dans `episodes/02-rang-e/scenes.js`.
+- `S.neige = false` coupe la neige pour l'image en cours.
+- Dans `moteur/rangs.js` : `ouvre` (portail), `rayonne` (aura), `fenetre` (quête, texte dans `quete`), `poussiere` et `eclats`. Passer `remise` à `film` pour tout cacher au début de chaque image.

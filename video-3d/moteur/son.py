@@ -17,6 +17,17 @@ def step(t,g=.12):
     d=.16;x=noise(d,900,5000)*np.exp(-np.arange(int(d*SR))/SR*28);put(fx,t,x,g,rng.uniform(-.3,.3))
 def whoosh(t,g=.1,d=.35):
     n=int(d*SR);put(fx,t-d/2,noise(d,400,3000)*np.sin(np.pi*np.arange(n)/n)**2,g)
+# instruments supplémentaires : T = temps, grave = coup sourd, souffle = montée ou retombée, scie = basse épique, bip = notes d'interface
+T = lambda d: np.arange(int(d * SR)) / SR
+sin = lambda q, t: np.sin(2 * np.pi * q * t)
+def grave(t0, q=70, chute=35, d=.5, g=.5, dur=7):            # grosse caisse, pas, impact
+    t = T(d); put(fx, t0, np.sin(2 * np.pi * (chute * t + (q - chute) * (1 - np.exp(-t * 18)) / 18 )) * np.exp(-t * dur), g)
+def souffle(t0, d, lo, hi, g, monte=True):
+    x = noise(d, lo, hi); n = len(x); e = np.linspace(0, 1, n) ** 2 if monte else np.linspace(1, 0, n) ** 2; put(fx, t0, x * e, g)
+def scie(m, d, g_=6):                                          # basse / cordes épiques
+    t = T(d); x = sum(sin(f(m) * k * (1 + e), t) / k for k in range(1, g_) for e in (-.003, .003)) / 2; return x * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .06).clip(0)
+def bip(t0, ms, pas=.06, g=.12, d=.5):
+    for i, m in enumerate(ms): put(fx, t0 + i * pas, bell(m, d) + .3 * sin(f(m) * 2, T(d)) * np.exp(-T(d) * 12), g, (-.3, .3)[i % 2])
 def save(n,x):
     w=wave.open(n,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x.clip(-1,1)*32767).astype('<i2').tobytes());w.close()
 def finir():

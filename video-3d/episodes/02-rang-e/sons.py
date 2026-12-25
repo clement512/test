@@ -3,17 +3,6 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "moteur"))
 from son import *
 
-T = lambda d: np.arange(int(d * SR)) / SR
-sin = lambda q, t: np.sin(2 * np.pi * q * t)
-def grave(t0, q=70, chute=35, d=.5, g=.5, dur=7):            # grosse caisse, pas, impact
-    t = T(d); put(fx, t0, np.sin(2 * np.pi * (chute * t + (q - chute) * (1 - np.exp(-t * 18)) / 18 )) * np.exp(-t * dur), g)
-def souffle(t0, d, lo, hi, g, monte=True):
-    x = noise(d, lo, hi); n = len(x); e = np.linspace(0, 1, n) ** 2 if monte else np.linspace(1, 0, n) ** 2; put(fx, t0, x * e, g)
-def scie(m, d, g_=6):                                          # basse / cordes épiques
-    t = T(d); x = sum(sin(f(m) * k * (1 + e), t) / k for k in range(1, g_) for e in (-.003, .003)) / 2; return x * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .06).clip(0)
-def bip(t0, ms, pas=.06, g=.12, d=.5):
-    for i, m in enumerate(ms): put(fx, t0 + i * pas, bell(m, d) + .3 * sin(f(m) * 2, T(d)) * np.exp(-T(d) * 12), g, (-.3, .3)[i % 2])
-
 # ---- musique : calme, menace, combat, retombée, mystère
 bar = 2.4; ACC = [(57, 60, 64), (53, 57, 60), (48, 52, 55), (55, 59, 62)]
 t = 0; b = 0

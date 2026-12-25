@@ -72,7 +72,7 @@ export const hemi = new T.HemisphereLight('#8ea6e8', '#46507a', 1.3), dir = new 
 Object.assign(dir.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); scene.add(hemi, dir, dir.target);
 scene.fog = new T.Fog('#2b3663', 10, 50); scene.background = new T.Color('#2b3663');
 export function setLight(kind, tgt = [0, 0, 0]) {
-  const o = { night: ['#8ea6e8', '#46507a', 1.35, '#b9c9ff', 1.5, '#2b3663'], cold: ['#93a3d0', '#4a5478', 1.75, '#b4c1e8', 1.9, '#2a3150'], warm: ['#ffe2b0', '#8a5a36', 1.7, '#ffd9a0', 2.2, '#c39c69'], hope: ['#a79be0', '#6a4f6c', 1.5, '#ffd0a8', 1.6, '#3f3a6b'] }[kind];
+  const o = { night: ['#8ea6e8', '#46507a', 1.35, '#b9c9ff', 1.5, '#2b3663'], cold: ['#93a3d0', '#4a5478', 1.75, '#b4c1e8', 1.9, '#2a3150'], warm: ['#ffe2b0', '#8a5a36', 1.7, '#ffd9a0', 2.2, '#c39c69'], jour: ['#dcecff', '#aab6d0', 1.9, '#fff0cf', 2.5, '#8fc3ee'], vide: ['#b58cff', '#4a2560', 1.5, '#ff9aa8', 1.7, '#351745'], hope: ['#a79be0', '#6a4f6c', 1.5, '#ffd0a8', 1.6, '#3f3a6b'] }[kind];
   hemi.color.set(o[0]); hemi.groundColor.set(o[1]); hemi.intensity = o[2]; dir.color.set(o[3]); dir.intensity = o[4]; scene.fog.color.set(o[5]); scene.background.set(o[5]);
   dir.target.position.set(...tgt); dir.position.set(tgt[0] - 5, 13, tgt[2] + 8);
 }

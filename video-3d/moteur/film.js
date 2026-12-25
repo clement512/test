@@ -19,7 +19,7 @@ window.frame = (t, q = .93) => {
   shots[sh.n](clamp((t - sh.s) / (sh.e - sh.s)), t - sh.s, t);
   // slight handheld drift
   cam.position.x += .02 * Math.sin(t * 1.3); cam.position.y += .015 * Math.sin(t * 1.7); if (S.shake) { cam.position.x += S.shake * Math.sin(t * 91); cam.position.y += S.shake * Math.sin(t * 77 + 1); } cam.updateMatrixWorld(); scene.updateMatrixWorld();
-  snow.visible = !school.visible; updSnow(t); updateLanterns(t); if (S.shopLit) { PL[4].position.set(0, 3, 2.6); PL[4].intensity = 22; }
+  snow.visible = !school.visible && S.neige; updSnow(t); updateLanterns(t); if (S.shopLit) { PL[4].position.set(0, 3, 2.6); PL[4].intensity = 22; }
   R.render(scene, cam); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1; cx.drawImage(R.domElement, 0, 0);
   cx.globalCompositeOperation = 'screen'; cx.globalAlpha = .28; cx.filter = 'blur(14px) brightness(.75) contrast(1.5)'; cx.drawImage(R.domElement, 0, 0); cx.filter = 'none'; cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
   const v = cx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .66); v.addColorStop(0, 'rgba(8,8,26,0)'); v.addColorStop(1, 'rgba(8,8,26,.55)'); cx.fillStyle = v; cx.fillRect(0, 0, W, H);

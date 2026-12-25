@@ -69,8 +69,8 @@ export function makeLantern(frame = '#3a3f55') {
 }
 // réglages remis à zéro à chaque image : PK = force des lanternes, shopLit = lampe de la boutique,
 // lights = lumières libres [{ p: [x, y, z], c: '#couleur', i: force }] (5 au plus), shake = secousse, flash = voile [couleur, opacité]
-export const S = { PK: 1, shopLit: false, lights: [], shake: 0, flash: null };
-export const resetS = () => Object.assign(S, { PK: 1, shopLit: false, lights: [], shake: 0, flash: null });
+export const S = { PK: 1, shopLit: false, lights: [], shake: 0, flash: null, neige: true };
+export const resetS = () => Object.assign(S, { PK: 1, shopLit: false, lights: [], shake: 0, flash: null, neige: true });
 export const PL = [...Array(5)].map(() => { const l = new T.PointLight('#ffa94d', 0, 9, 1.6); scene.add(l); return l; });
 export const isShown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 export const v3 = new T.Vector3();
@@ -195,12 +195,12 @@ export const look = (px, py, pz, tx, ty, tz, fov = 42) => { cam.position.set(px,
 export const sad = { brow: 'sad', mouth: 'frown' }, happy = { brow: 'up', eyes: 'happy', mouth: 'smile' };
 
 // ---------- badges de rang flottants et outils lumineux
-const RANGS = { E: '#aab4c8', D: '#5fd38a', C: '#4fa8ff', B: '#b36bff', A: '#ff6a4d', S: '#ffd13f', '?': '#59e0ff' };
+const RANGS = { E: '#aab4c8', D: '#5fd38a', C: '#4fa8ff', B: '#b36bff', A: '#ff6a4d', S: '#ffd13f', '?': '#59e0ff', '?r': '#ff3b3b' };
 const rangTex = {};
 const texRang = r => rangTex[r] ||= canvasTex(256, 256, g => {
   g.textAlign = 'center'; g.lineJoin = 'round'; g.shadowColor = RANGS[r]; g.shadowBlur = 26;
   g.font = '800 50px Baloo'; g.lineWidth = 12; g.strokeStyle = '#12101f'; g.strokeText('RANG', 128, 58); g.fillStyle = '#fff'; g.fillText('RANG', 128, 58);
-  g.font = '800 190px Baloo'; g.lineWidth = 22; g.strokeText(r, 128, 216); g.fillStyle = RANGS[r]; g.fillText(r, 128, 216);
+  g.font = '800 190px Baloo'; g.lineWidth = 22; g.strokeText(r[0], 128, 216); g.fillStyle = RANGS[r]; g.fillText(r[0], 128, 216);
 });
 export const couleurRang = r => RANGS[r];
 // c.badge.rang('S', taille, opacité) change la lettre affichée au-dessus du personnage
