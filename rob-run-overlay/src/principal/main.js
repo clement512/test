@@ -135,6 +135,13 @@ function ecranDuJeu() {
   return screen.getAllDisplays().find((d) => d.id === etat.reglages.ecran) || screen.getPrimaryDisplay();
 }
 
+/** Le panneau s'ouvre devant le jeu. En fenêtre normale, il va sur le deuxième écran, s'il y en a un. */
+function ecranDuPanneau() {
+  const principal = screen.getPrimaryDisplay().id;
+  const second = etat.reglages.fenetreNormale && screen.getAllDisplays().find((d) => d.id !== principal);
+  return second || ecranDuJeu();
+}
+
 const auDessus = (f) => {
   f.setAlwaysOnTop(true, 'screen-saver');
   f.moveTop();
@@ -224,7 +231,7 @@ function deplacerHud(actif) {
 function creerPanneau(onglet = 'plan') {
   const normale = etat.reglages.fenetreNormale;
   panneau = new BrowserWindow({
-    ...centrer({ width: 940, height: 640 }, ecranDuJeu().workArea),
+    ...centrer({ width: 940, height: 640 }, ecranDuPanneau().workArea),
     title: 'Perpète',
     icon: path.join(RACINE, 'ui', 'icone.png'),
     frame: normale,

@@ -130,6 +130,51 @@ test('panneau en fenêtre normale : recréé sur le même onglet, réglage gard�
   assert.equal(await nouveau.getByLabel('Garder le panneau ouvert sur un deuxième écran').isChecked(), true);
 });
 
+test('deux écrans : tout peut aller sur le second, et revient si on le débranche', async (t) => {
+  const d = dossierNeuf(t);
+  const a = await lancer(t, d);
+  await commencer(a);
+  // On coupe l'écran de test en deux moitiés, et on dit à l'application qu'un écran vient d'être branché.
+  const second = await a.app.evaluate(({ screen }) => {
+    const vrai = screen.getPrimaryDisplay();
+    const { x, y, width, height } = vrai.bounds;
+    const moitie = Math.floor(width / 2);
+    const ecran = (id, gauche) => {
+      const zone = { x: gauche, y, width: moitie, height };
+      return { ...vrai, id, bounds: zone, workArea: zone, size: { width: moitie, height } };
+    };
+    const ecrans = [ecran(1, x), ecran(2, x + moitie)];
+    screen.getAllDisplays = () => ecrans;
+    screen.getPrimaryDisplay = () => ecrans[0];
+    screen.getDisplayMatching = (c) => ecrans[c.x + c.width / 2 < x + moitie ? 0 : 1];
+    screen.emit('display-added');
+    return ecrans[1].bounds;
+  });
+  const dedans = async (nom) => { const c = (await a.fenetres())[nom].cadre; return c.x >= second.x && c.x + c.width <= second.x + second.width; };
+  await jusqua(async () => !(await dedans('hud')), 'l’affichage en jeu sur le premier écran');
+
+  await a.panneau.getByRole('button', { name: 'Réglages' }).click();
+  await a.panneau.getByLabel('Garder le panneau ouvert sur un deuxième écran').check({ noWaitAfter: true }).catch(() => { /* la fenêtre se ferme aussitôt */ });
+  await jusqua(() => a.panneau.isClosed(), 'l’ancienne fenêtre fermée');
+  const panneau = await a.page('panneau');
+  await jusqua(() => dedans('panneau'), 'le panneau sur le second écran');
+  assert.equal(await dedans('hud'), false, 'l’affichage en jeu reste devant le jeu');
+
+  await panneau.locator('label', { hasText: /^Écran/ }).locator('select').selectOption('2');
+  await jusqua(() => dedans('hud'), 'l’affichage en jeu sur le second écran');
+
+  await a.app.evaluate(({ screen }) => {
+    const [premier] = screen.getAllDisplays();
+    screen.getAllDisplays = () => [premier];
+    screen.emit('display-removed');
+  });
+  await jusqua(async () => !(await dedans('hud')), 'l’affichage en jeu revenu sur l’écran restant');
+  assert.deepEqual(a.erreurs, []);
+  await a.fermer();
+  const { ecran, fenetreNormale } = lireSauvegarde(d).reglages;
+  assert.deepEqual({ ecran, fenetreNormale }, { ecran: 2, fenetreNormale: true }, 'le choix est gardé pour quand l’écran reviendra');
+});
+
 test('raccourcis déjà pris par un autre logiciel : on le dit, et on peut en changer', async (t) => {
   const a = await lancer(t, dossierNeuf(t));
   const pris = await a.app.evaluate(({ globalShortcut }) => ['F6', 'F7', 'F8', 'F9', 'F10'].every((k) => globalShortcut.isRegistered(k)));

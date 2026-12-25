@@ -120,7 +120,7 @@ function sauvegarde({ infos, commander }) {
     <div class="boutons"><button @click=${faire('exporter')}>Enregistrer une copie</button><button @click=${faire('importer')}>Reprendre une copie</button><button @click=${() => commander('dossier')}>Ouvrir le dossier</button></div>
     <h3>À propos</h3>
     <p>Perpète ${infos.version} est un outil de fan. Kefir, l’éditeur de ROB RUN, ne l’a ni créé ni approuvé.</p>
-    <p>Il ne lit ni la mémoire, ni l’écran, ni le réseau du jeu et n’appuie sur aucune touche : tu saisis tout toi-même. Kefir interdit les overlays qui donnent un avantage que le jeu ne prévoit pas et ne publie pas de liste d’overlays autorisés. Le risque est faible, mais pas nul.</p>
+    <p>Il ne lit ni la mémoire, ni l’écran, ni le réseau du jeu et n’appuie sur aucune touche : tu saisis tout toi-même. Kefir peut toutefois bannir pour un overlay qui donne un avantage que le jeu ne prévoit pas, et ne publie pas de liste d’overlays autorisés. Le risque paraît faible, mais pas nul. Avec deux écrans, tu peux tout afficher sur le second : plus rien ne se superpose au jeu.</p>
     <details><summary>Sources, vérifiées le ${VERIFIE_LE}</summary><ul class="sources">${SOURCES.map((s, i) => html`<li><button class="lien" @click=${() => commander('source', i)}>${s.nom}</button><small>${s.sert}</small></li>`)}</ul></details>
     <div class="boutons"><button @click=${() => commander('quitter')}>Quitter Perpète</button></div></section>`;
 }

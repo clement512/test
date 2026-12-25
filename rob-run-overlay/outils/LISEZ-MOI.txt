@@ -15,13 +15,15 @@ F7   braquage fini, passer au bâtiment suivant
 F8   ouvrir ou fermer le panneau
 F9   entrée ou sortie de la ville (lance les 40 minutes)
 F10  chercher le prix d'un objet
-Elles se changent dans Réglages.
+Le jeu ne les reçoit plus tant que Perpète est ouvert. Si l'une d'elles te sert
+déjà en jeu, change-la dans Réglages.
 
 EN CAS DE SOUCI
 L'overlay ne se voit pas : vérifie le réglage « fenêtré sans bordure » du jeu.
 Une touche ne répond pas : un autre logiciel l'utilise déjà. Ouvre le panneau
 avec l'icône près de l'horloge et change la touche dans Réglages.
 Le jeu ne réagit plus après la fermeture du panneau : clique une fois dedans.
+Le jeu saccade : masque l'overlay avec F6, ou quitte Perpète.
 
 QUITTER
 Clic droit sur l'icône près de l'horloge, puis « Quitter Perpète ».
@@ -32,6 +34,9 @@ ce dossier aussi si tu n'en veux plus.
 
 RÈGLES DU JEU
 Perpète ne lit ni la mémoire, ni l'écran, ni le réseau du jeu et n'appuie sur
-aucune touche. Kefir interdit toutefois les overlays qui donnent un avantage que
-le jeu ne prévoit pas, et ne publie pas de liste d'overlays autorisés. Le risque
-est faible, mais pas nul.
+aucune touche. Kefir peut toutefois bannir pour un overlay qui donne un avantage
+que le jeu ne prévoit pas, et ne publie pas de liste d'overlays autorisés. Le
+risque paraît faible, mais pas nul : à toi de voir.
+Avec deux écrans, tu peux tout afficher sur le second : plus rien ne se superpose
+au jeu. Dans Réglages, choisis cet écran et coche « Garder le panneau ouvert sur
+un deuxième écran ».

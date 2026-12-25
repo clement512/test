@@ -181,6 +181,6 @@ summary:hover { color: var(--craie); }
 
 @media (max-width: 760px) {
   .deux, .deux.large, .accueil main { grid-template-columns: minmax(0, 1fr); }
-  #contenu .deux > * + * { margin-top: 1.5rem; }
+  #contenu .deux > * + *, #contenu .deux > section + section { margin-top: 1.5rem; }
   .gain { margin-left: 0; }
 }

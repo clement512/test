@@ -33,5 +33,6 @@ export function vueAccueil({ etat, infos, vue, maj, agir, commander }) {
     <section><h2>Cinq touches à retenir</h2>
       <ul class="lignes">${Object.entries(RACCOURCIS).map(([k, r]) => html`<li><span>${r.nom}${infos.raccourcisEnEchec.includes(k) ? html`<small class="rate">Déjà prise par une autre application. Tu pourras la changer dans les réglages.</small>` : nothing}</span><kbd>${direTouche(etat.reglages.raccourcis[k])}</kbd></li>`)}</ul>
       <p class="usee">Elles se changent dans les réglages. Règle ROB RUN en « fenêtré sans bordure », sinon l’overlay peut rester caché derrière.</p>
+      <p class="usee">Perpète ne touche pas au jeu, mais Kefir peut bannir pour un overlay jugé trop avantageux. Le risque paraît faible, pas nul.</p>
       <p class="usee"><button type="button" class="lien" @click=${async () => { const r = await commander('importer'); if (r) annoncer(r.message); }}>Reprendre une sauvegarde</button></p></section></main></div>`;
 }

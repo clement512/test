@@ -1,7 +1,7 @@
 {
   "name": "perpete",
   "productName": "Perpète",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Overlay non officiel pour ROB RUN : plan d'achats, minuteurs, butin et peine de prison.",
   "private": true,
   "type": "module",

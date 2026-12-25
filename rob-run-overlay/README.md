@@ -29,13 +29,17 @@ Dans ROB RUN, tout ce que tu possèdes au raid fédéral devient ta peine : 500 
 | F9 | Entrée ou sortie de la ville |
 | F10 | Chercher un objet |
 
-Elles se changent dans les réglages. Règle le jeu en « fenêtré sans bordure » : le plein écran exclusif cache toutes les autres fenêtres.
+Le jeu ne reçoit plus ces touches tant que Perpète est ouvert. Elles se changent dans les réglages.
+
+Règle le jeu en « fenêtré sans bordure » : le plein écran exclusif cache toutes les autres fenêtres.
 
 ## Et les règles du jeu ?
 
 Perpète est une fenêtre ordinaire posée devant le jeu. Il ne lit ni sa mémoire, ni l’écran, ni le réseau, n’appuie sur aucune touche et ne se connecte pas à internet : tu saisis tout toi-même.
 
-Kefir, l’éditeur, interdit malgré tout les [overlays qui donnent un avantage que le jeu ne prévoit pas](https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1408-can-i-use-crosshair-x/) et ne publie pas de liste d’overlays autorisés. Le risque est faible, mais pas nul.
+Kefir, l’éditeur, [peut malgré tout bannir](https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1408-can-i-use-crosshair-x/) pour un overlay qui donne un avantage que le jeu ne prévoit pas, et ne publie pas de liste d’overlays autorisés. Le risque paraît faible, mais pas nul.
+
+Avec deux écrans, tu peux tout afficher sur le second : plus rien ne se superpose au jeu. Dans les réglages, choisis cet écran et coche « Garder le panneau ouvert sur un deuxième écran ».
 
 ## Le fabriquer
 
