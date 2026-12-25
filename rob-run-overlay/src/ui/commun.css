@@ -1,0 +1,37 @@
+/* Le mur d'une cellule : peinture administrative en deux tons, bâtons gravés à la craie. */
+@font-face { font-family: Barlow; font-weight: 400; src: url(polices/barlow-400.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 500; src: url(polices/barlow-500.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; src: url(polices/barlow-600.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(polices/barlow-700.woff2) format('woff2'); }
+
+:root {
+  color-scheme: dark;
+  --mur: #1E2B27;
+  --soubassement: #2A3B35;
+  --creux: #18221F;
+  --lisere: #4A6157;
+  --craie: #F1F0E4;
+  --craie-usee: #A9B8AE;
+  --combinaison: #FF9A3C;
+  --danger: #FF8074;
+  --pret: #8FE3B0;
+  --police: Barlow, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  color: var(--craie);
+  font: 400 1rem/1.35 var(--police);
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+.batons { display: block; width: 100%; height: auto; overflow: visible; }
+.batons .grave { fill: var(--craie); }
+.batons .vierge { fill: var(--craie); opacity: .13; }
+.batons .dette { fill: var(--combinaison); }

@@ -1,0 +1,41 @@
+/* Tout est en rem : la taille choisie dans les réglages agrandit l'ensemble d'un coup. */
+html, body { background: transparent; overflow: hidden; }
+#hud { width: 18.75rem; }
+
+.plaque {
+  --fond: 92%;
+  overflow: hidden;
+  border-radius: .3rem;
+  background: color-mix(in srgb, var(--mur) var(--fond), transparent);
+}
+.bas { background: color-mix(in srgb, var(--soubassement) var(--fond), transparent); border-top: .125rem solid var(--lisere); }
+.bloc { padding: .5rem .75rem .5625rem; }
+
+.ligne { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.ligne > :last-child { text-align: right; white-space: nowrap; }
+.usee { color: var(--craie-usee); font-size: .8125rem; }
+
+.ans { margin-top: .4375rem; font-size: 1.125rem; font-weight: 700; line-height: 1.15; }
+
+.faire { color: var(--combinaison); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.niveau-3 { background: var(--danger); color: var(--mur); }
+.niveau-3 .faire, .niveau-3 .usee { color: inherit; }
+.niveau-3 .faire { font-weight: 700; }
+
+.suivi { display: grid; gap: .1875rem; }
+.suivi strong { font-weight: 600; }
+.nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pret { color: var(--pret); font-weight: 600; }
+.horloge { font-size: 1.0625rem; font-weight: 700; }
+.jauge { height: .1875rem; margin: .1875rem 0 .25rem; background: rgb(241 240 228 / 16%); }
+.jauge i { display: block; height: 100%; width: var(--part); background: var(--craie); }
+.jauge.chaud i { background: var(--combinaison); }
+
+.deplacer { cursor: move; -webkit-app-region: drag; outline: .125rem dashed var(--combinaison); outline-offset: -.125rem; }
+.consigne { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; background: var(--combinaison); color: var(--mur); font-weight: 600; }
+.consigne button { -webkit-app-region: no-drag; border: 0; border-radius: .1875rem; padding: .25rem .625rem; background: var(--mur); color: var(--craie); font: 600 .9375rem var(--police); cursor: pointer; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .niveau-3 { animation: alerte .5s steps(2, jump-none) 4; }
+}
+@keyframes alerte { from { background: var(--combinaison); } to { background: var(--danger); } }

@@ -1,0 +1,37 @@
+﻿PERPÈTE, overlay pour ROB RUN (outil de fan, sans lien avec Kefir)
+
+POUR COMMENCER
+1. Garde tout le dossier ensemble : Perpete.exe a besoin des fichiers à côté de lui.
+2. Double-clique sur Perpete.exe.
+   Windows peut afficher « Windows a protégé votre ordinateur », car le programme
+   n'est pas signé. Clique sur « Informations complémentaires », puis « Exécuter
+   quand même ».
+3. Dans ROB RUN, choisis l'affichage « fenêtré sans bordure ». En plein écran
+   exclusif, le jeu cache toutes les autres fenêtres.
+
+LES TOUCHES
+F6   afficher ou masquer l'overlay
+F7   braquage fini, passer au bâtiment suivant
+F8   ouvrir ou fermer le panneau
+F9   entrée ou sortie de la ville (lance les 40 minutes)
+F10  chercher le prix d'un objet
+Elles se changent dans Réglages.
+
+EN CAS DE SOUCI
+L'overlay ne se voit pas : vérifie le réglage « fenêtré sans bordure » du jeu.
+Une touche ne répond pas : un autre logiciel l'utilise déjà. Ouvre le panneau
+avec l'icône près de l'horloge et change la touche dans Réglages.
+Le jeu ne réagit plus après la fermeture du panneau : clique une fois dedans.
+
+QUITTER
+Clic droit sur l'icône près de l'horloge, puis « Quitter Perpète ».
+
+DÉSINSTALLER
+Supprime ce dossier. Ta partie est enregistrée dans %APPDATA%\Perpete : supprime
+ce dossier aussi si tu n'en veux plus.
+
+RÈGLES DU JEU
+Perpète ne lit ni la mémoire, ni l'écran, ni le réseau du jeu et n'appuie sur
+aucune touche. Kefir interdit toutefois les overlays qui donnent un avantage que
+le jeu ne prévoit pas, et ne publie pas de liste d'overlays autorisés. Le risque
+est faible, mais pas nul.
