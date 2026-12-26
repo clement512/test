@@ -38,7 +38,7 @@ import kotlin.math.hypot
  * Si le joueur l'autorise, [Oeil] regarde le jeu et remplit tout seul ce que l'on demandait à la main.
  */
 class OverlayService : Service(), Oeil.Sorties {
-    private enum class Vue { BULLE, LISTE, DETAIL, DIRECT, COMBAT }
+    private enum class Vue { BULLE, LISTE, DETAIL, ARMEE, DIRECT, COMBAT }
 
     private lateinit var wm: WindowManager
     private lateinit var memoire: Memoire
@@ -65,6 +65,16 @@ class OverlayService : Service(), Oeil.Sorties {
     private var carte: Carte? = null
     private var attaque: Attaque? = null
     private var marques: View? = null
+    private var vueCombat = Recalage(1f, 0f, 0f) // où est passé le village depuis le repérage
+
+    private lateinit var stratege: Stratege
+    private var lue = emptyList<Carton>() // armée lue dans la barre du jeu
+    private var armee = emptyList<Carton>() // la même, avec les corrections du joueur
+    private var plans = emptyList<Strategie>()
+    private var numero = 0
+    private var hauteur = 720
+    private var catalogue = false // le joueur suit une armée de la liste au lieu de la sienne
+    private val plan get() = if (catalogue) null else plans.getOrNull(numero)
     private var manuelle = false // analyse demandée par le joueur, par exemple sur une carte de guerre
     private var refuse = false // carte fermée par le joueur pour ce village
     private var alerte = false
@@ -77,7 +87,7 @@ class OverlayService : Service(), Oeil.Sorties {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WindowManager::class.java)
-        memoire = Memoire(this); moteur = Memoire.moteur(this); village = memoire.village
+        memoire = Memoire(this); moteur = Memoire.moteur(this); stratege = Stratege(moteur); village = memoire.village
         posBulle = 0 to dp(90)
         notifier()
         actif = true
@@ -151,10 +161,10 @@ class OverlayService : Service(), Oeil.Sorties {
 
     override fun lu(a: Affichage) {
         if (suivi.avancer(a)) when (suivi.phase) {
-            Phase.REPERAGE -> { carte = null; attaque = null; refuse = false; manuelle = false; if (vue == Vue.COMBAT) { etape = 0; montrer(vue) }; analyser() }
+            Phase.REPERAGE -> { carte = null; attaque = null; plans = emptyList(); numero = 0; catalogue = false; refuse = false; manuelle = false; if (vue == Vue.COMBAT) { etape = 0; montrer(vue) }; analyser() }
             Phase.COMBAT -> {
-                effacer(); alerte = false; daDebout = carte?.nombre(Batiment.DA); derniereAnalyse = SystemClock.elapsedRealtime()
-                if (choix != null && (vue == Vue.BULLE && !refuse || vue == Vue.DIRECT)) guider() else if (vue == Vue.DIRECT) montrer(Vue.BULLE)
+                effacer(); vueCombat = Recalage(1f, 0f, 0f); alerte = false; daDebout = carte?.nombre(Batiment.DA); derniereAnalyse = SystemClock.elapsedRealtime()
+                if ((choix != null || plan != null) && (vue == Vue.BULLE && !refuse || vue == Vue.DIRECT)) guider() else if (vue == Vue.DIRECT) montrer(Vue.BULLE)
             }
             Phase.AUCUNE -> { effacer(); oeil?.oublier(); fin = 0; if (vue == Vue.DIRECT || vue == Vue.COMBAT) montrer(Vue.BULLE) }
         }
@@ -167,10 +177,16 @@ class OverlayService : Service(), Oeil.Sorties {
         afficherEtat()
     }
 
-    private fun analyser() { oeil?.analyser() }
+    private fun analyser() { oeil?.analyser(suivi.phase != Phase.COMBAT) }
 
-    override fun analyse(carte: Carte?) {
-        if (suivi.phase == Phase.COMBAT) { carte?.let { daDebout = it.nombre(Batiment.DA) }; afficherEtat(); return }
+    override fun analyse(carte: Carte?, armee: List<Carton>?, hauteur: Int) {
+        if (suivi.phase == Phase.COMBAT) {
+            carte?.let { daDebout = it.nombre(Batiment.DA) }; afficherEtat()
+            // Le joueur a pu déplacer la vue : on retrouve le village avant de redessiner l'étape.
+            val q = carte?.let { this.carte?.recaler(it.reperes) }
+            if (q == null) effacer() else if (marques == null || !q.proche(vueCombat)) { vueCombat = q; marquer() }
+            return surveiller()
+        }
         if (suivi.phase == Phase.AUCUNE && !manuelle) return
         if (carte == null) {
             if (manuelle) { manuelle = false; Toast.makeText(this, "Je ne vois pas de village entier. Dézoome au maximum et réessaie.", Toast.LENGTH_LONG).show() }
@@ -179,16 +195,34 @@ class OverlayService : Service(), Oeil.Sorties {
         }
         this.carte = carte
         contexte = contexte.copy(base = contexte.base.filter { it == "compacte" || it == "etalee" }.toSet() + carte.base)
-        attaque = carte.attaque(armeeDirecte().plan.aerien)
-        if (refuse || vue == Vue.LISTE || vue == Vue.DETAIL) return
+        this.hauteur = hauteur; vueCombat = Recalage(1f, 0f, 0f)
+        armee?.let(::recevoir)
+        planifier()
+        if (refuse || vue == Vue.LISTE || vue == Vue.DETAIL || vue == Vue.ARMEE) return
         marquer()
         if (vue == Vue.BULLE || vue == Vue.DIRECT) montrer(Vue.DIRECT) else montrer(vue)
-        // Deux images plus tard, tout est à l'écran, même sur un téléphone lent.
-        fenetre?.let { f -> f.postOnAnimation { f.postOnAnimation { oeil?.posee() } } }
+        surveiller()
+    }
+
+    // Deux images plus tard, tout est à l'écran, même sur un téléphone lent.
+    private fun surveiller() { fenetre?.let { f -> f.postOnAnimation { f.postOnAnimation { oeil?.posee() } } } }
+
+    /** Garde les corrections du joueur tant que la barre montre la même armée. */
+    private fun recevoir(l: List<Carton>) {
+        val n = l.regrouper()
+        if (n.isEmpty() || n == lue) return
+        lue = n; armee = n
+    }
+
+    private fun planifier() {
+        val c = carte ?: return
+        plans = stratege.proposer(c, armee, memoire.hdv.coerceAtLeast(1), village); numero = numero.coerceIn(0, plans.lastIndex.coerceAtLeast(0))
+        attaque = c.attaque(if (armee.isEmpty()) armeeDirecte().plan.aerien else stratege.aerien(armee))
     }
 
     override fun bouge() {
         effacer()
+        if (suivi.phase == Phase.COMBAT) { derniereAnalyse = SystemClock.elapsedRealtime(); return analyser() }
         if (suivi.phase != Phase.REPERAGE) return
         // La carte cacherait des bâtiments à la nouvelle analyse : elle se replie en attendant.
         if (vue == Vue.DIRECT) montrer(Vue.BULLE)
@@ -204,6 +238,8 @@ class OverlayService : Service(), Oeil.Sorties {
     private fun marquer() {
         effacer()
         val c = carte ?: return; val a = attaque ?: return
+        // Pendant le combat, seul un plan tracé pour ce village a des repères à montrer.
+        if (vue == Vue.COMBAT && plan == null || suivi.phase == Phase.COMBAT && vue != Vue.COMBAT) return
         val (l, h) = if (Build.VERSION.SDK_INT >= 30) wm.maximumWindowMetrics.bounds.let { it.width() to it.height() }
             else android.graphics.Point().also { @Suppress("DEPRECATION") wm.defaultDisplay.getRealSize(it) }.let { it.x to it.y }
         val p = LayoutParams(l, h, LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -213,12 +249,12 @@ class OverlayService : Service(), Oeil.Sorties {
         p.alpha = if (Build.VERSION.SDK_INT >= 31) getSystemService(InputManager::class.java).maximumObscuringOpacityForTouch - .01f else .8f
         if (Build.VERSION.SDK_INT >= 30) { p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; p.fitInsetsTypes = 0 }
         else if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-        marques = Marques(this, c, a).also { wm.addView(it, p) }
+        marques = Marques(this, c, a, plan, if (vue == Vue.COMBAT) etape else null, vueCombat).also { wm.addView(it, p) }
     }
 
     private fun effacer() { marques?.let { wm.removeView(it) }; marques = null }
 
-    private fun guider() { etape = 0; montrer(Vue.COMBAT); if (memoire.voix) parler() }
+    private fun guider() { etape = 0; montrer(Vue.COMBAT); marquer(); surveiller(); if (memoire.voix) parler() }
 
     /** Ligne d'état du guide : ce que l'œil voit en ce moment. */
     private fun afficherEtat() {
@@ -230,6 +266,7 @@ class OverlayService : Service(), Oeil.Sorties {
                 daDebout?.let { add(if (it == 0) "aucune déf. aérienne visible" else "$it déf. aérienne${if (it > 1) "s visibles" else " visible"}") }
                 if (suivi.secondes <= 40 && suivi.restes.sum() > 0) add("il te reste " + suivi.restes.joinToString(", ") { "x$it" })
             }.joinToString(" · ")
+            plan != null -> "Plan ${numero + 1} : par ${plan!!.cote}"
             attaque != null -> "Attaque par ${attaque!!.cote.nom}"
             else -> "En attente d'un village"
         }
@@ -239,29 +276,49 @@ class OverlayService : Service(), Oeil.Sorties {
 
     /** Carte affichée dès qu'un village est repéré. */
     private fun direct(p: LayoutParams): View {
+        plan?.let { return strategie(it, p) }
         val at = attaque ?: return View(this); val c = carte ?: return View(this); val a = armeeDirecte()
         val titre = texte("Attaque par ${at.cote.nom}", 17f, OR, titre = true).apply { minHeight = dp(40); gravity = Gravity.CENTER_VERTICAL }
         deplacable(titre, p, { x, y -> posCarte = x to y }, null)
         return colonne(titre, texte(at.raison, 14f, TEXTE_JEU),
             texte("Vu : ${c.resume}.", 13f, DISCRET).plein(3),
-            texte((if (choix != null) "Ton armée : " else "Armée conseillée : ") + a.plan.nom, 13f, DISCRET).plein(3),
+            texte("Je n'ai pas reconnu ton armée dans la barre du jeu.", 13f, DISCRET).plein(3),
+            texte((if (choix != null) "Armée choisie : " else "Armée conseillée : ") + a.plan.nom, 13f, DISCRET).plein(3),
             ligne(
-                bouton("Guide", true) { choix = a; effacer(); guider() }.marges(poids = 1f),
-                bouton("Armées") { montrer(Vue.LISTE) }.marges(g = 6),
+                bouton("Guide", true) { choix = a; catalogue = true; effacer(); guider() }.marges(poids = 1f),
+                bouton("Mon armée") { montrer(Vue.ARMEE) }.marges(g = 6),
                 bouton("✕") { refuse = true; effacer(); montrer(Vue.BULLE) }.apply { contentDescription = "Fermer" }.marges(g = 6),
             ).plein(8),
         ).apply { background = forme(FOND and 0x00FFFFFF or (0xE6 shl 24), 14); setPadding(dp(12), dp(6), dp(12), dp(10)) }
     }
+
+    /** Un des plans construits avec l'armée du joueur pour le village à l'écran. */
+    private fun strategie(s: Strategie, p: LayoutParams): View {
+        val titre = texte("${numero + 1}/${plans.size}  ${s.nom}", 17f, OR, titre = true).apply { minHeight = dp(40); gravity = Gravity.CENTER_VERTICAL }
+        deplacable(titre, p, { x, y -> posCarte = x to y }, null)
+        return colonne(titre, texte("Attaque par ${s.cote}. ${s.raison}", 14f, TEXTE_JEU),
+            texte("Ton armée : " + armee.joinToString(", ") { decrire(it) } + ".", 13f, DISCRET).apply { maxLines = 4; ellipsize = android.text.TextUtils.TruncateAt.END }.plein(3),
+            ligne(
+                bouton("Guide", true) { guider() }.marges(poids = 1f),
+                bouton("Autre") { numero = (numero + 1) % plans.size; marquer(); montrer(Vue.DIRECT); surveiller() }.apply { contentDescription = "Voir un autre plan"; visibility = if (plans.size > 1) View.VISIBLE else View.GONE }.marges(g = 6),
+                bouton("Armée") { montrer(Vue.ARMEE) }.apply { contentDescription = "Corriger mon armée" }.marges(g = 6),
+                bouton("✕") { refuse = true; effacer(); montrer(Vue.BULLE) }.apply { contentDescription = "Fermer" }.marges(g = 6),
+            ).plein(8),
+        ).apply { background = forme(FOND and 0x00FFFFFF or (0xE6 shl 24), 14); setPadding(dp(12), dp(6), dp(12), dp(10)) }
+    }
+
+    private fun decrire(c: Carton) = if (c.id >= Barre.HEROS || c.id in Barre.SIEGES) moteur.nom(c.id) else "${c.n ?: "?"} ${moteur.nom(c.id)}"
 
     // ---- Fenêtres
 
     private fun ecran(): Pair<Int, Int> = resources.displayMetrics.let { it.widthPixels to it.heightPixels }
 
     private fun montrer(v: Vue) {
-        fenetre?.let { f -> (f.findViewWithTag<ScrollView>("defile"))?.let { if (vue == Vue.LISTE) defilement = it.scrollY }; wm.removeView(f) }
+        fenetre?.let { f -> (f.findViewWithTag<ScrollView>("defile"))?.let { if (vue == Vue.LISTE || vue == Vue.ARMEE) defilement = it.scrollY }; wm.removeView(f) }
         fenetre = null; chrono = null; etat = null
         // On ne lit pas le jeu à travers un panneau, et les repères gêneraient la lecture du panneau.
-        val panneau = v == Vue.LISTE || v == Vue.DETAIL
+        val panneau = v == Vue.LISTE || v == Vue.DETAIL || v == Vue.ARMEE
+        if (v == Vue.ARMEE && vue != Vue.ARMEE) defilement = 0
         oeil?.pause = panneau; if (panneau) effacer()
         if (vue == Vue.COMBAT && v != Vue.COMBAT) tts?.stop()
         vue = v
@@ -273,6 +330,7 @@ class OverlayService : Service(), Oeil.Sorties {
             Vue.BULLE -> bulle(p)
             Vue.LISTE -> panneau(::liste)
             Vue.DETAIL -> panneau(::detail)
+            Vue.ARMEE -> panneau(::monArmee)
             Vue.DIRECT -> direct(p)
             Vue.COMBAT -> combat(p)
         }
@@ -324,7 +382,7 @@ class OverlayService : Service(), Oeil.Sorties {
         background = forme(OR, 28); setPadding(dp(14), dp(14), dp(14), dp(14)); elevation = dp(6).toFloat()
         contentDescription = "Ouvrir les conseils d'attaque"
         minimumWidth = dp(56); minimumHeight = dp(56)
-        deplacable(this, p, { x, y -> posBulle = x to y }) { refuse = false; montrer(if (fin > 0 && choix != null) Vue.COMBAT else if (suivi.phase == Phase.REPERAGE && attaque != null) { marquer(); Vue.DIRECT } else if (choix != null) Vue.DETAIL else Vue.LISTE) }
+        deplacable(this, p, { x, y -> posBulle = x to y }) { refuse = false; if (fin > 0 && (choix != null || plan != null)) { montrer(Vue.COMBAT); marquer() } else montrer(if (suivi.phase == Phase.REPERAGE && attaque != null) { marquer(); Vue.DIRECT } else if (choix != null) Vue.DETAIL else Vue.LISTE) }
     }
 
     private fun panneau(remplir: (LinearLayout, LinearLayout) -> Unit): View {
@@ -332,10 +390,44 @@ class OverlayService : Service(), Oeil.Sorties {
         val corps = colonne().apply { setPadding(dp(14), 0, dp(14), dp(20)) }
         remplir(entete, corps)
         val s = ScrollView(this).apply { tag = "defile"; addView(corps) }
-        if (vue == Vue.LISTE && defilement > 0) s.post { s.scrollTo(0, defilement) }
+        if ((vue == Vue.LISTE || vue == Vue.ARMEE) && defilement > 0) s.post { s.scrollTo(0, defilement) }
         return colonne(entete, s).apply {
             setBackgroundColor(FOND)
             s.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+    }
+
+    private fun relire() { carte = null; attaque = null; plans = emptyList(); numero = 0; catalogue = false; refuse = false; manuelle = suivi.phase == Phase.AUCUNE; montrer(Vue.BULLE); analyser() }
+
+    // ---- Mon armée : ce qui a été lu, que le joueur peut corriger
+
+    private fun monArmee(entete: LinearLayout, corps: LinearLayout) {
+        entete.addView(texte("Mon armée", 20f, OR, titre = true).marges(poids = 1f))
+        entete.addView(bouton("Terminé") {
+            catalogue = false; planifier()
+            if (carte != null && suivi.phase != Phase.COMBAT) { marquer(); montrer(Vue.DIRECT); surveiller() } else montrer(Vue.BULLE)
+        })
+        corps.addView(texte(if (armee.isEmpty()) "Rien de reconnu dans la barre du jeu. Ajoute tes troupes ci-dessous." else "Lue dans la barre du jeu. Corrige si besoin, les plans s'adaptent.", 14f, DISCRET))
+        fun changer(l: List<Carton>) { armee = l; montrer(Vue.ARMEE) }
+        for (c in armee) {
+            val unique = c.id >= Barre.HEROS || c.id in Barre.SIEGES; val nom = moteur.nom(c.id)
+            fun mettre(n: Int) = changer(if (n < 1) armee - c else armee.map { if (it.id == c.id) it.copy(n = n) else it })
+            corps.addView(ligne(
+                texte(nom, 15f).marges(poids = 1f),
+                bouton("−") { mettre((c.n ?: 1) - 1) }.apply { contentDescription = "Retirer $nom" },
+                texte(if (unique) "1" else "${c.n ?: "?"}", 16f, OR, titre = true).apply { gravity = Gravity.CENTER; minWidth = dp(40) },
+                bouton("+") { mettre((c.n ?: 0) + 1) }.apply { contentDescription = "Ajouter $nom"; visibility = if (unique) View.INVISIBLE else View.VISIBLE },
+            ).plein(6))
+        }
+        if (oeil != null) corps.addView(bouton("Relire la barre du jeu") { lue = emptyList(); armee = emptyList(); relire() }.plein(14))
+        val ids = moteur.unites.keys.filter { it < 30_000_000 && armee.none { c -> c.id == it } }
+        for ((titre, l) in listOf("Troupes" to ids.filter { it < 26_000_000 && it !in Barre.SIEGES }, "Sorts" to ids.filter { it in 26_000_000 until Barre.HEROS },
+            "Héros" to ids.filter { it >= Barre.HEROS }, "Engins de siège" to ids.filter { it in Barre.SIEGES })) {
+            if (l.isEmpty()) continue
+            corps.addView(texte("Ajouter : ${titre.lowercase()}", 16f, titre = true).plein(18))
+            val f = Flux(this)
+            for (id in l.sortedBy { moteur.nom(it) }) f.addView(pastille(moteur.nom(id), false) { changer(armee + Carton(id, 1)) })
+            corps.addView(f.plein(6))
         }
     }
 
@@ -348,7 +440,7 @@ class OverlayService : Service(), Oeil.Sorties {
 
         if (oeil != null) corps.addView(bouton("Analyser le village à l'écran") {
             // Le panneau se ferme d'abord, pour ne pas cacher le village.
-            carte = null; attaque = null; refuse = false; manuelle = suivi.phase == Phase.AUCUNE; montrer(Vue.BULLE); analyser()
+            relire()
         }.plein())
         else corps.addView(bouton("Voir le jeu en direct") {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("voir", true)); montrer(Vue.BULLE)
@@ -421,7 +513,7 @@ class OverlayService : Service(), Oeil.Sorties {
         corps.addView(texte(a.plan.nom, 22f, OR, titre = true))
         corps.addView(texte(a.plan.quand, 14f, DISCRET).plein(2))
         if (c.manques.isNotEmpty()) corps.addView(texte("Il te manque : ${c.manques.joinToString()}", 14f, ROUGE).plein(6))
-        corps.addView(bouton("Attaquer avec le guide", fort = true) { if (suivi.phase != Phase.COMBAT) fin = 0; guider() }.plein(12))
+        corps.addView(bouton("Attaquer avec le guide", fort = true) { if (suivi.phase != Phase.COMBAT) fin = 0; catalogue = true; guider() }.plein(12))
         corps.addView(bouton("Copier l'armée dans le jeu") { copier(a, true) }.plein(8))
 
         fun titre(t: String) = corps.addView(texte(t, 16f, titre = true).plein(18))
@@ -477,8 +569,7 @@ class OverlayService : Service(), Oeil.Sorties {
     // ---- Carte de combat : une étape à la fois, petite et déplaçable
 
     private fun combat(p: LayoutParams): View {
-        val a = choix ?: return View(this)
-        val etapes = moteur.etapes(a, village?.takeIf { it.hdv == a.hdv })
+        val etapes = etapes(); if (etapes.isEmpty()) return View(this)
         etape = etape.coerceIn(0, etapes.lastIndex)
         val (t, x) = etapes[etape]
         val temps = texte("", 16f, OR, titre = true).apply {
@@ -505,9 +596,17 @@ class OverlayService : Service(), Oeil.Sorties {
         }
     }
 
-    private fun aller(d: Int) { etape += d; montrer(Vue.COMBAT); if (memoire.voix) parler() }
+    /** Étapes du plan tracé sur ce village, sinon celles de l'armée choisie dans la liste. */
+    private fun etapes(): List<Pair<String, String>> = plan?.etapes?.map { it.titre to it.texte }
+        ?: choix?.let { a -> moteur.etapes(a, village?.takeIf { it.hdv == a.hdv }) }.orEmpty()
 
-    private fun terminer() { fin = 0; montrer(Vue.DETAIL) }
+    private fun aller(d: Int) { etape += d; val la = marques != null; montrer(Vue.COMBAT); if (la) { marquer(); surveiller() }; if (memoire.voix) parler() }
+
+    private fun terminer() {
+        fin = 0; effacer()
+        if (plan == null) return montrer(if (choix != null) Vue.DETAIL else Vue.BULLE)
+        if (suivi.phase == Phase.REPERAGE) { montrer(Vue.DIRECT); marquer(); surveiller() } else montrer(Vue.BULLE)
+    }
 
     private fun tic() {
         main.removeCallbacks(rappel)
@@ -522,8 +621,7 @@ class OverlayService : Service(), Oeil.Sorties {
     private val rappel = Runnable { tic() }
 
     private fun parler() {
-        val a = choix ?: return
-        moteur.etapes(a, village?.takeIf { it.hdv == a.hdv }).getOrNull(etape)?.let { (t, x) -> dire("$t. $x") }
+        etapes().getOrNull(etape)?.let { (t, x) -> dire("$t. $x") }
     }
 
     private fun dire(s: String) {

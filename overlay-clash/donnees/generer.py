@@ -110,6 +110,9 @@ for k, p in P.items():
 for _, x in {**H, **{e: E[e] for e in E}}.items():
     garder(x)
     if "hero" in x: unites[x["_id"]]["r"] = 1 if x["rarity"] == "Epic" else 0; unites[x["_id"]]["h"] = H[x["hero"]]["_id"]
+# Unités que la lecture de la barre d'armée sait reconnaître, même si aucune armée conseillée ne les emploie.
+for i in (27, 76, 81, 83, 92, 98): garder(T[i])
+for i in (16, 109): garder(S[i])
 if erreurs: sys.exit("\n".join(erreurs))
 
 da = next(b for b in d["buildings"] if b["name"] == "Air Defense")

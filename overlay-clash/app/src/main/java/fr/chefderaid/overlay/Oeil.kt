@@ -24,8 +24,8 @@ import kotlin.math.roundToInt
 class Oeil(private val c: Context, private val projection: MediaProjection, private val sorties: Sorties) {
     interface Sorties {
         fun lu(a: Affichage)
-        /** [carte] est null si aucun village entier n'est visible. */
-        fun analyse(carte: Carte?)
+        /** [carte] est null si aucun village entier n'est visible. [armee] est null si la barre n'a pas été lue. */
+        fun analyse(carte: Carte?, armee: List<Carton>?, hauteur: Int)
         /** La carte a été déplacée, zoomée ou quittée depuis la dernière analyse. */
         fun bouge()
         fun ferme()
@@ -36,6 +36,8 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
     private val h = Handler(fil.looper)
     private val lecture = Lecture(c.assets.open("chiffres.txt").bufferedReader().use { it.readText() })
     private var detecteur: Detecteur? = null
+    private var barre: Barre? = null
+    private var avecBarre = false
     private var lecteur: ImageReader? = null
     private var ecran: VirtualDisplay? = null
     private var trame: Trame? = null
@@ -85,8 +87,8 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
         ancien?.close()
     }
 
-    /** Demande une analyse du village dès que l'image est stable. */
-    fun analyser() { h.post { demande = true; suivante = null; empreinte = null } }
+    /** Demande une analyse du village dès que l'image est stable, avec la barre d'armée si [armee]. */
+    fun analyser(armee: Boolean) { h.post { demande = true; avecBarre = armee; suivante = null; empreinte = null } }
     /** La carte et les repères sont dessinés : on peut surveiller les mouvements du village. */
     fun posee() { h.post { posee = true } }
     fun oublier() { h.post { demande = false; empreinte = null } }
@@ -120,8 +122,9 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
             demande = false
             val d = detecteur ?: Detecteur(c.assets.open("village.onnx").use { it.readBytes() }).also { detecteur = it }
             val carte = Carte.de(d.voir(t))
+            val armee = if (avecBarre && carte != null) (barre ?: Barre(c.assets.open("barre.bin").use { it.readBytes() }).also { barre = it }).lire(t, lecture.nombresBarre(t)) else null
             empreinte = n; ageEmpreinte = 0; posee = false
-            main.post { if (!fini) sorties.analyse(carte) }
+            main.post { if (!fini) sorties.analyse(carte, armee, t.h) }
         }
     }
 

@@ -1,6 +1,6 @@
 # Chef de Raid
 
-Overlay Android (Kotlin) pour Clash of Clans : une bulle au-dessus du jeu qui classe les armées selon l'hôtel de ville et les niveaux du joueur, regarde le village adverse à l'écran, montre par où attaquer, puis suit l'attaque étape par étape.
+Overlay Android (Kotlin) pour Clash of Clans : une bulle au-dessus du jeu qui classe les armées selon l'hôtel de ville et les niveaux du joueur, regarde le village adverse et l'armée du joueur à l'écran, dessine jusqu'à trois plans d'attaque sur ce village avec cette armée, puis suit l'attaque étape par étape.
 
 L'appli n'automatise rien, ne touche pas au jeu et n'a pas la permission internet. Les images de l'écran restent en mémoire le temps d'être lues.
 
@@ -18,9 +18,12 @@ La signature vient de `signature.properties` (non versionné, voir `app/build.gr
 2. `Lecture.kt` : lit le chrono, les dégâts et les troupes restantes par comparaison avec les chiffres du jeu (`chiffres.txt`).
 3. `Suivi.kt` : en déduit repérage, combat ou rien.
 4. `Detecteur.kt` : repère les bâtiments avec `village.onnx` (ONNX Runtime, sur le téléphone).
-5. `Carte.kt` : juge si l'HDV et les défenses aériennes sont au bord ou au centre, et choisit le meilleur des quatre côtés. C'est une règle simple, pas une simulation du combat.
+5. `Carte.kt` : juge si l'HDV et les défenses aériennes sont au bord ou au centre, et retrouve le village après un déplacement ou un zoom pendant le combat.
+6. `Barre.kt` : reconnaît troupes, sorts, héros et engins de siège dans la barre du bas, en comparant chaque carte aux portraits réduits à 16 x 16 (`barre.bin`), et leur associe le nombre « xN » lu à côté.
+7. `Strategie.kt` : construit jusqu'à trois plans qui partent d'endroits différents (défenses aériennes, HDV, grosses défenses, ou côté calme au sol) en répartissant toute l'armée entre les étapes. Ce sont des règles d'usage, pas une simulation du combat.
+8. `Marques.kt` : dessine le plan ou l'étape en cours sur le village.
 
-Essayer sur des captures : convertir en `.ppm` de 1280 px de large, puis `CAPTURES=/dossier ./gradlew testReleaseUnitTest --tests '*CapturesTest' -i`.
+Essayer sur des captures : convertir en `.ppm` de 1280 px de large, puis `CAPTURES=/dossier ./gradlew testReleaseUnitTest --tests '*CapturesTest' -i`. Avec `--tests '*BarreTest'`, `CAPTURES` affiche l'armée lue et `PLANS=/dossier` les plans proposés.
 
 ### Refaire le modèle
 
@@ -44,6 +47,18 @@ Précision au seuil 0,35, sur des images jamais vues à l'entraînement (trouvé
 
 Les villages récents sont peu nombreux, et les HDV 18 et 19 n'ont pas été mesurés à part.
 
+### Refaire les portraits de la barre
+
+`vision/barre.py barre.bin` lit `dl/ico/<identifiant>.png` (portraits du wiki Clash of Clans, noms dans `noms.py` ; ils appartiennent à Supercell). `vision/essai_barre.py` fabrique des barres d'essai dans `syn/`, à mesurer avec `BARRES=/dossier`.
+
+| Barres | Résultat |
+|---|---|
+| 10 repérages réels, oct. 2026 (une seule armée, 9 cartes) | 90/90 cartes et tous les nombres |
+| 13 captures 16:9 réelles (HDV 13) | cartes présentes nommées, sans carte inventée ; engin de siège non vérifié |
+| 36 barres fabriquées, 88 unités, écrans 16:9 à 20:9 | 321/324, aucune carte inventée |
+
+Les barres fabriquées utilisent les mêmes portraits que les modèles : elles vérifient l'échelle et les confusions, pas les différences avec le jeu. Les apparences de héros et les cartes grisées en combat ne sont pas couvertes.
+
 ## Mettre à jour les armées
 
 - `donnees/plans.py` : stratégies et étapes.
@@ -60,6 +75,7 @@ Compositions de décembre 2026 (HDV 19 inclus). Les scores sont une estimation, 
 
 - Le direct a été essayé dans un émulateur avec de vraies captures du jeu, pas dans le jeu lui-même.
 - Supercell n'a pas approuvé cette appli. Ses règles interdisent les logiciels tiers qui modifient le jeu ou y interfèrent ; la lecture passive de l'écran n'y est pas citée, donc un risque pour le compte ne peut pas être exclu.
+- Une carte cachée (barre à faire défiler) ou un héros avec une apparence spéciale peut manquer : le joueur corrige dans « Armée ».
 - Une fenêtre de l'appli posée sur le village cache les bâtiments dessous si tout l'écran est partagé.
 - Les liens « Copier l'armée » et l'import ont été écrits d'après les formats connus, sans essai dans le jeu réel.
 - Projet non affilié à Supercell, ni approuvé ni sponsorisé par Supercell.

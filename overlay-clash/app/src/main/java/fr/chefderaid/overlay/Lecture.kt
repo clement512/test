@@ -41,7 +41,10 @@ class Lecture(modeles: String) {
     }
 
     /** Nombres « x15 » encore blancs dans la barre d'armée. */
-    fun restes(t: Trame): List<Int> = lignes(t, 0f, .78f, 1f, .97f).flatMap { li ->
+    fun restes(t: Trame): List<Int> = nombresBarre(t).map { it.second }
+
+    /** Les mêmes, avec leur position horizontale. */
+    fun nombresBarre(t: Trame): List<Pair<Int, Int>> = lignes(t, 0f, .78f, 1f, .97f).flatMap { li ->
         buildList {
             var i = 0
             while (i < li.size) {
@@ -53,7 +56,7 @@ class Lecture(modeles: String) {
                 i++
             }
         }
-    }.sortedBy { it.first }.map { it.second }.filter { it > 0 }
+    }.sortedBy { it.first }.filter { it.second > 0 }
 
     private fun nombres(li: List<Tache>): List<Int> {
         val r = ArrayList<Int>(); var s = ""
