@@ -18,6 +18,18 @@ F10  chercher le prix d'un objet
 Le jeu ne les reçoit plus tant que Perpète est ouvert. Si l'une d'elles te sert
 déjà en jeu, change-la dans Réglages.
 
+SUIVI AUTOMATIQUE
+Il est coupé au départ. Coche « Suivre ma partie automatiquement » au premier
+lancement, ou ouvre Réglages. Perpète lit alors l'écran et le journal du jeu, et
+note seul tes ventes, tes billets, ton blanchiment, ton temps en ville, les
+machines de ta base et tes braquages finis. Il n'a pas besoin d'Overwolf.
+Continue à noter tes achats, tes plants, tes collections et la date du raid.
+S'il ne voit rien :
+- choisis « fenêtré sans bordure » dans les options du jeu ;
+- dans Steam, clic droit sur ROB RUN, Propriétés, Options de lancement : retire
+  « -nolog », qui empêche le jeu d'écrire son journal ;
+- dans Réglages, ouvre « Il manque quelque chose ? ».
+
 EN CAS DE SOUCI
 L'overlay ne se voit pas : vérifie le réglage « fenêtré sans bordure » du jeu.
 Une touche ne répond pas : un autre logiciel l'utilise déjà. Ouvre le panneau
@@ -33,10 +45,13 @@ Supprime ce dossier. Ta partie est enregistrée dans %APPDATA%\Perpete : supprim
 ce dossier aussi si tu n'en veux plus.
 
 RÈGLES DU JEU
-Perpète ne lit ni la mémoire, ni l'écran, ni le réseau du jeu et n'appuie sur
-aucune touche. Kefir peut toutefois bannir pour un overlay qui donne un avantage
-que le jeu ne prévoit pas, et ne publie pas de liste d'overlays autorisés. Le
-risque paraît faible, mais pas nul : à toi de voir.
+Perpète ne lit ni la mémoire ni le réseau du jeu, ne modifie aucun de ses
+fichiers et n'appuie sur aucune touche. Kefir peut toutefois bannir pour un
+overlay qui donne un avantage que le jeu ne prévoit pas, et ne publie pas de
+liste d'overlays autorisés.
+Avec le suivi automatique, le risque augmente : Kefir interdit les logiciels non
+autorisés et ceux qui extraient des données du jeu, et n'a rien dit de ceux qui
+lisent l'écran ou le journal. À toi de décider.
 Avec deux écrans, tu peux tout afficher sur le second : plus rien ne se superpose
 au jeu. Dans Réglages, choisis cet écran et coche « Garder le panneau ouvert sur
 un deuxième écran ».

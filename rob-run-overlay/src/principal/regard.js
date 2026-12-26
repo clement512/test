@@ -15,7 +15,7 @@ const DERRIERE = 15_000; // une autre fenêtre est devant le jeu : un coup d'œi
 
 /**
  * titres() : noms des fenêtres, de la première à la dernière. souris() : { x, y }.
- * capturer(point ou numéro d'écran) : { l, h, d, ecran }, ou null. cache() : notre panneau couvre le jeu.
+ * capturer(point ou numéro d'écran, entiere) : { l, h, d, ecran }, ou null. cache() : notre panneau couvre le jeu.
  * surLecture(lu, t) : renvoie vrai pour revoir l'écran bientôt. enVille() : pour espacer les coups d'œil.
  * vivant() : le jeu écrit dans son journal, donc il tourne, même si je ne reconnais pas le nom de sa fenêtre.
  */
@@ -127,7 +127,7 @@ export function creerRegard({ titres, souris, capturer, cache, enVille, surLectu
       }
     },
     /** Une image de l'écran du jeu, à la demande du joueur. */
-    photographier: () => capturer(ecran ?? souris()),
+    photographier: () => capturer(ecran ?? souris(), true),
     infos: () => ({ statut, ouvert, devant, lu, ecran }),
   };
 }

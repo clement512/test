@@ -170,7 +170,18 @@ export function lireSignes(e, y0, y1, etirement) {
     cours.sx += v * (c + 0.5);
     cours.max = Math.max(cours.max, v);
   }
-  return signes.map((s) => ({ ...s, pas: s.x, x: e.x0 + s.x * ligne.px }));
+  return separer(signes).map((s) => ({ ...s, pas: s.x, x: e.x0 + s.x * ligne.px }));
+}
+
+/** Deux signes ne peuvent pas se chevaucher : s'ils sont trop proches, c'est le même, lu deux fois. */
+function separer(signes) {
+  const r = [];
+  for (const s of signes) {
+    if (r.length && s.x - r.at(-1).x < 5) {
+      if (s.sur > r.at(-1).sur) r[r.length - 1] = s;
+    } else r.push(s);
+  }
+  return r;
 }
 
 /** « $1.234.567 » → 1234567. Tout ce qui n'est pas un montant bien formé est refusé. */
@@ -181,7 +192,7 @@ export function montant(texte) {
 
 /**
  * Lit un montant dans une zone. `rang` : haut et bas des chiffres dans l'image, quand on les connaît déjà.
- * Renvoie { valeur, sur, texte } ou null si ce n'est pas un montant bien formé.
+ * Renvoie { valeur, sur, texte, fin } ou null si ce n'est pas un montant bien formé. fin : centre du dernier chiffre.
  */
 export function lireMontant(img, zone, teinte, hauteur, etirement = 1, rang = null) {
   const e = encre(img, zone, teinte, hauteur);
@@ -197,7 +208,7 @@ export function lireMontant(img, zone, teinte, hauteur, etirement = 1, rang = nu
   const texte = signes.map((s) => s.signe).join('');
   const valeur = montant(texte);
   if (valeur === null) return null;
-  return { valeur, texte, sur: Math.min(...signes.map((s) => s.sur)) };
+  return { valeur, texte, sur: Math.min(...signes.map((s) => s.sur)), fin: signes.at(-1).x };
 }
 
 // --- Où se trouve quoi ---
@@ -265,9 +276,10 @@ export function lireBillets(img, c = cadre(img.l, img.h), d = { dx: 0, dy: 0 }) 
   for (let rang = 0; rang < 9; rang++) for (let col = 0; col < 6; col++) {
     const x = 1115.8 + 75.9 * col;
     const y = 192.8 + 75.9 * rang;
-    const chiffres = placer(c, [x, y + 54, x, y + 65.6], 0, d.dy);
+    const chiffres = placer(c, [x + 67, y + 54, x + 67, y + 65.6], d.dx, d.dy);
     const m = lire(img, c, [x + 3, y + 50, x + 74, y + 75], 'gris', PETIT, 1, d, [chiffres.y0, chiffres.y1]);
-    if (m && m.texte[0] === '$') total += m.valeur;
+    // Un montant touche le bord droit de sa case : le dessin d'un objet peut ressembler à des chiffres, mais pas là.
+    if (m && m.texte[0] === '$' && Math.abs(m.fin - chiffres.x0) < 3.5 * c.s) total += m.valeur;
   }
   return total;
 }

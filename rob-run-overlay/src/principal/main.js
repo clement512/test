@@ -152,11 +152,16 @@ const suiveur = creerSuiveur({
   },
 });
 
-/** Une image de l'écran, en points réels. ou : numéro d'écran, ou point { x, y } de la souris. */
-async function capturer(ou) {
+/**
+ * Une image de l'écran. ou : numéro d'écran, ou point { x, y } de la souris.
+ * En 4K, une image deux fois plus petite se lit aussi bien, en quatre fois moins de calcul. entiere : pour la garder.
+ */
+async function capturer(ou, entiere = false) {
   const ecrans = screen.getAllDisplays();
   const e = ecrans.find((d) => d.id === ou) ?? (typeof ou === 'object' ? screen.getDisplayNearestPoint(ou) : ecranDuJeu());
-  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: taillePhysique(e) });
+  const { width, height } = taillePhysique(e);
+  const pas = height > 1900 && !entiere ? 2 : 1;
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: width / pas, height: height / pas } });
   const image = (sources.find((s) => s.display_id === String(e.id)) ?? sources[ecrans.indexOf(e)] ?? sources[0])?.thumbnail;
   if (!image || image.isEmpty()) return null;
   const { width: l, height: h } = image.getSize();
