@@ -64,8 +64,10 @@ class OverlayService : Service(), Oeil.Sorties {
     private var suivi = Suivi()
     private var carte: Carte? = null
     private var attaque: Attaque? = null
-    private var marques: View? = null
-    private var vueCombat = Recalage(1f, 0f, 0f) // où est passé le village depuis le repérage
+    private var marques: Marques? = null
+    private var position = Recalage(1f, 0f, 0f) // où est passé le village depuis le repérage
+    private var inconnues = 0 // cartes de la barre dont la troupe n'a pas été reconnue
+    private var essais = 0 // lectures de la barre restées vides pour ce village
 
     private lateinit var stratege: Stratege
     private var lue = emptyList<Carton>() // armée lue dans la barre du jeu
@@ -162,9 +164,9 @@ class OverlayService : Service(), Oeil.Sorties {
 
     override fun lu(a: Affichage) {
         if (suivi.avancer(a)) when (suivi.phase) {
-            Phase.REPERAGE -> { carte = null; attaque = null; plans = emptyList(); numero = 0; catalogue = false; refuse = false; manuelle = false; if (vue == Vue.COMBAT) { etape = 0; montrer(vue) }; analyser() }
+            Phase.REPERAGE -> { carte = null; attaque = null; plans = emptyList(); numero = 0; catalogue = false; refuse = false; manuelle = false; essais = 0; effacer(); if (vue == Vue.COMBAT) { etape = 0; montrer(vue) }; analyser(true) }
             Phase.COMBAT -> {
-                effacer(); vueCombat = Recalage(1f, 0f, 0f); alerte = false; daDebout = carte?.nombre(Batiment.DA); derniereAnalyse = SystemClock.elapsedRealtime()
+                effacer(); alerte = false; daDebout = carte?.nombre(Batiment.DA); derniereAnalyse = SystemClock.elapsedRealtime()
                 if ((choix != null || plan != null) && (vue == Vue.BULLE && !refuse || vue == Vue.DIRECT)) guider() else if (vue == Vue.DIRECT) montrer(Vue.BULLE)
             }
             Phase.AUCUNE -> { effacer(); oeil?.oublier(); fin = 0; if (vue == Vue.DIRECT || vue == Vue.COMBAT) montrer(Vue.BULLE) }
@@ -178,41 +180,54 @@ class OverlayService : Service(), Oeil.Sorties {
         afficherEtat()
     }
 
-    private fun analyser() { oeil?.analyser(suivi.phase != Phase.COMBAT) }
+    private fun analyser(neuf: Boolean = false) { oeil?.analyser(suivi.phase != Phase.COMBAT, neuf) }
 
-    override fun analyse(carte: Carte?, armee: List<Carton>?, hauteur: Int) {
+    override fun analyse(a: Analyse) {
+        a.position?.let(::suit)
         if (suivi.phase == Phase.COMBAT) {
-            carte?.let { daDebout = it.nombre(Batiment.DA) }; afficherEtat()
-            // Le joueur a pu déplacer la vue : on retrouve le village avant de redessiner l'étape.
-            val q = carte?.let { this.carte?.recaler(it.reperes) }
-            if (q == null) effacer() else if (marques == null || !q.proche(vueCombat)) { vueCombat = q; marquer() }
-            return surveiller()
+            a.carte?.let { daDebout = it.nombre(Batiment.DA) }; afficherEtat()
+            // Repères cachés parce que le village était perdu de vue : le revoilà, ou on réessaie bientôt.
+            if (a.position == null) derniereAnalyse = SystemClock.elapsedRealtime() - 2500 else if (marques == null) { marquer(); surveiller() }
+            return
         }
         if (suivi.phase == Phase.AUCUNE && !manuelle) return
+        val avant = armee
+        a.armee?.let { recevoir(it, a.inconnues) }
+        if (a.nouveau && a.carte != null) {
+            carte = a.carte; hauteur = a.hauteur; numero = 0
+            contexte = contexte.copy(base = contexte.base.filter { it == "compacte" || it == "etalee" }.toSet() + a.carte.base)
+        }
+        // La barre glisse à l'écran au début du repérage : une lecture vide est retentée.
+        if (a.armee != null && armee.isEmpty() && essais++ < 4) main.postDelayed({ if (suivi.phase == Phase.REPERAGE && armee.isEmpty()) analyser() }, 1500)
         if (carte == null) {
             if (manuelle) { manuelle = false; Toast.makeText(this, "Je ne vois pas de village entier. Dézoome au maximum et réessaie.", Toast.LENGTH_LONG).show() }
             else main.postDelayed({ if (suivi.phase == Phase.REPERAGE && this.carte == null) analyser() }, 1500)
             return
         }
-        this.carte = carte
-        contexte = contexte.copy(base = contexte.base.filter { it == "compacte" || it == "etalee" }.toSet() + carte.base)
-        this.hauteur = hauteur; vueCombat = Recalage(1f, 0f, 0f)
-        armee?.let(::recevoir)
-        planifier()
+        if (a.position == null) return main.postDelayed({ if (suivi.phase == Phase.REPERAGE && marques == null && !refuse) analyser() }, 1500).let {}
+        val change = a.nouveau || armee != avant
+        if (change) planifier() else if (marques != null) return
         if (refuse || vue == Vue.LISTE || vue == Vue.DETAIL || vue == Vue.ARMEE) return
         marquer()
         if (vue == Vue.BULLE || vue == Vue.DIRECT) montrer(Vue.DIRECT) else montrer(vue)
-        surveiller()
     }
 
-    // Deux images plus tard, tout est à l'écran, même sur un téléphone lent.
-    private fun surveiller() { oeil?.attendre(); fenetre?.let { f -> f.postOnAnimation { f.postOnAnimation { oeil?.posee() } } } }
+    override fun suit(position: Recalage) { this.position = position; marques?.vue = position }
+
+    /** Dit à l'œil où est notre carte, une fois placée : elle ne bouge pas avec le village. */
+    private fun surveiller() {
+        val f = fenetre ?: return
+        f.postOnAnimation { f.postOnAnimation {
+            val (l, _) = plein(); val p = IntArray(2); f.getLocationOnScreen(p); val k = 1280f / l
+            if (f === fenetre) oeil?.cache = intArrayOf((p[0] * k).toInt() - 4, (p[1] * k).toInt() - 4, ((p[0] + f.width) * k).toInt() + 4, ((p[1] + f.height) * k).toInt() + 4)
+        } }
+    }
 
     /** Garde les corrections du joueur tant que la barre montre la même armée. */
-    private fun recevoir(l: List<Carton>) {
+    private fun recevoir(l: List<Carton>, inconnues: Int) {
         val n = l.regrouper()
         if (n.isEmpty() || n == lue) return
-        lue = n; armee = n
+        lue = n; armee = n; this.inconnues = inconnues
     }
 
     private fun planifier() {
@@ -221,7 +236,8 @@ class OverlayService : Service(), Oeil.Sorties {
         attaque = c.attaque(if (armee.isEmpty()) armeeDirecte().plan.aerien else stratege.aerien(armee))
     }
 
-    override fun bouge() {
+    /** Autre village ou autre écran : les repères n'ont plus de sens, on regarde à nouveau. */
+    override fun perdu() {
         effacer()
         if (suivi.phase == Phase.COMBAT) { derniereAnalyse = SystemClock.elapsedRealtime(); return analyser() }
         if (suivi.phase != Phase.REPERAGE) return
@@ -236,13 +252,16 @@ class OverlayService : Service(), Oeil.Sorties {
         return (moteur.conseiller(hdv, v, contexte).ifEmpty { moteur.conseiller(hdv, v, contexte.copy(mode = 'b')) }).first().armee
     }
 
+    /** Tout l'écran, barres du système comprises. */
+    private fun plein(): Pair<Int, Int> = if (Build.VERSION.SDK_INT >= 30) wm.maximumWindowMetrics.bounds.let { it.width() to it.height() }
+        else android.graphics.Point().also { @Suppress("DEPRECATION") wm.defaultDisplay.getRealSize(it) }.let { it.x to it.y }
+
     private fun marquer() {
         effacer()
         val c = carte ?: return; val a = attaque ?: return
         // Pendant le combat, seul un plan tracé pour ce village a des repères à montrer.
         if (vue == Vue.COMBAT && plan == null || suivi.phase == Phase.COMBAT && vue != Vue.COMBAT) return
-        val (l, h) = if (Build.VERSION.SDK_INT >= 30) wm.maximumWindowMetrics.bounds.let { it.width() to it.height() }
-            else android.graphics.Point().also { @Suppress("DEPRECATION") wm.defaultDisplay.getRealSize(it) }.let { it.x to it.y }
+        val (l, h) = plein()
         val p = LayoutParams(l, h, LayoutParams.TYPE_APPLICATION_OVERLAY,
             LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         p.gravity = Gravity.TOP or Gravity.START
@@ -250,7 +269,7 @@ class OverlayService : Service(), Oeil.Sorties {
         p.alpha = if (Build.VERSION.SDK_INT >= 31) getSystemService(InputManager::class.java).maximumObscuringOpacityForTouch - .01f else .8f
         if (Build.VERSION.SDK_INT >= 30) { p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; p.fitInsetsTypes = 0 }
         else if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-        marques = Marques(this, c, a, plan, if (vue == Vue.COMBAT) etape else null, vueCombat).also { wm.addView(it, p) }
+        marques = Marques(this, c, a, plan, if (vue == Vue.COMBAT) etape else null, position).also { wm.addView(it, p) }
         // La dernière fenêtre ajoutée est devant : la carte repasse au-dessus des repères.
         fenetre?.let { f -> val q = f.layoutParams; wm.removeViewImmediate(f); wm.addView(f, q) }
     }
@@ -303,6 +322,7 @@ class OverlayService : Service(), Oeil.Sorties {
         deplacable(titre, p, { x, y -> posCarte = x to y }) { pliee = !pliee; montrer(Vue.DIRECT); surveiller() }
         val textes = colonne(texte("Attaque par ${s.cote}. ${s.raison}", 13f, TEXTE_JEU),
             texte("Ton armée : " + armee.joinToString(", ") { decrire(it) } + ".", 13f, DISCRET).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END }.plein(3))
+        manque()?.let { textes.addView(texte(it, 13f, ROUGE).plein(3)) }
         textes.visibility = if (pliee) View.GONE else View.VISIBLE
         return colonne(titre, textes,
             ligne(
@@ -312,6 +332,13 @@ class OverlayService : Service(), Oeil.Sorties {
                 bouton("✕") { refuse = true; effacer(); montrer(Vue.BULLE) }.apply { contentDescription = "Fermer" }.marges(g = 6),
             ).plein(8),
         ).apply { background = forme(FOND and 0x00FFFFFF or (0xE6 shl 24), 14); setPadding(dp(12), dp(6), dp(12), dp(10)) }
+    }
+
+    /** Prévient quand la barre montre des cartes que l'appli ne sait pas nommer. */
+    private fun manque() = when (inconnues) {
+        0 -> null
+        1 -> "Une carte de ta barre n'est pas reconnue. Ajoute-la avec « Armée »."
+        else -> "$inconnues cartes de ta barre ne sont pas reconnues. Ajoute-les avec « Armée »."
     }
 
     private fun decrire(c: Carton) = if (c.id >= Barre.HEROS || c.id in Barre.SIEGES) moteur.nom(c.id) else "${c.n ?: "?"} ${moteur.nom(c.id)}"
@@ -411,17 +438,17 @@ class OverlayService : Service(), Oeil.Sorties {
         }
     }
 
-    private fun relire() { carte = null; attaque = null; plans = emptyList(); numero = 0; catalogue = false; refuse = false; manuelle = suivi.phase == Phase.AUCUNE; montrer(Vue.BULLE); analyser() }
+    private fun relire() { carte = null; attaque = null; plans = emptyList(); numero = 0; catalogue = false; refuse = false; manuelle = suivi.phase == Phase.AUCUNE; essais = 0; effacer(); montrer(Vue.BULLE); analyser(true) }
 
     // ---- Mon armée : ce qui a été lu, que le joueur peut corriger
 
     private fun monArmee(entete: LinearLayout, corps: LinearLayout) {
         entete.addView(texte("Mon armée", 20f, OR, titre = true).marges(poids = 1f))
         entete.addView(bouton("Terminé") {
-            catalogue = false; planifier()
+            catalogue = false; inconnues = 0; planifier()
             if (carte != null && suivi.phase != Phase.COMBAT) { marquer(); montrer(Vue.DIRECT); surveiller() } else montrer(Vue.BULLE)
         })
-        corps.addView(texte(if (armee.isEmpty()) "Rien de reconnu dans la barre du jeu. Ajoute tes troupes ci-dessous." else "Lue dans la barre du jeu. Corrige si besoin, les plans s'adaptent.", 14f, DISCRET))
+        corps.addView(texte(if (armee.isEmpty()) "Rien de reconnu dans la barre du jeu. Ajoute tes troupes ci-dessous." else "Lue dans la barre du jeu. Corrige si besoin, les plans s'adaptent. Ajoute les cartes cachées quand la barre défile.", 14f, DISCRET))
         fun changer(l: List<Carton>) { armee = l; montrer(Vue.ARMEE) }
         for (c in armee) {
             val unique = c.id >= Barre.HEROS || c.id in Barre.SIEGES; val nom = moteur.nom(c.id)

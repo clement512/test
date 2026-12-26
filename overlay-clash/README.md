@@ -18,12 +18,13 @@ La signature vient de `signature.properties` (non versionné, voir `app/build.gr
 2. `Lecture.kt` : lit le chrono, les dégâts et les troupes restantes par comparaison avec les chiffres du jeu (`chiffres.txt`).
 3. `Suivi.kt` : en déduit repérage, combat ou rien.
 4. `Detecteur.kt` : repère les bâtiments avec `village.onnx` (ONNX Runtime, sur le téléphone).
-5. `Carte.kt` : juge si l'HDV et les défenses aériennes sont au bord ou au centre, et retrouve le village après un déplacement ou un zoom pendant le combat.
-6. `Barre.kt` : reconnaît troupes, sorts, héros et engins de siège dans la barre du bas, en comparant chaque carte aux portraits réduits à 16 x 16 (`barre.bin`), et leur associe le nombre « xN » lu à côté.
-7. `Strategie.kt` : construit jusqu'à trois plans qui partent d'endroits différents (défenses aériennes, HDV, grosses défenses, ou côté calme au sol) en répartissant toute l'armée entre les étapes. Ce sont des règles d'usage, pas une simulation du combat.
-8. `Marques.kt` : dessine le plan ou l'étape en cours sur le village.
+5. `Carte.kt` : juge si l'HDV et les défenses aériennes sont au bord ou au centre, et retrouve le village après un déplacement ou un zoom.
+6. `Pisteur.kt` : quand le joueur bouge ou zoome la vue, compare les images successives pour garder les repères accrochés au village. Une fois le geste fini, `Carte.recaler` corrige avec les bâtiments détectés.
+7. `Barre.kt` : reconnaît troupes, sorts, héros et engins de siège dans la barre du bas, en comparant chaque carte aux portraits réduits à 16 x 16 (`barre.bin`), et leur associe le nombre « xN » lu à côté. Ces nombres donnent d'abord la taille des cartes et leurs rangées (une ou deux) : le réglage de la barre et l'écran n'ont plus d'importance. Les héros, sans nombre, sont cherchés sur les mêmes rangées.
+8. `Strategie.kt` : construit jusqu'à trois plans qui partent d'endroits différents (défenses aériennes, HDV, grosses défenses, ou côté calme au sol) en répartissant toute l'armée entre les étapes. Ce sont des règles d'usage, pas une simulation du combat.
+9. `Marques.kt` : dessine le plan ou l'étape en cours sur le village.
 
-Essayer sur des captures : convertir en `.ppm` de 1280 px de large, puis `CAPTURES=/dossier ./gradlew testReleaseUnitTest --tests '*CapturesTest' -i`. Avec `--tests '*BarreTest'`, `CAPTURES` affiche l'armée lue et `PLANS=/dossier` les plans proposés.
+Essayer sur des captures : convertir en `.ppm` de 1280 px de large, puis `CAPTURES=/dossier ./gradlew testReleaseUnitTest --tests '*CapturesTest' -i`. Avec `--tests '*BarreTest'`, `CAPTURES` affiche l'armée lue et `PLANS=/dossier` les plans proposés. Avec `--tests '*PisteurTest' --tests '*RecalageTest'`, `GESTES=/dossier` simule des gestes sur ces captures.
 
 ### Refaire le modèle
 
@@ -49,13 +50,15 @@ Les villages récents sont peu nombreux, et les HDV 18 et 19 n'ont pas été mes
 
 ### Refaire les portraits de la barre
 
-`vision/barre.py barre.bin` lit `dl/ico/<identifiant>.png` (portraits du wiki Clash of Clans, noms dans `noms.py` ; ils appartiennent à Supercell). `vision/essai_barre.py` fabrique des barres d'essai dans `syn/`, à mesurer avec `BARRES=/dossier`.
+`vision/barre.py barre.bin` lit `dl/ico/<identifiant>.png` (portraits du wiki Clash of Clans, noms dans `noms.py` ; ils appartiennent à Supercell). `vision/essai_barre.py` fabrique des barres d'essai dans `syn/`, à mesurer avec `BARRES=/dossier`. Avec une police en argument, il écrit « x12 » sur chaque carte dans `syn2/` (ajouter `NOMBRES=1`).
 
 | Barres | Résultat |
 |---|---|
 | 10 repérages réels, oct. 2026 (une seule armée, 9 cartes), aussi redimensionnés de 5 façons et vus à travers Android | toutes les cartes et tous les nombres |
 | 13 captures 16:9 réelles (HDV 13) | cartes nommées sans carte inventée, une carte manquée sur une capture ; engin de siège non vérifié |
-| 36 barres fabriquées, 88 unités, écrans 16:9 à 20:9 | 324/324, aucune carte inventée |
+| 38 images de vidéos de joueurs, barres petites à très grandes, une ou deux rangées | presque toutes les cartes actives sont nommées avec leur nombre ; restent des apparences de héros et des cartes coupées au bord |
+| 36 barres fabriquées avec nombres, 88 unités, écrans 16:9 à 20:9 | 323/323, 3 cartes inventées, 2 nombres faux ou illisibles |
+| 36 barres fabriquées sans aucun nombre (secours) | 315/324, 10 cartes inventées |
 
 Les barres fabriquées utilisent les mêmes portraits que les modèles : elles vérifient l'échelle et les confusions, pas les différences avec le jeu. Les apparences de héros et les cartes grisées en combat ne sont pas couvertes.
 

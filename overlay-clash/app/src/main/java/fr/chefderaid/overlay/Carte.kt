@@ -16,6 +16,8 @@ class Repere(val b: Batiment, val x: Float, val y: Float, val sur: Float)
 
 class Recalage(val k: Float, private val dx: Float, private val dy: Float) {
     fun proche(o: Recalage) = kotlin.math.abs(k - o.k) < .03f && kotlin.math.abs(x(640f) - o.x(640f)) < 14 && kotlin.math.abs(y(360f) - o.y(360f)) < 14
+    /** Cette transformation, suivie d'une autre. */
+    fun puis(k2: Float, dx2: Float, dy2: Float) = Recalage(k * k2, k2 * dx + dx2, k2 * dy + dy2)
     fun x(v: Float) = k * v + dx
     fun y(v: Float) = k * v + dy
 }
@@ -52,7 +54,7 @@ class Carte private constructor(val reperes: List<Repere>, private val a0: Float
         if (o.size < 3 || v.size < 3) return null
         fun accord(q: Recalage) = v.count { m -> o.any { it.b == m.b && abs(q.x(it.x) - m.x) < 16 && abs(q.y(it.y) - m.y) < 16 } }
         val fixe = Recalage(1f, 0f, 0f)
-        if (accord(fixe) >= max(3, v.size / 2 + 1)) return fixe
+        if (accord(fixe) >= max(3, v.size / 2 + 1)) return centrer(fixe, o, v)
         var mieux: Recalage? = null; var score = max(3, v.size / 2)
         for (i in v.indices) for (j in 0 until i) for (p in o) if (p.b == v[i].b) for (q in o) if (q !== p && q.b == v[j].b) {
             val ux = p.x - q.x; val uy = p.y - q.y; val d2 = ux * ux + uy * uy; if (d2 < 3600) continue
@@ -61,7 +63,13 @@ class Carte private constructor(val reperes: List<Repere>, private val a0: Float
             val c = Recalage(k, v[i].x - k * p.x, v[i].y - k * p.y); val s = accord(c)
             if (s > score) { score = s; mieux = c }
         }
-        return mieux
+        return mieux?.let { centrer(it, o, v) }
+    }
+
+    /** Affine un recalage avec le décalage moyen de tous les bâtiments reconnus. */
+    private fun centrer(q: Recalage, o: List<Repere>, v: List<Repere>): Recalage {
+        val e = v.mapNotNull { m -> o.filter { it.b == m.b && abs(q.x(it.x) - m.x) < 16 && abs(q.y(it.y) - m.y) < 16 }.minByOrNull { abs(q.x(it.x) - m.x) + abs(q.y(it.y) - m.y) }?.let { m.x - q.x(it.x) to m.y - q.y(it.y) } }
+        return if (e.isEmpty()) q else q.puis(1f, e.map { it.first }.average().toFloat(), e.map { it.second }.average().toFloat())
     }
 
     fun nombre(b: Batiment) = reperes.count { it.b == b }

@@ -7,6 +7,9 @@ import kotlin.math.min
 /** Une image de l'écran, pixels 0xRRVVBB ligne par ligne. */
 class Trame(val pixels: IntArray, val l: Int, val h: Int)
 
+/** Un « x15 » de la barre d'armée et sa place dans l'image. [n] est null si ses chiffres sont illisibles, [h] est la hauteur des chiffres. */
+class Nombre(val x0: Int, val x1: Int, val y0: Int, val h: Int, val n: Int?)
+
 /** Ce qui est écrit à l'écran pendant une attaque. Une valeur null n'a pas été vue. */
 data class Affichage(val secondes: Int?, val pourcent: Int?, val restes: List<Int>)
 
@@ -41,23 +44,48 @@ class Lecture(modeles: String) {
     }
 
     /** Nombres « x15 » encore blancs dans la barre d'armée. */
-    fun restes(t: Trame): List<Int> = nombresBarre(t).map { it.second }
+    fun restes(t: Trame): List<Int> = nombresBarre(t).mapNotNull { it.n }
 
-    /** Les mêmes, avec leur position horizontale. */
-    fun nombresBarre(t: Trame): List<Pair<Int, Int>> = lignes(t, 0f, .78f, 1f, .97f).flatMap { li ->
+    /** Les mêmes, avec leur place. La barre peut avoir deux rangées et occuper le tiers bas de l'écran. */
+    fun nombresBarre(t: Trame): List<Nombre> = lignes(t, 0f, .58f, 1f, 1f).flatMap { li ->
         buildList {
             var i = 0
             while (i < li.size) {
                 if (li[i].c == 'x') {
                     // Après un « x » collé, il n'y a que des chiffres. Un seul signe illisible et le nombre entier est ignoré.
                     val d = ArrayList<Tache>(); for (n in li.drop(i + 1)) if (n.x0 - (d.lastOrNull() ?: li[i]).x1 <= li[i].h * .4f) d += n else break
-                    if (d.size in 1..3 && d.all { it.chiffre.isDigit() }) add(li[i].x0 to d.joinToString("") { it.chiffre.toString() }.toInt())
+                    if (d.size in 1..3) {
+                        val n = if (d.all { it.chiffre.isDigit() }) d.joinToString("") { it.chiffre.toString() }.toInt() else null
+                        if (n != 0) add(Nombre(li[i].x0, d.last().x1, (.58f * t.h).toInt() + d.minOf { it.y0 }, d.maxOf { it.h }, n))
+                    }
                     i += d.size
                 }
                 i++
             }
         }
-    }.sortedBy { it.first }.filter { it.second > 0 }
+    }.sortedBy { it.x0 }
+
+    /** Relit de près le nombre d'une carte dont on connaît la place ([x], [y], largeur [c] du portrait), avec plusieurs seuils de blanc. */
+    fun nombreDe(t: Trame, x: Float, y: Float, c: Float): Int? {
+        val x0 = (x + c * .2f).toInt().coerceIn(0, t.l - 1); val x1 = (x + c * 1.1f).toInt().coerceIn(x0, t.l); val y0 = (y - c * .55f).toInt().coerceIn(0, t.h - 1); val y1 = (y + c * .02f).toInt().coerceIn(y0, t.h)
+        val l = (x1 - x0) * ZOOM; val h = (y1 - y0) * ZOOM; if (l < 12 || h < 12) return null
+        // Agrandi trois fois : deux chiffres qui se touchent presque restent séparés.
+        val blanc = IntArray(l * h) { i ->
+            val u = ((i % l + .5f) / ZOOM - .5f).coerceIn(0f, x1 - x0 - 1.001f); val v = ((i / l + .5f) / ZOOM - .5f).coerceIn(0f, y1 - y0 - 1.001f); val a = u.toInt(); val b = v.toInt(); val p = u - a; val q = v - b
+            fun g(dx: Int, dy: Int) = t.pixels[(y0 + b + dy).coerceAtMost(t.h - 1) * t.l + (x0 + a + dx).coerceAtMost(t.l - 1)].let { min(it shr 16 and 255, min(it shr 8 and 255, it and 255)) }
+            ((g(0, 0) * (1 - p) + g(1, 0) * p) * (1 - q) + (g(0, 1) * (1 - p) + g(1, 1) * p) * q).toInt()
+        }
+        val lus = SEUILS.map { s ->
+            val m = BooleanArray(l * h) { blanc[it] > s }
+            val r = taches(m, l, h, 0, (c * ZOOM * .1f).toInt(), (c * ZOOM * .3f).toInt()).sortedBy { it.x0 }
+            val fin = r.lastOrNull { it.x1 < l - 1 } ?: return@map null
+            val li = r.filter { abs(it.y1 - fin.y1) <= fin.h * .2f && it.h > fin.h * .6f }.takeLast(4)
+            val i = li.indexOfLast { it.c == 'x' }; val d = li.drop(i + 1)
+            if (i < 0 || d.size !in 1..3 || d.any { !it.chiffre.isDigit() } || d.zipWithNext().any { (a, b) -> b.x0 - a.x1 > a.h * .4f } || d[0].x0 - li[i].x1 > fin.h * .4f) null else d.joinToString("") { it.chiffre.toString() }.toInt()
+        }
+        // Une seule réponse possible, sinon le joueur verra « ? » et corrigera.
+        return lus.filterNotNull().distinct().singleOrNull()
+    }
 
     private fun nombres(li: List<Tache>): List<Int> {
         val r = ArrayList<Int>(); var s = ""
@@ -93,9 +121,8 @@ class Lecture(modeles: String) {
         return li.map { if (it.c.isDigit() && it.h < haut * .87f - .5f) Tache(it.x0, it.y0, it.x1, it.y1, '?', it.chiffre) else it }
     }
 
-    private fun taches(m: BooleanArray, l: Int, h: Int, ecran: Int): List<Tache> {
+    private fun taches(m: BooleanArray, l: Int, h: Int, ecran: Int, hMin: Int = max(7, ecran / 110), hMax: Int = ecran / 11): List<Tache> {
         val vu = BooleanArray(m.size); val pile = IntArray(m.size); val r = ArrayList<Tache>()
-        val hMin = max(7, ecran / 90); val hMax = ecran / 11
         for (dep in m.indices) if (m[dep] && !vu[dep]) {
             var n = 0; pile[n++] = dep; vu[dep] = true; var i = 0
             var a = l; var b = h; var c = 0; var d = 0
@@ -136,6 +163,8 @@ class Lecture(modeles: String) {
     private companion object {
         const val GL = 12; const val GH = 16; const val N = GL * GH
         const val SEUIL = 214
+        const val ZOOM = 3
+        val SEUILS = intArrayOf(150, 175, 200, 225)
         const val LIMITE = .30f
     }
 }

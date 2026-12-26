@@ -15,7 +15,9 @@ import kotlin.math.sin
  * Dessine sur le village, sans gêner les touches : le plan entier, ou seulement l'étape [etape] du guide.
  * Sans plan (armée non reconnue), entoure les cibles et montre le côté conseillé.
  */
-class Marques(c: Context, private val carte: Carte, private val attaque: Attaque, private val plan: Strategie?, private val etape: Int?, private val vue: Recalage) : View(c) {
+class Marques(c: Context, private val carte: Carte, private val attaque: Attaque, private val plan: Strategie?, private val etape: Int?, vue: Recalage) : View(c) {
+    /** Où se trouve maintenant le village : les repères le suivent quand le joueur bouge ou zoome. */
+    var vue = vue; set(v) { field = v; invalidate() }
     private val trait = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val plein = Paint(Paint.ANTI_ALIAS_FLAG)
     private val chiffre = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = FOND; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
@@ -72,9 +74,9 @@ class Marques(c: Context, private val carte: Carte, private val attaque: Attaque
     }
 
     private fun fleche(k: Canvas, points: List<Pair<Float, Float>>, e: Float) {
-        val m = 20 * d
-        // Le départ reste toujours visible à l'écran quand la vue n'a pas bougé.
-        val p = points.mapIndexed { i, (x, y) -> if (i == 0 && vue.k == 1f) px(x).coerceIn(m, width - m) to py(y).coerceIn(m, height * .82f) else px(x) to py(y) }
+        // Le départ est toujours visible à l'écran avant tout déplacement de la vue.
+        val m = 20 * d * 1280f / width; val bas = height * .82f * 1280f / width
+        val p = points.mapIndexed { i, (x, y) -> if (i == 0) px(x.coerceIn(m, 1280 - m)) to py(y.coerceIn(m, bas)) else px(x) to py(y) }
         val (x0, y0) = p[p.size - 2]; val (x1, y1) = p.last(); val g = atan2(y1 - y0, x1 - x0); val t = 18 * d * (e + 1) / 2
         val tete = Path().apply { moveTo(x1, y1); lineTo(x1 - t * cos(g - .5f), y1 - t * sin(g - .5f)); lineTo(x1 - t * cos(g + .5f), y1 - t * sin(g + .5f)); close() }
         val corps = Path().apply { moveTo(p[0].first, p[0].second); for (q in p.drop(1).dropLast(1)) lineTo(q.first, q.second); lineTo(x1 - t * .8f * cos(g), y1 - t * .8f * sin(g)) }

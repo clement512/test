@@ -12,22 +12,30 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Regarde l'écran par la capture officielle d'Android, deux fois par seconde.
+ * Ce qu'une analyse a trouvé. [carte] est null si aucun village entier n'est visible, [position] si le village suivi n'est pas retrouvé.
+ * [nouveau] : un autre village vient d'être repéré. [armee] est null si la barre n'a pas été lue, [inconnues] compte ses cartes sans nom.
+ */
+class Analyse(val carte: Carte?, val position: Recalage?, val nouveau: Boolean, val armee: List<Carton>?, val inconnues: Int, val hauteur: Int)
+
+/**
+ * Regarde l'écran par la capture officielle d'Android : deux lectures par seconde, et un suivi continu du village quand des repères sont affichés.
  * Les images restent en mémoire le temps d'être lues : rien n'est enregistré ni envoyé.
  */
 class Oeil(private val c: Context, private val projection: MediaProjection, private val sorties: Sorties) {
     interface Sorties {
         fun lu(a: Affichage)
-        /** [carte] est null si aucun village entier n'est visible. [armee] est null si la barre n'a pas été lue. */
-        fun analyse(carte: Carte?, armee: List<Carton>?, hauteur: Int)
-        /** La carte a été déplacée, zoomée ou quittée depuis la dernière analyse. */
-        fun bouge()
+        fun analyse(a: Analyse)
+        /** Le joueur déplace ou zoome la vue : le village repéré est maintenant à cette [position]. */
+        fun suit(position: Recalage)
+        /** Le village suivi n'est plus à l'écran. */
+        fun perdu()
         fun ferme()
     }
 
@@ -43,12 +51,15 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
     private var ecran: VirtualDisplay? = null
     private var trame: Trame? = null
     private var tampon = IntArray(0)
-    private var empreinte: Empreinte? = null
-    private var ageEmpreinte = 0
+    private var origine: Carte? = null // le village repéré, avant tout déplacement de la vue
+    private var pisteur: Pisteur? = null
+    private var dernierGeste = 0L; private var arecaler = false
+    private var prochaineLecture = 0L
     private var demande = false
-    private var posee = false
     private var suivante: Empreinte? = null
 
+    /** Notre carte à l'écran, en pixels de l'image analysée (x0, y0, x1, y1) : elle ne bouge pas avec le village. */
+    @Volatile var cache: IntArray? = null
     /** Vrai quand un panneau cache le jeu : on ne lit pas son propre texte. */
     @Volatile var pause = false
     @Volatile private var fini = false
@@ -80,7 +91,7 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
         if (lecteur?.width == l && lecteur?.height == ht) return
         val ancien = lecteur
         val r = ImageReader.newInstance(l, ht, PixelFormat.RGBA_8888, 2)
-        lecteur = r; trame = null; empreinte = null
+        lecteur = r; trame = null; pisteur = null
         val e = ecran
         // Un seul écran virtuel par autorisation (Android 14) : on le redimensionne au lieu d'en créer un autre.
         if (e == null) ecran = projection.createVirtualDisplay("chef", l, ht, 160, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, r.surface, null, h)
@@ -88,51 +99,67 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
         ancien?.close()
     }
 
-    /** Demande une analyse du village dès que l'image est stable, avec la barre d'armée si [armee]. */
-    fun analyser(armee: Boolean) { h.post { demande = true; avecBarre = armee; suivante = null; empreinte = null } }
-    /** Nos fenêtres vont changer : ne pas prendre ce changement pour un mouvement du village. */
-    fun attendre() { h.post { posee = false; ageEmpreinte = 0 } }
-    /** La carte et les repères sont dessinés : on peut surveiller les mouvements du village. */
-    fun posee() { h.post { posee = true } }
-    fun oublier() { h.post { demande = false; empreinte = null } }
+    /** Demande une analyse dès que l'image est stable, avec la barre d'armée si [armee]. [neuf] : oublie le village précédent. */
+    fun analyser(armee: Boolean, neuf: Boolean = false) { h.post { demande = true; avecBarre = armee; suivante = null; if (neuf) { origine = null; pisteur = null } } }
+    fun oublier() { h.post { demande = false; origine = null; pisteur = null } }
 
     private val tic = object : Runnable {
         override fun run() {
             if (fini) return
             try { if (!pause) regarder() } catch (e: Exception) { Log.w("ChefDeRaid", "image ignorée", e) }
-            h.postDelayed(this, 500)
+            // Un geste se suit de près ; sans repères à l'écran, deux regards par seconde suffisent.
+            val t = SystemClock.uptimeMillis()
+            h.postDelayed(this, if (pisteur == null || pause) 500 else if (t - dernierGeste < 1200) 25 else 130)
         }
     }
 
     private fun regarder() {
         // Écran immobile : Android n'envoie pas de nouvelle image, la précédente reste valable.
-        lecteur?.acquireLatestImage()?.use { trame = convertir(it) }
+        var neuve = false
+        lecteur?.acquireLatestImage()?.use { trame = convertir(it); neuve = true }
         val t = trame ?: return
-        if (t.l < t.h) { main.post { sorties.lu(RIEN) }; return }
+        val la = SystemClock.uptimeMillis(); val lire = la >= prochaineLecture
+        if (lire) prochaineLecture = la + 480
+        if (t.l < t.h) { if (lire) main.post { sorties.lu(RIEN) }; return }
+        pisteur?.let { p -> if (neuve) pister(p, t, la) }
+        if (!lire) return
         val a = lecture.lire(t)
         main.post { if (!fini) sorties.lu(a) }
-        empreinte?.let { e ->
-            if (!posee) return@let
-            val n = Empreinte(t)
-            // Nos repères viennent d'apparaître à l'image : ils font partie de la nouvelle référence, sauf si tout a changé.
-            val seuil = if (ageEmpreinte++ < 2) .7f else .3f
-            if (e.ecart(n) > seuil) { empreinte = null; main.post { sorties.bouge() } } else if (ageEmpreinte == 2) empreinte = n
-        }
+        // Le geste est fini : les bâtiments confirment la position.
+        if (arecaler && la - dernierGeste > 700) { arecaler = false; if (!demande) { demande = true; avecBarre = false; suivante = null } }
         if (demande) {
             val n = Empreinte(t); val stable = suivante?.let { it.ecart(n) < .12f } == true
             suivante = n
             if (!stable) return
             demande = false
-            val d = detecteur ?: Detecteur(c.assets.open("village.onnx").use { it.readBytes() }).also { detecteur = it }
-            val carte = Carte.de(d.voir(t))
-            val armee = if (avecBarre && carte != null) {
-                // La taille des cartes ne change pas d'une partie à l'autre : elle est retenue pour aller plus vite.
-                val b = barre ?: Barre(c.assets.open("barre.bin").use { it.readBytes() }, memoire.carte).also { barre = it }
-                b.lire(t, lecture.nombresBarre(t)).also { if (b.echelle != memoire.carte) memoire.carte = b.echelle }
-            } else null
-            empreinte = n; ageEmpreinte = 0; posee = false
-            main.post { if (!fini) sorties.analyse(carte, armee, t.h) }
+            etudier(t)
         }
+    }
+
+    private fun pister(p: Pisteur, t: Trame, la: Long) {
+        if (!p.suivre(t, cache)) { pisteur = null; arecaler = false; main.post { if (!fini) sorties.perdu() }; return }
+        if (p.bouge) { dernierGeste = la; arecaler = true; val q = p.position; main.post { if (!fini) sorties.suit(q) } }
+    }
+
+    private fun etudier(t: Trame) {
+        val d = detecteur ?: Detecteur(c.assets.open("village.onnx").use { it.readBytes() }).also { detecteur = it }
+        val vus = d.voir(t); val carte = Carte.de(vus)
+        var q = origine?.recaler(vus); var nouveau = false
+        if (q != null) {
+            // Le suivi est plus fin que la détection : il n'est corrigé que s'il s'est vraiment trompé.
+            val p = pisteur
+            if (p == null) pisteur = Pisteur(t, cache).also { it.caler(t, q!!, cache) } else if (p.position.proche(q)) q = p.position else p.caler(t, q, cache)
+        } else if (pisteur == null && carte != null) {
+            origine = carte; pisteur = Pisteur(t, cache); q = Recalage(1f, 0f, 0f); nouveau = true
+        } else q = pisteur?.position
+        var inconnues = 0
+        val armee = if (avecBarre) {
+            // La taille des cartes ne change pas d'une partie à l'autre : elle est retenue pour aller plus vite.
+            val b = barre ?: Barre(c.assets.open("barre.bin").use { it.readBytes() }, memoire.carte).also { barre = it }
+            b.lire(t, lecture).also { inconnues = b.inconnues; if (b.echelle != memoire.carte) memoire.carte = b.echelle }
+        } else null
+        val r = Analyse(carte, q, nouveau, armee, inconnues, t.h)
+        main.post { if (!fini) sorties.analyse(r) }
     }
 
     private fun convertir(i: Image): Trame {
