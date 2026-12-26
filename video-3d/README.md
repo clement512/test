@@ -29,6 +29,7 @@ Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 3. `03-rang-inconnu`, « Le rang sans lettre » : la suite, où Sacha doit choisir entre garder son rang et le partager. La fin rejoint l'épisode 1.
 4. `04-le-marchand`, « Le marchand d'allumettes » : ce que contiennent ses boîtes, et comment Noé, le héros de l'épisode 1, le désarme.
 5. `05-la-boite`, « La boîte à ton nom » : une vieille photo révèle qui est la petite fille, et qu'il manque quelqu'un.
+6. `06-les-lanternes`, « Les lanternes » : le final. On découvre qui raconte l'histoire depuis le début, et la règle n°1 est réécrite.
 
 ## Organisation
 
@@ -36,9 +37,10 @@ Le résultat arrive dans `sortie/<épisode>/`, qui n'est pas versionné.
 |---|---|
 | `moteur/moteur.js` | Rendu, matières, lanternes, avatars (`makeChar`), caméra (`look`) |
 | `moteur/decors.js` | Rue enneigée, classe, porche, boutique, neige, ambiances (`setLight`) |
-| `moteur/boutique.js` | Intérieur de la boutique (épisodes 4 et 5) : étagères à prénoms, comptoir, porte, boîte fermée |
-| `moteur/marchand.js` | Le marchand d'allumettes (épisodes 3 à 5) : personnage, allumette, regard rouge |
-| `moteur/rangs.js` | Univers des épisodes 2 à 5 : Sacha, Nour, rangs S, géant, portail, aura, fenêtre de quête |
+| `moteur/boutique.js` | Intérieur de la boutique (épisodes 4 à 6) : étagères à prénoms, comptoir, porte, boîte fermée |
+| `moteur/photo.js` | La vieille photo pliée (épisodes 5 et 6) |
+| `moteur/marchand.js` | Le marchand d'allumettes (épisodes 3 à 6) : personnage, allumette, regard rouge |
+| `moteur/rangs.js` | Univers des épisodes 2 à 6 : Sacha, Nour, rangs S, géant, portail, aura, fenêtre de quête |
 | `moteur/film.js` | Assemblage de l'image, sous-titres |
 | `moteur/son.py` | Instruments et bruitages |
 | `moteur/aligner.py` | Calcule `mots.json` à partir de la voix et de `texte.txt` |

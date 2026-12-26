@@ -1,4 +1,4 @@
-// Intérieur de la boutique d'allumettes (épisodes 4 et 5) : étagères à prénoms, comptoir creux, porte et boîte fermée.
+// Intérieur de la boutique d'allumettes (épisodes 4 à 6) : étagères à prénoms, comptoir creux, porte et boîte fermée.
 // À appeler une fois, au début de l'épisode. Le comptoir est en z = -1.65, le marchand se tient en z = -2.62, y = .12.
 import * as T from 'three';
 import { scene, box, M, canvasTex, studs, bricks, halo, glow } from './moteur.js';

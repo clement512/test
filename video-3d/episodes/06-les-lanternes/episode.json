@@ -1,0 +1,32 @@
+{
+  "titre": "Les lanternes",
+  "decalageVoix": 0.15,
+  "duree": 59.5,
+  "plans": {
+    "personne": 0.0,
+    "trois": 3.65,
+    "oublie": 8.85,
+    "cherche": 12.2,
+    "eteint": 14.75,
+    "marche": 17.0,
+    "parle": 19.25,
+    "toi": 21.95,
+    "moi": 23.8,
+    "debut1": 25.9,
+    "debut2": 26.8,
+    "debut3": 27.65,
+    "retourne": 28.85,
+    "dos": 31.35,
+    "dit": 33.95,
+    "crie": 34.85,
+    "repete": 36.05,
+    "leve": 37.75,
+    "mille": 40.7,
+    "chaud": 41.75,
+    "calin": 43.85,
+    "ecole": 44.9,
+    "nouvelle": 47.45,
+    "fete": 48.95,
+    "don": 51.75
+  }
+}

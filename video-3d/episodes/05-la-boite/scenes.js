@@ -1,10 +1,11 @@
 // Épisode 5, « La boîte à ton nom » : mise en scène, plan par plan.
 import * as T from 'three';
-import { scene, cam, R, S, box, M, canvasTex, ease, seg, mix, clamp, halo, makeChar, makeLantern, badge, at, look, sad, happy } from '../../moteur/moteur.js';
+import { scene, S, box, canvasTex, ease, seg, mix, clamp, halo, makeChar, makeLantern, badge, at, look, sad, happy } from '../../moteur/moteur.js';
 import { street, setLight } from '../../moteur/decors.js';
 import { BLEU, sacha, nour, foule, rois, golem, panneau, ouvre, rayonne, fenetre, poussiere, cle, nuit, peur, cri, yeuxN, pop, remise } from '../../moteur/rangs.js';
 import { merch, allu, oeilM } from '../../moteur/marchand.js';
 import { boutique } from '../../moteur/boutique.js';
+import { creePhoto, LP } from '../../moteur/photo.js';
 import { film } from '../../moteur/film.js';
 
 const D = Math.PI, OR = '#ffd13f', FEU = '#ffa04d', ROUGE = '#ff3b3b';
@@ -19,24 +20,7 @@ const prenom = (k, x = 0, y = 2.6, z = 1) => { nom.position.set(x, y, z); nom.vi
 const lum = [...Array(34)].map((_, i) => { const h = halo(i % 3 ? OR : BLEU, .5); scene.add(h); return h; });
 const gerbe = (x, y, z, a) => lum.forEach((h, i) => { const w = i * 2.4, e = (1 - Math.exp(-a * 2.2)) * (.8 + (i % 5) * .35); h.visible = a > 0 && a < 1.7; h.position.set(x + Math.sin(w) * e, y + Math.cos(i * 1.7) * e * .9 + a * .3, z + Math.cos(w) * e * .7); h.scale.setScalar(.75 * Math.max(.01, 1 - a / 1.7)); });
 
-// ---------- la photo : prise avec les vrais personnages, dernier tiers replié derrière
-const LP = 1.35, HP = .72, pTex = canvasTex(900, 480, () => {}); let prise = false;
-function photographie() {
-  prise = true; const g = pTex.image.getContext('2d'); street.visible = true; setLight('jour', [0, 0, 0]);
-  sacha.root.scale.setScalar(.78); nour.root.scale.setScalar(.56); at(sacha, -1.02, 0); at(nour, 0, 0); at(ombre, 1.2, 0);
-  sacha.pose({ arz: .62, alz: .1 }); nour.pose({ alz: 1.05, arz: 1.05 }); ombre.pose({ alz: .62, arz: .1 }); sacha.setFace(happy, 1); nour.setFace(happy, 1); ombre.setFace({ brow: 'none', eyes: 'closed' }, 1); ombre.badge.rang('?r', 1, 0);
-  look(0, .95, 9.2, 0, .95, 0, 42); scene.updateMatrixWorld(); cam.updateMatrixWorld(); R.render(scene, cam);
-  g.fillStyle = '#f3e6c8'; g.fillRect(0, 0, 900, 480); g.save(); g.beginPath(); g.rect(24, 24, 852, 432); g.clip(); g.filter = 'sepia(.8) contrast(1.1) brightness(.86)'; g.drawImage(R.domElement, 0, 640 - 192, 720, 384, 0, 0, 900, 480); g.filter = 'none';
-  g.fillStyle = 'rgba(120,80,40,.16)'; for (let i = 0; i < 16; i++) { g.beginPath(); g.arc((i * 197) % 900, (i * 131) % 480, 8 + (i * 29) % 34, 0, 7); g.fill(); } g.restore();
-  g.textAlign = 'center'; g.font = '800 190px Baloo'; g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = '#14060a'; g.fillStyle = '#ff3b3b'; g.save(); g.translate(722, 136); g.scale(.5, .5); g.strokeText('?', 0, 0); g.fillText('?', 0, 0); g.restore();
-  g.fillStyle = 'rgba(90,60,30,.35)'; g.fillRect(598, 0, 4, 480); pTex.needsUpdate = true;
-  for (const c of [sacha, nour, ombre]) c.root.visible = false; street.visible = false;
-}
-const morceau = (u0, u1, w) => { const g = new T.PlaneGeometry(w, HP), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, u0 + uv.getX(i) * (u1 - u0)); const m = new T.Group(), dos = new T.Mesh(new T.PlaneGeometry(w, HP), new T.MeshBasicMaterial({ color: '#cdbb95' })); dos.rotation.y = D; dos.position.z = -.004; m.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: pTex })), dos); return m; };
-const photo = new T.Group(), pA = morceau(0, 2 / 3, LP * 2 / 3), volet = new T.Group(), pB = morceau(2 / 3, 1, LP / 3); pA.position.x = -LP / 6; pB.position.x = LP / 6; volet.position.x = LP / 6; volet.add(pB); photo.add(pA, volet); scene.add(photo);
-const aurP = halo('#ffe2a0', 2.2); aurP.position.set(-LP / 6, 0, -.12); photo.add(aurP);
-// pli : 1 = troisième tiers caché derrière, 0 = photo ouverte ; dos = vrai si on la regarde depuis le comptoir
-function montre(x, y, z, pli, k = 1, versMarchand = false) { photo.visible = true; photo.position.set(x, y, z); photo.scale.setScalar(k); photo.rotation.set(0, versMarchand ? D : 0, 0); volet.rotation.y = D * .985 * pli; volet.position.z = -.02 * pli; }
+const { photo, aurP, photographie, montre } = creePhoto(ombre); let prise = false;
 
 // ---------- raccourcis
 const dedans = () => { antre.visible = true; S.neige = false; setLight('boutique', [0, 0, -1]); porte.rotation.y = 1.5; };
@@ -79,7 +63,7 @@ const shots = {
 };
 
 film(shots, () => {
-  if (!prise) { for (const h of lum) h.visible = false; antre.visible = photo.visible = nom.visible = false; larmes.flat().forEach(b => { b.visible = false; }); for (const c of [sacha, nour, ...foule]) c.L.g.visible = false; remise(); sacha.badge.rang('S', 1, 0); nour.badge.rang('?', 1, 0); photographie(); }
+  if (!prise) { prise = true; for (const h of lum) h.visible = false; antre.visible = photo.visible = nom.visible = false; larmes.flat().forEach(b => { b.visible = false; }); for (const c of [sacha, nour, ...foule]) c.L.g.visible = false; remise(); sacha.badge.rang('S', 1, 0); nour.badge.rang('?', 1, 0); photographie(); }
   remise(); sacha.root.scale.setScalar(1); nour.root.scale.setScalar(.74); antre.visible = photo.visible = derniere.visible = allu.visible = false; prenom(0); for (const h of lum) h.visible = false; oeilM.forEach(h => { h.visible = false; }); larmes.flat().forEach(b => { b.visible = false; });
   for (const c of [sacha, nour, ...foule]) c.L.g.visible = false; for (const c of [sacha, nour, merch, ...foule, ...rois]) c.badge.rang('S', 1, 0);
   derniere.rotation.z = couvercle.rotation.x = 0; aurP.material.color.set('#ffe2a0'); aurP.position.x = -LP / 6; aurP.scale.setScalar(2.2); porte.rotation.y = 0;
