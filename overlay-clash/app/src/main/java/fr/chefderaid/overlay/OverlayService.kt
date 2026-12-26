@@ -73,6 +73,7 @@ class OverlayService : Service(), Oeil.Sorties {
     private var plans = emptyList<Strategie>()
     private var numero = 0
     private var hauteur = 720
+    private var pliee = false // carte réduite à son titre et ses boutons
     private var catalogue = false // le joueur suit une armée de la liste au lieu de la sienne
     private val plan get() = if (catalogue) null else plans.getOrNull(numero)
     private var manuelle = false // analyse demandée par le joueur, par exemple sur une carte de guerre
@@ -205,7 +206,7 @@ class OverlayService : Service(), Oeil.Sorties {
     }
 
     // Deux images plus tard, tout est à l'écran, même sur un téléphone lent.
-    private fun surveiller() { fenetre?.let { f -> f.postOnAnimation { f.postOnAnimation { oeil?.posee() } } } }
+    private fun surveiller() { oeil?.attendre(); fenetre?.let { f -> f.postOnAnimation { f.postOnAnimation { oeil?.posee() } } } }
 
     /** Garde les corrections du joueur tant que la barre montre la même armée. */
     private fun recevoir(l: List<Carton>) {
@@ -250,6 +251,8 @@ class OverlayService : Service(), Oeil.Sorties {
         if (Build.VERSION.SDK_INT >= 30) { p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; p.fitInsetsTypes = 0 }
         else if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         marques = Marques(this, c, a, plan, if (vue == Vue.COMBAT) etape else null, vueCombat).also { wm.addView(it, p) }
+        // La dernière fenêtre ajoutée est devant : la carte repasse au-dessus des repères.
+        fenetre?.let { f -> val q = f.layoutParams; wm.removeViewImmediate(f); wm.addView(f, q) }
     }
 
     private fun effacer() { marques?.let { wm.removeView(it) }; marques = null }
@@ -294,10 +297,14 @@ class OverlayService : Service(), Oeil.Sorties {
 
     /** Un des plans construits avec l'armée du joueur pour le village à l'écran. */
     private fun strategie(s: Strategie, p: LayoutParams): View {
-        val titre = texte("${numero + 1}/${plans.size}  ${s.nom}", 17f, OR, titre = true).apply { minHeight = dp(40); gravity = Gravity.CENTER_VERTICAL }
-        deplacable(titre, p, { x, y -> posCarte = x to y }, null)
-        return colonne(titre, texte("Attaque par ${s.cote}. ${s.raison}", 14f, TEXTE_JEU),
-            texte("Ton armée : " + armee.joinToString(", ") { decrire(it) } + ".", 13f, DISCRET).apply { maxLines = 4; ellipsize = android.text.TextUtils.TruncateAt.END }.plein(3),
+        val titre = texte("${numero + 1}/${plans.size}  ${s.nom}  ${if (pliee) "▾" else "▴"}", 16f, OR, titre = true).apply {
+            minHeight = dp(40); gravity = Gravity.CENTER_VERTICAL; accessibilityDelegate = CommeBouton; contentDescription = "${s.nom}. ${if (pliee) "Déplier" else "Replier"} la carte"
+        }
+        deplacable(titre, p, { x, y -> posCarte = x to y }) { pliee = !pliee; montrer(Vue.DIRECT); surveiller() }
+        val textes = colonne(texte("Attaque par ${s.cote}. ${s.raison}", 13f, TEXTE_JEU),
+            texte("Ton armée : " + armee.joinToString(", ") { decrire(it) } + ".", 13f, DISCRET).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END }.plein(3))
+        textes.visibility = if (pliee) View.GONE else View.VISIBLE
+        return colonne(titre, textes,
             ligne(
                 bouton("Guide", true) { guider() }.marges(poids = 1f),
                 bouton("Autre") { numero = (numero + 1) % plans.size; marquer(); montrer(Vue.DIRECT); surveiller() }.apply { contentDescription = "Voir un autre plan"; visibility = if (plans.size > 1) View.VISIBLE else View.GONE }.marges(g = 6),
@@ -338,7 +345,7 @@ class OverlayService : Service(), Oeil.Sorties {
             Vue.BULLE -> { p.x = posBulle.first.coerceIn(0, l - dp(56)); p.y = sousChrono(p.x, posBulle.second.coerceIn(0, h - dp(56)), dp(56), l, h) }
             Vue.COMBAT, Vue.DIRECT -> {
                 p.width = dp(300).coerceAtMost(l)
-                val (x, y) = posCarte ?: (0 to dp(8)); p.x = x; p.y = sousChrono(x, y, p.width, l, h)
+                val (x, y) = posCarte ?: ((if (attaqueAGauche()) l - p.width else 0) to dp(8)); p.x = x; p.y = sousChrono(x, y, p.width, l, h)
             }
             else -> { // panneau latéral en paysage, feuille en bas en portrait
                 if (l > h) { p.width = dp(380).coerceAtMost(l * 6 / 10); p.height = h; p.gravity = Gravity.TOP or Gravity.END }
@@ -346,6 +353,13 @@ class OverlayService : Service(), Oeil.Sorties {
             }
         }
         wm.addView(contenu, p); fenetre = contenu
+        if (!panneau) surveiller()
+    }
+
+    /** La carte se place du côté opposé, pour laisser voir où poser les troupes. */
+    private fun attaqueAGauche(): Boolean {
+        val f = plan?.etapes?.flatMap { it.dessins }?.firstNotNullOfOrNull { it as? Front } ?: return false
+        return f.points[f.points.size / 2].first < 600
     }
 
     /** L'œil lit le chrono en haut au centre : nos fenêtres ne se posent jamais dessus. */

@@ -3,7 +3,6 @@ package fr.chefderaid.overlay
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
-import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -55,6 +54,7 @@ class Stratege(private val moteur: Moteur) {
         val s = (s0 % 8 + 8) % 8; val t = s % 2 - 1
         return when ((s / 2).toInt()) { 0 -> d to t * d; 1 -> -t * d to d; 2 -> -d to -t * d; else -> t * d to -d }
     }
+    private fun croise(d: Float, q: Float) = d in -.1f..1.5f && q < LARGE
     private fun ecart(a: Float, b: Float) = abs(a - b).let { min(it, 8 - it) }
 
     private fun coeur(c: Carte) = c.hdv?.let { c.terrain(it) } ?: (0f to 0f)
@@ -64,7 +64,8 @@ class Stratege(private val moteur: Moteur) {
         for (r in c.reperes) {
             val p = o.poids[r.b] ?: continue
             val (d, q) = projeter(e, t, c.terrain(r))
-            if (d > -.1f) v += p * r.sur * exp(-(q / .45f) * (q / .45f)) * (1.4f - d / 2.4f)
+            // Même critère que le texte affiché : un bâtiment sur le trajet compte, les autres presque pas.
+            v += p * r.sur * if (croise(d, q)) (1 - .25f * q / LARGE) * (1.1f - d / 8) else .1f
         }
         // Un coin se nettoie vite avec des troupes volantes. Au sol, un côté laisse plus de place.
         if ((s % 2 == 0f) != air) v *= .93f
@@ -252,7 +253,7 @@ class Stratege(private val moteur: Moteur) {
         }
 
         fun raison(): String {
-            val l = c.reperes.filter { it.b != Batiment.AUTRE }.map { it to projeter(entree, but, c.terrain(it)) }.filter { (_, p) -> p.first in -.1f..1.35f && p.second < .5f }.map { it.first }
+            val l = c.reperes.filter { it.b != Batiment.AUTRE }.map { it to projeter(entree, but, c.terrain(it)) }.filter { (_, p) -> croise(p.first, p.second) }.map { it.first }
             val da = l.count { it.b == Batiment.DA }; val tout = c.nombre(Batiment.DA)
             val v = listOfNotNull(
                 (if (da == tout) (if (da == 1) "la défense aérienne" else "les $da défenses aériennes") else "$da défense${if (da > 1) "s" else ""} aérienne${if (da > 1) "s" else ""} sur $tout").takeIf { air && da > 0 },
@@ -265,6 +266,8 @@ class Stratege(private val moteur: Moteur) {
     private companion object {
         /** Les troupes se posent juste au-delà des derniers bâtiments. */
         const val BORD = 1.18f
+        /** Distance au trajet en dessous de laquelle un bâtiment est croisé par l'armée. */
+        const val LARGE = .5f
         const val SORTS = 26000000
         const val FOUDRE = 26000000; const val SOIN = 26000001; const val RAGE = 26000002; const val SAUT = 26000003; const val GEL = 26000005
         const val POISON = 26000009; const val SEISME = 26000010; const val HATE = 26000011
@@ -281,7 +284,7 @@ class Stratege(private val moteur: Moteur) {
         val DIRECTIONS = listOf("la droite", "le bas à droite", "le bas", "le bas à gauche", "la gauche", "le haut à gauche", "le haut", "le haut à droite")
         val LOURDES = mapOf(Batiment.INFERNO to 1.5f, Batiment.MONOLITHE to 2f, Batiment.AIGLE to 2f, Batiment.CATAPULTE to 1.5f, Batiment.ARCX to .5f)
         val OBJECTIFS_AIR = listOf(
-            Objectif("Défenses aériennes d'abord", mapOf(Batiment.DA to 3f, Batiment.HDV to 1f, Batiment.SOUFFLEUR to .5f)),
+            Objectif("Défenses aériennes d'abord", mapOf(Batiment.DA to 3f, Batiment.HDV to .5f)),
             Objectif("Droit sur l'hôtel de ville", mapOf(Batiment.HDV to 5f, Batiment.DA to .5f)),
             Objectif("Grosses défenses d'abord", LOURDES + (Batiment.DA to .5f)),
         )

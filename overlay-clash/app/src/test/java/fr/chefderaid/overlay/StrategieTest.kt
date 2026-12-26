@@ -23,8 +23,9 @@ class StrategieTest {
             assertEquals(3, p.size); assertEquals(3, p.map { it.cote }.distinct().size); assertEquals(3, p.map { it.nom }.distinct().size)
         }
         assertTrue(st.aerien(dragons)); assertFalse(st.aerien(golems))
-        // Trois défenses aériennes sur quatre sont en haut à gauche ou à côté.
-        assertTrue(st.proposer(carte, dragons, 14, null)[0].cote.contains("haut"))
+        // Le premier plan croise au moins autant de défenses aériennes que les autres.
+        val n = st.proposer(carte, dragons, 14, null).map { p -> Regex("(\\d) défenses? aérienne").find(p.raison)?.groupValues?.get(1)?.toInt() ?: 0 }
+        assertTrue("$n", n[0] >= 2 && n[0] == n.max())
     }
 
     @Test fun `chaque troupe sert une fois et une seule`() {

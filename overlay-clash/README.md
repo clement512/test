@@ -53,9 +53,9 @@ Les villages récents sont peu nombreux, et les HDV 18 et 19 n'ont pas été mes
 
 | Barres | Résultat |
 |---|---|
-| 10 repérages réels, oct. 2026 (une seule armée, 9 cartes) | 90/90 cartes et tous les nombres |
-| 13 captures 16:9 réelles (HDV 13) | cartes présentes nommées, sans carte inventée ; engin de siège non vérifié |
-| 36 barres fabriquées, 88 unités, écrans 16:9 à 20:9 | 321/324, aucune carte inventée |
+| 10 repérages réels, oct. 2026 (une seule armée, 9 cartes), aussi redimensionnés de 5 façons et vus à travers Android | toutes les cartes et tous les nombres |
+| 13 captures 16:9 réelles (HDV 13) | cartes nommées sans carte inventée, une carte manquée sur une capture ; engin de siège non vérifié |
+| 36 barres fabriquées, 88 unités, écrans 16:9 à 20:9 | 324/324, aucune carte inventée |
 
 Les barres fabriquées utilisent les mêmes portraits que les modèles : elles vérifient l'échelle et les confusions, pas les différences avec le jeu. Les apparences de héros et les cartes grisées en combat ne sont pas couvertes.
 

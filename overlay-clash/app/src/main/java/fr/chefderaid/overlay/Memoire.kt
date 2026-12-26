@@ -21,6 +21,10 @@ class Memoire(private val c: Context) {
     var vision: Boolean
         get() = p.getBoolean("vision", true)
         set(v) = p.edit().putBoolean("vision", v).apply()
+    /** Largeur d'une carte de la barre d'armée par rapport à la hauteur de l'écran, 0 si inconnue. */
+    var carte: Float
+        get() = p.getFloat("carte", 0f)
+        set(v) = p.edit().putFloat("carte", v).apply()
     val export: String get() = p.getString("export", "")!!
     val village: Village? get() = export.takeIf { it.isNotEmpty() }?.let(Moteur::lireExport)
 

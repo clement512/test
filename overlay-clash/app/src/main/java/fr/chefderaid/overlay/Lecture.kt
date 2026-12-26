@@ -20,7 +20,7 @@ class Lecture(modeles: String) {
         val p = s.split(' '); Modele(p[0][0], p[1].toFloat(), FloatArray(N) { i -> (p[2][i] - '0') / 9f })
     }
 
-    private class Tache(val x0: Int, val y0: Int, val x1: Int, val y1: Int, val c: Char) {
+    private class Tache(val x0: Int, val y0: Int, val x1: Int, val y1: Int, val c: Char, /** Le chiffre le plus proche, même si une lettre l'est davantage. */ val chiffre: Char) {
         val h get() = y1 - y0; val l get() = x1 - x0
     }
 
@@ -49,8 +49,9 @@ class Lecture(modeles: String) {
             var i = 0
             while (i < li.size) {
                 if (li[i].c == 'x') {
-                    val d = li.drop(i + 1).takeWhile { it.c.isDigit() }
-                    if (d.size in 1..3) add(li[i].x0 to d.joinToString("") { it.c.toString() }.toInt())
+                    // Après un « x » collé, il n'y a que des chiffres. Un seul signe illisible et le nombre entier est ignoré.
+                    val d = ArrayList<Tache>(); for (n in li.drop(i + 1)) if (n.x0 - (d.lastOrNull() ?: li[i]).x1 <= li[i].h * .4f) d += n else break
+                    if (d.size in 1..3 && d.all { it.chiffre.isDigit() }) add(li[i].x0 to d.joinToString("") { it.chiffre.toString() }.toInt())
                     i += d.size
                 }
                 i++
@@ -89,7 +90,7 @@ class Lecture(modeles: String) {
     /** Un chiffre a toute la hauteur de sa ligne : cela évite de prendre un « s » pour un 5. */
     private fun decider(li: List<Tache>): List<Tache> {
         val haut = li.filter { it.c.isDigit() }.maxOfOrNull { it.h } ?: return li
-        return li.map { if (it.c.isDigit() && it.h < haut * .87f - .5f) Tache(it.x0, it.y0, it.x1, it.y1, '?') else it }
+        return li.map { if (it.c.isDigit() && it.h < haut * .87f - .5f) Tache(it.x0, it.y0, it.x1, it.y1, '?', it.chiffre) else it }
     }
 
     private fun taches(m: BooleanArray, l: Int, h: Int, ecran: Int): List<Tache> {
@@ -108,12 +109,13 @@ class Lecture(modeles: String) {
             }
             val tl = c - a + 1; val th = d - b + 1
             if (th !in hMin..hMax || tl > th * 1.7f || tl < 2) continue
-            r += Tache(a, b, c + 1, d + 1, reconnaitre(pile, n, l, a, b, tl, th))
+            val (signe, chiffre) = reconnaitre(pile, n, l, a, b, tl, th)
+            r += Tache(a, b, c + 1, d + 1, signe, chiffre)
         }
         return r
     }
 
-    private fun reconnaitre(pile: IntArray, n: Int, l: Int, x0: Int, y0: Int, tl: Int, th: Int): Char {
+    private fun reconnaitre(pile: IntArray, n: Int, l: Int, x0: Int, y0: Int, tl: Int, th: Int): Pair<Char, Char> {
         val plein = BooleanArray(tl * th); for (i in 0 until n) plein[(pile[i] / l - y0) * tl + pile[i] % l - x0] = true
         val g = FloatArray(N)
         for (j in 0 until GH) for (i in 0 until GL) { // couverture de chaque case, échantillonnée 3 x 3
@@ -121,13 +123,14 @@ class Lecture(modeles: String) {
             for (v in 0..2) for (u in 0..2) if (plein[((j + (v + .5f) / 3) / GH * th).toInt() * tl + ((i + (u + .5f) / 3) / GL * tl).toInt()]) s++
             g[j * GL + i] = s / 9f
         }
-        var mieux = '?'; var ecart = LIMITE; val ratio = tl.toFloat() / th
+        var mieux = '?'; var ecart = LIMITE; var chiffre = '?'; var ecartC = LIMITE; val ratio = tl.toFloat() / th
         for (m in modeles) {
             var e = abs(ratio - m.ratio) * .25f
             for (i in 0 until N) e += abs(g[i] - m.g[i]) / N
             if (e < ecart) { ecart = e; mieux = m.c }
+            if (e < ecartC && m.c.isDigit()) { ecartC = e; chiffre = m.c }
         }
-        return if (mieux == 'X') 'x' else mieux
+        return (if (mieux == 'X') 'x' else mieux) to chiffre
     }
 
     private companion object {

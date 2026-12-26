@@ -13,8 +13,10 @@ class BarreTest {
     @Test fun `lit la barre des captures`() {
         val d = System.getenv("CAPTURES"); assumeTrue(d != null)
         for (f in File(d!!).listFiles()!!.filter { it.extension == "ppm" && "end" !in it.name }.sorted()) {
-            val t = trame(f); val a = System.nanoTime(); val r = Barre(modeles).lire(t, lecture.nombresBarre(t))
-            println("BARRE ${f.name.take(26)} ${(System.nanoTime() - a) / 1000000}ms " + r.joinToString { "${it.n} ${m.nom(it.id)}" })
+            val t = trame(f); val a = System.nanoTime(); val b = Barre(modeles); val r = b.lire(t, lecture.nombresBarre(t)); val ms = (System.nanoTime() - a) / 1000000
+            Barre.JOURNAL = System.getenv("JOURNAL") != null; val a2 = System.nanoTime(); val r2 = b.lire(t, lecture.nombresBarre(t)); Barre.JOURNAL = false
+            if (r2 != r) println("BARRE relue autrement : $r2")
+            println("BARRE ${f.name.take(26)} ${ms}ms puis ${(System.nanoTime() - a2) / 1000000}ms " + r.joinToString { "${it.n} ${m.nom(it.id)}" })
         }
     }
 

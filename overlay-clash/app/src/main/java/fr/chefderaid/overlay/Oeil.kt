@@ -37,6 +37,7 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
     private val lecture = Lecture(c.assets.open("chiffres.txt").bufferedReader().use { it.readText() })
     private var detecteur: Detecteur? = null
     private var barre: Barre? = null
+    private val memoire = Memoire(c)
     private var avecBarre = false
     private var lecteur: ImageReader? = null
     private var ecran: VirtualDisplay? = null
@@ -89,6 +90,8 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
 
     /** Demande une analyse du village dès que l'image est stable, avec la barre d'armée si [armee]. */
     fun analyser(armee: Boolean) { h.post { demande = true; avecBarre = armee; suivante = null; empreinte = null } }
+    /** Nos fenêtres vont changer : ne pas prendre ce changement pour un mouvement du village. */
+    fun attendre() { h.post { posee = false; ageEmpreinte = 0 } }
     /** La carte et les repères sont dessinés : on peut surveiller les mouvements du village. */
     fun posee() { h.post { posee = true } }
     fun oublier() { h.post { demande = false; empreinte = null } }
@@ -122,7 +125,11 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
             demande = false
             val d = detecteur ?: Detecteur(c.assets.open("village.onnx").use { it.readBytes() }).also { detecteur = it }
             val carte = Carte.de(d.voir(t))
-            val armee = if (avecBarre && carte != null) (barre ?: Barre(c.assets.open("barre.bin").use { it.readBytes() }).also { barre = it }).lire(t, lecture.nombresBarre(t)) else null
+            val armee = if (avecBarre && carte != null) {
+                // La taille des cartes ne change pas d'une partie à l'autre : elle est retenue pour aller plus vite.
+                val b = barre ?: Barre(c.assets.open("barre.bin").use { it.readBytes() }, memoire.carte).also { barre = it }
+                b.lire(t, lecture.nombresBarre(t)).also { if (b.echelle != memoire.carte) memoire.carte = b.echelle }
+            } else null
             empreinte = n; ageEmpreinte = 0; posee = false
             main.post { if (!fini) sorties.analyse(carte, armee, t.h) }
         }

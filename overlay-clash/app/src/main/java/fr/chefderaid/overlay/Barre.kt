@@ -14,25 +14,27 @@ fun List<Carton>.regrouper() = groupBy { it.id }.map { (id, l) -> Carton(id, if 
 
 /**
  * Reconnaît les troupes, sorts et héros dans la barre du bas, en comparant chaque carte aux portraits du jeu réduits à 16 x 16.
- * La taille des cartes dépend de la forme de l'écran : on cherche la bonne échelle la première fois, puis on la retient.
+ * Un premier passage rapide trouve la taille et la ligne des cartes, puis chaque carte probable est ajustée finement.
+ * [echelle] : largeur d'une carte / hauteur de l'écran, 0 si inconnue. Elle dépend du téléphone, autant la retenir.
  */
-class Barre(modeles: ByteArray) {
-    private class Modele(val id: Int, val cases: IntArray, private val t: Array<FloatArray>) {
-        /** Les trois couleurs, centrées et normées sur les cases gardées (une sur [saut]). */
-        private fun norme(saut: Int): Array<FloatArray> {
+class Barre(modeles: ByteArray, var echelle: Float = 0f) {
+    /** Couleurs centrées et normées : [r] sur toutes les cases, [r4] sur une case sur quatre. */
+    private class Modele(val id: Int, val cases: IntArray, t: Array<FloatArray>) {
+        private fun norme(t: Array<FloatArray>, saut: Int): Array<FloatArray> {
             val g = cases.indices step saut; var s = 0f; for (k in t) for (i in g) s += k[i]
             val moy = s / (3 * g.count()); var q = 0f; for (k in t) for (i in g) q += (k[i] - moy) * (k[i] - moy)
             return Array(3) { k -> FloatArray(cases.size) { (t[k][it] - moy) / sqrt(q) } }
         }
-        private val a = norme(1); private val c = norme(4)
+        private val a = norme(t, 1); private val c = norme(t, SAUT)
         val r = a[0]; val v = a[1]; val b = a[2]; val r4 = c[0]; val v4 = c[1]; val b4 = c[2]
-        fun decalages(l: Int) = IntArray(cases.size) { cases[it] / G * l + cases[it] % G }
     }
-    private class Prise(val x: Int, val m: Modele, val note: Float, val second: Float)
+    /** Une carte reconnue : [x], [y] et [c] (largeur) en pixels. */
+    private class Prise(val x: Float, val y: Float, val c: Float, val m: Modele, val note: Float) { var second = 0f }
+    /** Meilleurs modèles du passage rapide, pour chaque position de la ligne. */
+    private class Ligne(val y: Int, val notes: Array<FloatArray>, val qui: Array<Array<Modele?>>) { var total = 0f }
 
     private val modeles: List<Modele>
     private val sieges: List<Modele>
-    private var echelle = 0f
 
     init {
         val o = ByteBuffer.wrap(modeles); val n = o.get().toInt() and 255
@@ -46,79 +48,153 @@ class Barre(modeles: ByteArray) {
 
     /** Les cartes de gauche à droite. [nombres] : les « x15 » lus à l'écran, avec leur position. */
     fun lire(t: Trame, nombres: List<Pair<Int, Int>>): List<Carton> {
-        var mieux = emptyList<Prise>(); var total = 0f; var s = 0f
-        fun essayer(e: Float) { val (p, n) = passer(t, e, 1); if (n > total) { total = n; mieux = p; s = e } }
-        if (echelle > 0) essayer(echelle)
-        if (mieux.size < 2) {
-            // Repérage rapide de l'échelle avec un point sur quatre, puis lecture précise autour de la meilleure.
-            var e = .074f; var s0 = 0f; var n0 = 0f
-            while (e < .145f) { val n = passer(t, e, 4).second; if (n > n0) { n0 = n; s0 = e }; e *= 1.05f }
-            if (s0 > 0) for (k in listOf(0f, -.025f, .025f)) essayer(s0 * (1 + k))
+        val b = Bande(t)
+        var l = if (echelle > 0) b.lire(echelle) else emptyList()
+        val connue = l.size >= 2
+        if (!connue) {
+            // Le passage rapide retient quelques tailles, l'ajustement fin les départage.
+            val essais = generateSequence(.074f) { it * 1.05f }.takeWhile { it < .145f }.mapNotNull { e -> b.passer(e).firstOrNull()?.let { e to it.total } }.sortedByDescending { it.second }.take(5)
+            for ((e, _) in essais.toList()) { val k = b.lire(e); if (valeur(k) > valeur(l)) l = k }
         }
-        if (mieux.size < 2) return emptyList()
-        echelle = s
-        val c = s * t.h
-        return mieux.sortedBy { it.x }.map { p ->
-            val x = p.x * c / G
-            val n = nombres.firstOrNull { it.first > x + c * .05f && it.first < x + c }?.second
+        if (l.size < 2) return emptyList()
+        // Les cartes trouvées donnent la taille exacte : une relecture rattrape celles qui manquaient.
+        val s = taille(l) / t.h
+        for (e in if (connue) floatArrayOf(s) else floatArrayOf(s, s * .98f, s * 1.02f)) { val k = b.lire(e); if (valeur(k) > valeur(l)) l = k }
+        echelle = taille(l) / t.h
+        return l.sortedBy { it.x }.map { p ->
+            val n = nombres.firstOrNull { it.first > p.x + p.c * .05f && it.first < p.x + p.c }?.second
             Carton(p.m.id, n ?: if (p.m.id >= HEROS || p.m.id in SIEGES) 1 else null)
         }
     }
 
-    private fun passer(t: Trame, s: Float, saut: Int): Pair<List<Prise>, Float> {
-        val z = s * t.h / G; val y0 = (t.h * .80f).toInt()
-        val l = (t.l / z).toInt(); val h = ((t.h - y0) / z).toInt()
-        val r = FloatArray(l * h); val v = FloatArray(l * h); val b = FloatArray(l * h)
-        for (y in 0 until h) for (x in 0 until l) {
-            val xa = (x * z).toInt(); val xb = min(t.l, max(xa + 1, ((x + 1) * z).toInt())); val ya = y0 + (y * z).toInt(); val yb = min(t.h, max(ya + 1, y0 + ((y + 1) * z).toInt()))
-            var i = 0; var j = 0; var k = 0
-            for (v0 in ya until yb) for (u in xa until xb) { val p = t.pixels[v0 * t.l + u]; i += p shr 16 and 255; j += p shr 8 and 255; k += p and 255 }
-            val n = ((xb - xa) * (yb - ya)).toFloat(); val q = y * l + x; r[q] = i / n; v[q] = j / n; b[q] = k / n
-        }
-        val s1 = FloatArray(l * h) { r[it] + v[it] + b[it] }; val s2 = FloatArray(l * h) { r[it] * r[it] + v[it] * v[it] + b[it] * b[it] }
-        // Le bas du portrait est toujours tout près du bas de l'écran.
-        val ya = max(0, ((.915f * t.h - y0) / z).toInt() - G); val yb = min(h - HAUT, ((t.h - y0) / z).toInt() - G)
-        var mieux = emptyList<Prise>(); var total = 0f
-        val note = FloatArray(max(0, l - G + 1)); val second = FloatArray(note.size); val qui = arrayOfNulls<Modele>(note.size)
-        fun ligne(y: Int, avec: List<Modele>): ArrayList<Prise> {
-            note.fill(0f); second.fill(0f)
-            for (m in avec) {
-                val dec = m.decalages(l); val n = 3f * ((dec.size + saut - 1) / saut)
-                val mr = if (saut == 1) m.r else m.r4; val mv = if (saut == 1) m.v else m.v4; val mb = if (saut == 1) m.b else m.b4
-                for (x in note.indices) {
-                    val o = y * l + x; var a = 0f; var e = 0f; var c = 0f; var i = 0
-                    while (i < dec.size) { val p = o + dec[i]; e += s1[p]; c += s2[p]; a += mr[i] * r[p] + mv[i] * v[p] + mb[i] * b[p]; i += saut }
-                    val d = c - e * e / n
-                    if (d < n * 400) continue // fond uni : rien à reconnaître
-                    val f = a / sqrt(d)
-                    if (f > note[x]) { if (qui[x]?.id != m.id || note[x] == 0f) second[x] = note[x]; note[x] = f; qui[x] = m } else if (f > second[x] && m.id != qui[x]?.id) second[x] = f
+    private fun taille(l: List<Prise>) = l.sortedByDescending { it.note }.take(5).map { it.c }.sorted().let { it[it.size / 2] }
+    private fun valeur(l: List<Prise>) = l.sumOf { it.note - .6 }
+
+    /** Le bas de l'image, avec des sommes cumulées : la couleur moyenne d'un rectangle se lit en quatre accès. */
+    private inner class Bande(val t: Trame) {
+        val y0 = (t.h * .78f).toInt(); val ht = t.h - y0; val w = t.l + 1
+        val r = IntArray(w * (ht + 1)); val v = IntArray(w * (ht + 1)); val b = IntArray(w * (ht + 1))
+
+        init {
+            for (y in 0 until ht) {
+                var i = 0; var j = 0; var k = 0
+                for (x in 0 until t.l) {
+                    val p = t.pixels[(y0 + y) * t.l + x]; i += p shr 16 and 255; j += p shr 8 and 255; k += p and 255
+                    val q = (y + 1) * w + x + 1; r[q] = r[q - w] + i; v[q] = v[q - w] + j; b[q] = b[q - w] + k
                 }
             }
-            val pris = ArrayList<Prise>()
-            for (x in note.indices.filter { note[it] > .72f }.sortedByDescending { note[it] })
-                if (pris.none { abs(it.x - x) < G * .85f }) pris += Prise(x, qui[x]!!, note[x], second[x])
-            // Un vrai portrait colle très bien, ou bien nettement mieux que tous les autres.
-            pris.removeAll { val petit = it.m.cases.size < 45; it.note < (if (petit) .9f else .84f) && (petit || it.note < .75f || it.note - it.second < .22f) }
+        }
+
+        fun lire(s: Float): List<Prise> {
+            val z = s * t.h / G
+            val (li, l) = passer(s).take(2).map { it to cartes(it, z, modeles) }.maxByOrNull { valeur(it.second) } ?: return emptyList()
+            val tout = ArrayList(l)
+            // Les engins de siège sont dessinés un peu plus haut dans leur carte.
+            if (tout.isNotEmpty()) {
+                val g = Grille(z)
+                (max(0, li.y - 5)..li.y - 2).flatMap { cartes(g.ligne(it, sieges), z, sieges) }.filter { it.note > .8f }.sortedByDescending { it.note }
+                    .forEach { p -> if (tout.none { abs(it.x - p.x) < p.c * .8f }) tout += p }
+            }
+            return tout
+        }
+
+        /** Les lignes possibles pour cette taille, la meilleure d'abord : le bas du portrait est toujours tout près du bas de l'écran. */
+        fun passer(s: Float): List<Ligne> {
+            val z = s * t.h / G; val g = Grille(z)
+            val haut = max(0, ((.915f * t.h - y0) / z).toInt() - G); val bas = min(g.h - HAUT, (ht / z).toInt() - G)
+            return (haut..bas).map { g.ligne(it, modeles) }.sortedByDescending { it.total }
+        }
+
+        private inner class Grille(z: Float) {
+            val l = (t.l / z).toInt(); val h = (ht / z).toInt()
+            val gr = FloatArray(l * h); val gv = FloatArray(l * h); val gb = FloatArray(l * h); val s1: FloatArray; val s2: FloatArray
+            init {
+                for (y in 0 until h) for (x in 0 until l) {
+                    val xa = (x * z).toInt(); val xb = min(t.l, max(xa + 1, ((x + 1) * z).toInt())); val ya = (y * z).toInt(); val yb = min(ht, max(ya + 1, ((y + 1) * z).toInt()))
+                    val n = ((xb - xa) * (yb - ya)).toFloat(); val a = ya * w; val c = yb * w; val q = y * l + x
+                    gr[q] = (r[c + xb] - r[c + xa] - r[a + xb] + r[a + xa]) / n; gv[q] = (v[c + xb] - v[c + xa] - v[a + xb] + v[a + xa]) / n; gb[q] = (b[c + xb] - b[c + xa] - b[a + xb] + b[a + xa]) / n
+                }
+                s1 = FloatArray(l * h) { gr[it] + gv[it] + gb[it] }; s2 = FloatArray(l * h) { gr[it] * gr[it] + gv[it] * gv[it] + gb[it] * gb[it] }
+            }
+
+            fun ligne(y: Int, avec: List<Modele>): Ligne {
+                val nx = max(0, l - G + 1); val li = Ligne(y, Array(nx) { FloatArray(GARDES) }, Array(nx) { arrayOfNulls<Modele>(GARDES) })
+                if (y > h - HAUT) return li
+                for (m in avec) {
+                    val dec = IntArray((m.cases.size + SAUT - 1) / SAUT) { m.cases[it * SAUT].let { c -> c / G * l + c % G } }; val n = 3f * dec.size
+                    for (x in 0 until nx) {
+                        val o = y * l + x; var a = 0f; var e = 0f; var c = 0f
+                        for (i in dec.indices) { val p = o + dec[i]; val k = i * SAUT; e += s1[p]; c += s2[p]; a += m.r4[k] * gr[p] + m.v4[k] * gv[p] + m.b4[k] * gb[p] }
+                        val d = c - e * e / n
+                        if (a <= 0 || d < n * 400) continue // fond uni : rien à reconnaître
+                        val f = a / sqrt(d); val no = li.notes[x]
+                        if (f <= no[GARDES - 1]) continue
+                        var k = GARDES - 1; val qu = li.qui[x]
+                        while (k > 0 && no[k - 1] < f) { no[k] = no[k - 1]; qu[k] = qu[k - 1]; k-- }
+                        no[k] = f; qu[k] = m
+                    }
+                }
+                sommets(li, .7f).forEach { li.total += li.notes[it][0] - .55f }
+                return li
+            }
+        }
+
+        private fun sommets(l: Ligne, seuil: Float): List<Int> {
+            val pris = ArrayList<Int>()
+            for (x in l.notes.indices.filter { l.notes[it][0] > seuil }.sortedByDescending { l.notes[it][0] }) if (pris.none { abs(it - x) < G * .4f }) pris += x
             return pris
         }
-        var haut = 0
-        for (y in ya..yb) {
-            val pris = ligne(y, modeles); val n = pris.sumOf { it.note - .6 }.toFloat()
-            if (n > total) { total = n; mieux = pris; haut = y }
+
+        /** Ajuste chaque carte probable de la ligne, puis garde celles qui ressemblent vraiment à un portrait. */
+        private fun cartes(l: Ligne, z: Float, avec: List<Modele>): List<Prise> {
+            val pris = ArrayList<Prise>()
+            for (x in sommets(l, .5f)) {
+                val essais = (max(0, x - 1)..min(l.qui.size - 1, x + 1)).flatMap { l.qui[it].filterNotNull() }.distinct()
+                var p = essais.map { ajuster(it, x * z, l.y * z, z, z * .5f, 0f) }.sortedByDescending { it.note }
+                p = p.take(3).map { q -> ajuster(q.m, q.x, q.y, q.c / G, z * .25f, .02f) }.sortedByDescending { it.note } + p.drop(3)
+                val q = p.firstOrNull() ?: continue
+                q.second = p.firstOrNull { it.m.id != q.m.id }?.note ?: 0f; pris += q
+            }
+            val garde = ArrayList<Prise>()
+            for (q in pris.sortedByDescending { it.note }) {
+                if (JOURNAL) println("  %.0f %d %.3f %.3f %d".format(java.util.Locale.ROOT, q.x, q.m.id, q.note, q.second, q.m.cases.size))
+                if (garde.none { abs(it.x - q.x) < q.c * .8f } && vrai(q)) garde += q
+            }
+            return garde
         }
-        // Les engins de siège sont dessinés un peu plus haut dans leur carte.
-        if (saut == 1 && mieux.isNotEmpty()) {
-            val plus = (max(0, haut - 5)..haut - 2).flatMap { y -> ligne(y, sieges) }.filter { it.note > .8f }.sortedByDescending { it.note }
-            val tout = ArrayList(mieux)
-            for (p in plus) if (tout.none { abs(it.x - p.x) < G * .85f }) tout += p
-            mieux = tout
+
+        /** Un vrai portrait colle très bien, ou bien nettement mieux que tous les autres. */
+        private fun vrai(q: Prise): Boolean = if (q.m.cases.size < 45) q.note > .9f else q.note > .84f || q.note > .75f && q.note - q.second > .22f
+
+        private fun ajuster(m: Modele, x: Float, y: Float, z: Float, pas: Float, zoom: Float): Prise {
+            var p = Prise(x, y, z * G, m, 0f)
+            for (e in if (zoom > 0) floatArrayOf(1 - zoom, 1f, 1 + zoom) else floatArrayOf(1f)) for (i in -1..1) for (j in -1..1) {
+                val zz = z * e; val xx = x + i * pas + (z - zz) * G / 2; val yy = y + j * pas + (z - zz) * G / 2
+                val n = note(m, xx, yy, zz); if (n > p.note) p = Prise(xx, yy, zz * G, m, n)
+            }
+            return p
         }
-        return mieux to total
+
+        private fun note(m: Modele, x: Float, y: Float, z: Float): Float {
+            if (x < 0 || y < 0 || x + z * G > t.l || y + z * HAUT > ht) return 0f
+            var e = 0f; var c = 0f; var a = 0f
+            for (i in m.cases.indices) {
+                val k = m.cases[i]; val xa = (x + k % G * z + .5f).toInt(); val xb = (x + (k % G + 1) * z + .5f).toInt(); val ya = (y + k / G * z + .5f).toInt() * w; val yb = min(ht, (y + (k / G + 1) * z + .5f).toInt()) * w
+                val n = 1f / ((xb - xa) * (yb - ya) / w)
+                val u = (r[yb + xb] - r[yb + xa] - r[ya + xb] + r[ya + xa]) * n; val o = (v[yb + xb] - v[yb + xa] - v[ya + xb] + v[ya + xa]) * n; val q = (b[yb + xb] - b[yb + xa] - b[ya + xb] + b[ya + xa]) * n
+                e += u + o + q; c += u * u + o * o + q * q; a += m.r[i] * u + m.v[i] * o + m.b[i] * q
+            }
+            val d = c - e * e / (3f * m.cases.size)
+            return if (d < 1200f * m.cases.size) 0f else a / sqrt(d)
+        }
     }
 
     companion object {
         private const val G = 16
         private const val HAUT = 11
+        private const val SAUT = 4
+        private const val GARDES = 5
+        var JOURNAL = false
         const val HEROS = 28000000
         val SIEGES = setOf(4000051, 4000052, 4000062, 4000075, 4000087, 4000091, 4000092, 4000135, 4000188)
     }
