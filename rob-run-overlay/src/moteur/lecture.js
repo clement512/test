@@ -272,6 +272,12 @@ export function lireBillets(img, c = cadre(img.l, img.h), d = { dx: 0, dy: 0 }) 
   return total;
 }
 
+/** Le sac et ses billets. billets : null si le sac n'est pas à l'écran. */
+function lireContenu(img, c, d) {
+  const sac = lireSac(img, c, d);
+  return { sac, billets: sac === null ? null : lireBillets(img, c, d) };
+}
+
 /** Fenêtre de vente : coût des objets, bonus, montant de l'affaire. Les trois doivent tomber juste. */
 export function lireVente(img, c = cadre(img.l, img.h)) {
   const bouton = chercherCitron(img, c, [610, 876, 1060, 918]);
@@ -281,7 +287,7 @@ export function lireVente(img, c = cadre(img.l, img.h)) {
   const cout = lire(img, c, [925, 752, 1057, 785], 'gris', PETIT, 1, d);
   const bonus = lire(img, c, [925, 776, 1057, 809], 'gris', PETIT, 1, d);
   if (!cout || !bonus || cout.valeur + bonus.valeur !== total.valeur) return null;
-  return { fenetre: 'vente', cout: cout.valeur, bonus: bonus.valeur, total: total.valeur, sac: lireSac(img, c, d) };
+  return { fenetre: 'vente', cout: cout.valeur, bonus: bonus.valeur, total: total.valeur, ...lireContenu(img, c, d) };
 }
 
 /** Bureau de blanchiment : argent sale posé dessus, argent propre à retirer, compte en banque. */
@@ -293,7 +299,7 @@ export function lireBureau(img, c = cadre(img.l, img.h)) {
   const sale = lire(img, c, [760, 266, 988, 324], 'citron', 26.4, ETROIT, d);
   const banque = lire(img, c, [925, 665, 1067, 699], 'jaune', PETIT, 1, d);
   if (!sale || sale.texte[0] !== '$' || !banque || banque.texte[0] === '$') return null;
-  const lu = { fenetre: 'bureau', onglet, sale: sale.valeur, banque: banque.valeur, propre: null, actif: null, sac: lireSac(img, c, d) };
+  const lu = { fenetre: 'bureau', onglet, sale: sale.valeur, banque: banque.valeur, propre: null, actif: null, ...lireContenu(img, c, d) };
   if (onglet === 'blanchiment') {
     const propre = lire(img, c, [760, 500, 990, 556], 'jaune', 21.6, ETROIT, d);
     lu.propre = propre && propre.texte[0] !== '$' ? propre.valeur : null;
@@ -340,8 +346,26 @@ export function lireZone(img) {
 export function lireEcran(img) {
   const c = cadre(img.l, img.h);
   const zone = lireZone(img);
-  const lu = lireVente(img, c) || lireBureau(img, c);
-  if (lu) return { ...lu, zone };
-  const sac = lireSac(img, c);
-  return { fenetre: sac === null ? null : 'sac', sac, zone };
+  const lu = lireVente(img, c) || lireBureau(img, c) || lireContenu(img, c, { dx: 0, dy: 0 });
+  return { fenetre: lu.sac === null ? null : 'sac', ...lu, zone };
+}
+
+/** Les endroits de l'écran où l'on lit, en cotes 1920 × 1080. */
+const ENDROITS = { sac: [1115, 147, 1571, 876], vente: [610, 752, 1060, 918], bureau: [683, 191, 1067, 699] };
+
+/** Ce qu'un rectangle posé sur l'écran empêche de lire. Rectangle et écran en points de l'image. */
+export function endroitsCaches({ x0, y0, x1, y1 }, l, h) {
+  const c = cadre(l, h);
+  const zones = Object.entries(ENDROITS).map(([nom, z]) => [nom, placer(c, z)]);
+  zones.push(['carte', { x0: c.gauche + 43 * c.s, x1: c.gauche + 255 * c.s, y0: 40 * c.s, y1: 221 * c.s }]);
+  return zones.filter(([, z]) => x0 < z.x1 && z.x0 < x1 && y0 < z.y1 && z.y0 < y1).map(([nom]) => nom);
+}
+
+/** Un écran tout noir : le plein écran exclusif refuse parfois de se laisser regarder. */
+export function toutNoir({ l, h, d }) {
+  for (let y = h >> 5; y < h; y += h >> 4) for (let x = l >> 5; x < l; x += l >> 4) {
+    const i = (y * l + x) * 4;
+    if (d[i] > 6 || d[i + 1] > 6 || d[i + 2] > 6) return false;
+  }
+  return true;
 }

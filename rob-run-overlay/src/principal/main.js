@@ -1,16 +1,22 @@
 // Perpète : overlay non officiel pour ROB RUN.
-// Le programme ne lit ni la mémoire, ni l'écran, ni le réseau du jeu, et n'envoie aucune touche.
-// Il affiche deux fenêtres ordinaires et réagit à cinq raccourcis clavier.
+// Le programme ne lit ni la mémoire ni le réseau du jeu, ne modifie aucun de ses fichiers et n'envoie aucune touche.
+// Il affiche deux fenêtres ordinaires et réagit à cinq raccourcis clavier. Si le joueur active le suivi automatique,
+// il regarde aussi l'écran (regard.js) et lit le journal que le jeu écrit sur le disque (suiveur.js).
 import {
-  app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, protocol, screen, session, shell, Tray,
+  app, BrowserWindow, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, protocol, screen, session, shell, Tray,
 } from 'electron';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { creerRegard } from './regard.js';
 import { creerStockage } from './stockage.js';
+import { creerSuiveur, dossiersDuJeu } from './suiveur.js';
+import { creerSuivi } from './suivi.js';
 import { servir } from './protocole.js';
-import { annulable, assainir, reduire, reprendre } from '../moteur/etat.js';
-import { accrocher, centrer, degager, placer } from '../moteur/placement.js';
+import { annulable, assainir, reduire, reprendre, visible } from '../moteur/etat.js';
+import { cadre, endroitsCaches } from '../moteur/lecture.js';
+import { accrocher, centrer, degager, placer, taillePhysique } from '../moteur/placement.js';
 import { MINUTE, REAPPARITION, VILLE } from '../donnees/regles.js';
 import { SOURCES } from '../donnees/sources.js';
 
@@ -74,6 +80,7 @@ function infos() {
     erreurSauvegarde,
     reprise: lecture.origine === 'precedent',
     ecrans: screen.getAllDisplays().map((d, i) => ({ id: d.id, nom: `Écran ${i + 1} (${d.size.width} × ${d.size.height})`, principal: d.id === principal })),
+    suivi: infosSuivi(),
   };
 }
 
@@ -86,14 +93,21 @@ function diffuser() {
   for (const f of [hud, panneau]) envoyer(f, 'etat', etat, i);
 }
 
-function agir(action) {
+/** Des lectures à la suite, comme celles du bureau de blanchiment, s'annulent d'un seul coup. */
+const EN_SERIE = new Set(['suivi/bureau', 'suivi/billets']);
+
+/** seul : l'action vient du suivi automatique. Elle ne s'annule que si elle a changé quelque chose de visible. */
+function agir(action, seul = false) {
   const avant = etat;
   const apres = reduire(etat, action, Date.now());
   if (apres === avant) return;
   etat = apres;
+  const serie = seul && EN_SERIE.has(action.type) ? action.type : null;
   // Une fois la partie commencée, « Revenir en arrière » ne ramène pas à l'écran d'accueil.
   if (!avant.pret) passe = [];
-  else if (annulable(action.type)) passe = [...passe, { ...avant, reglages: null }].slice(-30);
+  else if (annulable(action.type) && (!seul || visible(avant, apres)) && !(serie && passe.at(-1)?.serie === serie)) {
+    passe = [...passe, { serie, etat: { ...avant, reglages: null, suivi: null } }].slice(-30);
+  }
   apresChangement(avant);
 }
 
@@ -102,7 +116,8 @@ function annuler() {
   if (!precedent) return;
   const avant = etat;
   passe = passe.slice(0, -1);
-  etat = { ...precedent, reglages: etat.reglages };
+  // On garde ce que le suivi a vu : sinon il recompterait aussitôt ce que le joueur vient de retirer.
+  etat = { ...precedent.etat, reglages: etat.reglages, suivi: etat.suivi };
   apresChangement(avant);
 }
 
@@ -111,12 +126,106 @@ function apresChangement(avant) {
   const a = avant.reglages;
   if (r !== a) {
     if (JSON.stringify(r.raccourcis) !== JSON.stringify(a.raccourcis)) appliquerRaccourcis();
+    if (r.suivi.journal !== a.suivi.journal || r.suivi.dossier !== a.suivi.dossier) suiveur.oublier();
+    if (!a.suivi.ecran && !a.suivi.journal) suivi.recommencer();
     if (r.fenetreNormale !== a.fenetreNormale) recreerPanneau();
     if (!deplacement) poserHud();
   }
   diffuser();
   if (etat.pret !== avant.pret) montrerHud();
   sauverBientot();
+}
+
+// --- Suivi automatique ---
+
+const suivi = creerSuivi({ lireEtat: () => etat, agir: (action) => agir(action, true) });
+
+const suiveur = creerSuiveur({
+  async dossiers() {
+    if (process.env.PERPETE_JOURNAL) return [process.env.PERPETE_JOURNAL];
+    const { dossier } = etat.reglages.suivi;
+    return dossier ? [dossier] : dossiersDuJeu(path.join(app.getPath('home'), 'AppData', 'LocalLow'));
+  },
+  surMessages(messages, avant) {
+    suivi.surMessages(messages, avant);
+    montrerSuivi();
+  },
+});
+
+/** Une image de l'écran, en points réels. ou : numéro d'écran, ou point { x, y } de la souris. */
+async function capturer(ou) {
+  const ecrans = screen.getAllDisplays();
+  const e = ecrans.find((d) => d.id === ou) ?? (typeof ou === 'object' ? screen.getDisplayNearestPoint(ou) : ecranDuJeu());
+  const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: taillePhysique(e) });
+  const image = (sources.find((s) => s.display_id === String(e.id)) ?? sources[ecrans.indexOf(e)] ?? sources[0])?.thumbnail;
+  if (!image || image.isEmpty()) return null;
+  const { width: l, height: h } = image.getSize();
+  return { l, h, d: image.toBitmap(), ecran: e.id, png: () => image.toPNG() };
+}
+
+const regard = creerRegard({
+  titres: async () => (await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 0, height: 0 } })).map((s) => s.name),
+  souris: () => screen.getCursorScreenPoint(),
+  capturer,
+  cache: () => panneauVisible() && !etat.reglages.fenetreNormale,
+  enVille: () => Boolean(etat.ville.debut),
+  vivant: () => etat.reglages.suivi.journal && Date.now() - (suiveur.infos().ecrit ?? 0) < 30_000,
+  surLecture(lu, t) {
+    const vite = suivi.surLecture(lu, t);
+    montrerSuivi();
+    return vite;
+  },
+});
+
+/** Ce que l'affichage en jeu empêche de lire sur l'écran du jeu. */
+function endroitsSousLAffichage() {
+  if (!etat.reglages.suivi.ecran || !hudVisible || !hud || hud.isDestroyed()) return [];
+  const c = hud.getBounds();
+  const e = screen.getDisplayMatching(c);
+  const { ecran } = regard.infos();
+  if (ecran !== null && ecran !== e.id) return [];
+  const [x, y, f] = [c.x - e.bounds.x, c.y - e.bounds.y, e.scaleFactor];
+  const { width: l, height: h } = taillePhysique(e);
+  return endroitsCaches({ x0: x * f, y0: y * f, x1: (x + c.width) * f, y1: (y + c.height) * f }, l, h);
+}
+
+let derniereImage = null; // demandée par le joueur
+
+function infosSuivi() {
+  const { ecran, journal } = etat.reglages.suivi;
+  const vu = regard.infos();
+  const j = suiveur.infos();
+  return {
+    ...suivi.infos(),
+    ouvert: vu.ouvert,
+    ecran: ecran ? { statut: vu.statut, devant: vu.devant, lu: vu.lu } : null,
+    journal: journal ? { fichier: j.fichier, ecrit: j.ecrit } : null,
+    caches: endroitsSousLAffichage(),
+    image: derniereImage,
+  };
+}
+
+let suiviMontre = '';
+/** Prévient l'interface quand le suivi a du nouveau, sans la redessiner pour rien. */
+function montrerSuivi() {
+  const { ecran, journal, ...reste } = infosSuivi();
+  const cle = JSON.stringify([ecran?.statut, ecran?.devant, journal?.fichier, reste]);
+  if (cle === suiviMontre && !panneauVisible()) return;
+  suiviMontre = cle;
+  diffuser();
+}
+
+let enMarche = false;
+function suivre(seconde) {
+  const { ecran, journal } = etat.reglages.suivi;
+  if (!etat.pret || !(ecran || journal)) return;
+  if (journal && (suiveur.infos().fichier || seconde % 5 === 0)) suiveur.tic();
+  const { ouvert, statut } = regard.infos();
+  suivi.battre(ouvert);
+  // Une fois par partie, dire que ça marche : sinon on ne le découvre qu'à la première vente.
+  if (!enMarche && statut === 'lu') suivi.annoncer('Suivi automatique en marche');
+  enMarche = ouvert && (enMarche || statut === 'lu');
+  montrerSuivi();
 }
 
 // --- Fenêtres ---
@@ -142,6 +251,8 @@ function ecranDuPanneau() {
   return second || ecranDuJeu();
 }
 
+const panneauVisible = () => Boolean(panneau && !panneau.isDestroyed() && panneau.isVisible());
+
 const auDessus = (f) => {
   f.setAlwaysOnTop(true, 'screen-saver');
   f.moveTop();
@@ -150,7 +261,7 @@ const auDessus = (f) => {
 /** Ordre des fenêtres : le jeu, l'affichage, puis le panneau (sauf quand on déplace l'affichage). */
 function remonter() {
   if (hud?.isVisible()) auDessus(hud);
-  if (panneau && !panneau.isDestroyed() && panneau.isVisible() && !etat.reglages.fenetreNormale && !deplacement) auDessus(panneau);
+  if (panneauVisible() && !etat.reglages.fenetreNormale && !deplacement) auDessus(panneau);
 }
 
 /** Sur un petit écran, décale le panneau pour que l'affichage en jeu reste lisible à côté. */
@@ -223,7 +334,7 @@ function deplacerHud(actif) {
   montrerHud();
   if (!actif) {
     poserHud();
-    if (panneau && !panneau.isDestroyed() && panneau.isVisible()) panneau.focus();
+    if (panneauVisible()) panneau.focus();
   }
   diffuser();
 }
@@ -359,6 +470,8 @@ function battre() {
     dernierDedans = dedans;
   } else dernierDedans = null;
 
+  suivre(Math.floor(t / 1000));
+
   if (t - derniereEcriture > MINUTE) {
     derniereEcriture = t;
     sauver();
@@ -378,6 +491,17 @@ const venantDeNous = (e) => {
   }
 };
 
+async function enregistrer(texte, options, message) {
+  const { canceled, filePath } = await dialog.showSaveDialog(panneau, options);
+  if (canceled || !filePath) return null;
+  try {
+    await writeFile(filePath, texte, 'utf8');
+    return { ok: true, message };
+  } catch {
+    return { ok: false, message: 'Écriture impossible dans ce dossier. Choisis-en un autre.' };
+  }
+}
+
 const DEMANDES = {
   'panneau/fermer': () => fermerPanneau(),
   'hud/hauteur'(h) {
@@ -387,12 +511,48 @@ const DEMANDES = {
     else hud.setSize(tailleHud().width, hauteurHud);
   },
   'hud/deplacer': (actif) => deplacerHud(actif === true),
+  /** Sous la mini-carte : le seul endroit où l'affichage ne cache ni le sac, ni la carte, ni les barres du jeu. */
+  'hud/degager'() {
+    const e = ecranDuJeu();
+    const { width: l, height: h } = taillePhysique(e);
+    agir({ type: 'reglages/maj', valeurs: { coin: 'haut-gauche', dx: 16, dy: Math.round((240 * cadre(l, h).s) / e.scaleFactor) } });
+  },
   'raccourcis/pause'(actif) {
     if (actif !== true) return reprendreRaccourcis();
     raccourcisEnPause = true;
     globalShortcut.unregisterAll();
     return undefined;
   },
+  'suivi/repondre'(oui) { suivi.repondre(oui === true); diffuser(); },
+  async 'suivi/dossier'() {
+    const { canceled, filePaths } = await dialog.showOpenDialog(panneau, { title: 'Dossier où ROB RUN écrit Player.log', properties: ['openDirectory'] });
+    if (!canceled && filePaths[0]) agir({ type: 'reglages/maj', valeurs: { suivi: { dossier: filePaths[0] } } });
+  },
+  async 'suivi/extrait'() {
+    const texte = await suiveur.extraire([os.userInfo().username, os.hostname()]);
+    if (!texte) return { ok: false, message: 'Je ne trouve pas Player.log. Lance ROB RUN une fois, ou choisis son dossier.' };
+    return enregistrer(texte, { title: 'Enregistrer un extrait du journal', defaultPath: 'rob-run-journal.txt', filters: [{ name: 'Texte', extensions: ['txt'] }] }, 'Extrait enregistré. Relis-le avant de le partager : un pseudo peut y rester.');
+  },
+  /** Le joueur a dix secondes pour montrer ce que je ne lis pas. */
+  async 'suivi/image'() {
+    if (!etat.reglages.fenetreNormale) fermerPanneau();
+    suivi.annoncer('Image dans 10 s : montre ce que je ne lis pas', 10_000);
+    montrerSuivi();
+    await new Promise((r) => { setTimeout(r, 10_000); });
+    try {
+      const image = await regard.photographier();
+      const dossier = path.join(stockage.dossier, 'images');
+      await mkdir(dossier, { recursive: true });
+      const fichier = path.join(dossier, `ecran-${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.png`);
+      await writeFile(fichier, image.png());
+      derniereImage = fichier;
+      suivi.annoncer('Image enregistrée');
+    } catch {
+      suivi.annoncer('Image impossible : l’écran ne se laisse pas lire');
+    }
+    montrerSuivi();
+  },
+  'suivi/images': () => { if (derniereImage) shell.showItemInFolder(derniereImage); },
   annuler: () => annuler(),
   son: () => jouer('pret'),
   source: (i) => { if (Number.isInteger(i) && SOURCES[i]) shell.openExternal(SOURCES[i].url); },
@@ -402,18 +562,9 @@ const DEMANDES = {
     app.quit();
   },
   quitter: () => app.quit(),
-  async exporter() {
-    const { canceled, filePath } = await dialog.showSaveDialog(panneau, {
-      title: 'Enregistrer une copie', defaultPath: 'perpete-sauvegarde.json', filters: [{ name: 'Sauvegarde Perpète', extensions: ['json'] }],
-    });
-    if (canceled || !filePath) return null;
-    try {
-      await writeFile(filePath, JSON.stringify(etat, null, 2), 'utf8');
-      return { ok: true, message: 'Copie enregistrée.' };
-    } catch {
-      return { ok: false, message: 'Écriture impossible dans ce dossier. Choisis-en un autre.' };
-    }
-  },
+  exporter: () => enregistrer(JSON.stringify(etat, null, 2), {
+    title: 'Enregistrer une copie', defaultPath: 'perpete-sauvegarde.json', filters: [{ name: 'Sauvegarde Perpète', extensions: ['json'] }],
+  }, 'Copie enregistrée.'),
   async importer() {
     const { canceled, filePaths } = await dialog.showOpenDialog(panneau, {
       title: 'Reprendre une copie', properties: ['openFile'], filters: [{ name: 'Sauvegarde Perpète', extensions: ['json'] }],
@@ -434,6 +585,7 @@ const DEMANDES = {
 ipcMain.handle('lire', (e) => (venantDeNous(e) ? { etat, infos: infos() } : null));
 ipcMain.on('agir', (e, action) => {
   if (!venantDeNous(e) || !action || typeof action !== 'object') return;
+  suivi.surActionDuJoueur(action);
   agir(action);
 });
 ipcMain.handle('commander', (e, nom, valeur) => (venantDeNous(e) && Object.hasOwn(DEMANDES, nom) ? DEMANDES[nom](valeur) : null));
@@ -484,11 +636,16 @@ if (!app.requestSingleInstanceLock()) {
     hud.once('ready-to-show', montrerHud);
     panneau.once('ready-to-show', () => {
       // D'habitude, seul l'affichage en jeu apparaît. Le panneau s'ouvre s'il y a quelque chose à faire ou à lire.
-      if (!etat.pret || etat.reglages.fenetreNormale || lecture.origine === 'precedent' || raccourcisEnEchec.length) ouvrirPanneau();
+      const aDire = lecture.origine === 'precedent' || raccourcisEnEchec.length || !etat.reglages.suivi.vu;
+      if (!etat.pret || etat.reglages.fenetreNormale || aDire) ouvrirPanneau();
     });
 
     for (const ev of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(ev, () => { poserHud(); diffuser(); });
     powerMonitor.on('suspend', sauver);
     setInterval(battre, 1000);
+    setInterval(() => {
+      const { ecran, journal } = etat.reglages.suivi;
+      if (etat.pret && (ecran || journal)) regard.tic(ecran);
+    }, 250);
   });
 }

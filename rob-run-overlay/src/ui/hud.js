@@ -15,7 +15,13 @@ let etat = null;
 let infos = {};
 let visible = true;
 
-function peine(plan) {
+/** Ce que le suivi vient de noter, le temps de le lire. */
+function noteDuSuivi(t) {
+  const note = infos.suivi?.note;
+  return note && note.fin > t ? note.texte : null;
+}
+
+function peine(plan, note) {
   const { total } = plan.fortune;
   const { base } = plan.ans;
   const part = base >= PEINE.plafondServeur ? 0 : (total % PEINE.dollarsParAn) / PEINE.dollarsParAn;
@@ -23,10 +29,10 @@ function peine(plan) {
   return html`<section class="bloc">
     ${batons({ annees: base, part, dette: etat.profil.dette })}
     <p class="ligne ans"><span>${pluriel(plan.ans.total, 'an')}</span><span>${court(total)}</span></p>
-    <p class="ligne usee">
+    ${note ? html`<p class="note">${note}</p>` : html`<p class="ligne usee">
       <span>${plan.raidDans === null ? 'Raid : date inconnue' : plan.raidDans > 0 ? `Raid dans ${duree(plan.raidDans)}` : 'Raid passé'}</span>
       <span>${mesure === null ? '' : parHeure(mesure)}</span>
-    </p>
+    </p>`}
   </section>`;
 }
 
@@ -65,11 +71,12 @@ function dessiner() {
   const t = Date.now();
   const plan = faireLePlan(etat, t);
   const { modules, taille, opacite } = etat.reglages;
+  const note = noteDuSuivi(t);
   document.documentElement.style.fontSize = `${16 * taille}px`;
   render(html`
     ${infos.deplacement ? html`<div class="consigne"><span>Fais-moi glisser</span><button @click=${() => pont.commander('hud/deplacer', false)}>Terminé</button></div>` : nothing}
     <div class="plaque ${infos.deplacement ? 'deplacer' : ''}" .style=${`--fond:${Math.round(opacite * 100)}%`}>
-      ${modules.peine ? peine(plan) : nothing}
+      ${modules.peine ? peine(plan, note) : note ? html`<p class="bloc note">${note}</p>` : nothing}
       ${modules.action ? action(plan) : nothing}
       ${modules.ville ? ville(t) : nothing}
       ${modules.minuteurs ? minuteurs(t) : nothing}

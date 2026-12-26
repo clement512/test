@@ -2,7 +2,7 @@ import { html, nothing } from '../vendor/lit-html/lit-html.js';
 import { compteur } from '../champs.js';
 import { annoncer } from '../annonces.js';
 import { chercher, FICHE, RARETES, verdict } from '../../moteur/recherche.js';
-import { valeurSac } from '../../moteur/etat.js';
+import { dejaCompte, valeurSac } from '../../moteur/etat.js';
 import { bonusCentre, prix } from '../../moteur/calculs.js';
 import { district } from '../../moteur/plan.js';
 import { court, montant, pluriel } from '../../moteur/format.js';
@@ -56,7 +56,12 @@ function sac(ctx) {
   const bonus = bonusCentre(district(etat.possede));
   const vendre = (acheteur, nom, centre = false) => {
     const v = valeurSac(etat, acheteur, centre);
-    return v.quantite ? html`<button class=${centre ? '' : 'fort'} @click=${() => { agir('sac/vendre', { acheteur, centre }); annoncer(`${court(v.total)} ajoutés à ton liquide.`, { nom: 'Annuler', faire: () => ctx.commander('annuler') }); }}>Vendu au ${nom} : ${court(v.total)}</button>` : nothing;
+    const vendu = () => {
+      const deja = dejaCompte(etat, v.total, Date.now());
+      agir('sac/vendre', { acheteur, centre });
+      annoncer(deja ? `Déjà compté tout seul : ${court(deja.montant)}. J’ai vidé ton sac.` : `${court(v.total)} ajoutés à ton liquide.`, { nom: 'Annuler', faire: () => ctx.commander('annuler') });
+    };
+    return v.quantite ? html`<button class=${centre ? '' : 'fort'} @click=${vendu}>Vendu au ${nom} : ${court(v.total)}</button>` : nothing;
   };
   return html`<section class="sac"><h2>Ton sac</h2>
     <p><strong>${montant(total.total)}</strong> pour ${pluriel(total.cases, 'case')}. Les moins rentables sont en bas.</p>

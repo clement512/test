@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placer, accrocher, centrer, degager } from '../../src/moteur/placement.js';
+import { placer, accrocher, centrer, degager, taillePhysique } from '../../src/moteur/placement.js';
 
 const zone = { x: 100, y: 50, width: 1920, height: 1080 };
 const taille = { width: 300, height: 200 };
@@ -42,4 +42,14 @@ test('panneau centré, jamais plein écran', () => {
   assert.deepEqual(p, { x: 630, y: 290, width: 860, height: 600 });
   const q = centrer({ width: 860, height: 600 }, { x: 0, y: 0, width: 800, height: 500 });
   assert.ok(q.width <= 720 && q.height <= 420);
+});
+
+test('taille réelle de l’écran, quel que soit l’agrandissement choisi dans Windows', () => {
+  for (const [l, h, agrandissement] of [
+    [1920, 1080, 1], [1920, 1080, 1.25], [1920, 1080, 1.5], [1920, 1080, 1.75], [2560, 1440, 1.25], [2560, 1440, 1.5],
+    [2560, 1600, 1.5], [2560, 1600, 1.75], [2880, 1800, 1.75], [3440, 1440, 1.25], [3840, 2160, 2.25], [1366, 768, 1.25], [2256, 1504, 1.5],
+  ]) {
+    const size = { width: Math.ceil(l / agrandissement), height: Math.ceil(h / agrandissement) };
+    assert.deepEqual(taillePhysique({ size, scaleFactor: agrandissement }), { width: l, height: h }, `${l} × ${h} à ${agrandissement}`);
+  }
 });

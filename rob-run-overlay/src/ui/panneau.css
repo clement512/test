@@ -94,6 +94,12 @@ nav [aria-current] { border-left-color: var(--craie); background: var(--soubasse
 #contenu .deux > section + section { margin-top: 0; }
 .avis { margin-bottom: 1rem; padding: .5rem .75rem; background: var(--mur); border-left: 3px solid var(--combinaison); }
 .avis.grave { border-left-color: var(--danger); }
+.avis .boutons { margin-top: .5rem; }
+/* Où en est chaque lecture : aligné sous le texte de sa case à cocher. */
+.temoin { margin: 0 0 .5rem 1.5625rem; font-size: .8125rem; line-height: 1.3; }
+.temoin.bien { color: var(--pret); }
+.temoin.souci { color: var(--danger); }
+.chemin { overflow-wrap: anywhere; }
 
 /* Plan */
 .maintenant { padding-bottom: 1.25rem; border-bottom: 3px solid var(--lisere); }

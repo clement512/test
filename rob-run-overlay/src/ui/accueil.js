@@ -2,13 +2,14 @@
 import { html, nothing } from './vendor/lit-html/lit-html.js';
 import { annoncer } from './annonces.js';
 import { batons } from './batons.js';
-import { champMontant, champNombre } from './champs.js';
+import { champMontant, champNombre, coche } from './champs.js';
 import { champsMode, champsServeur } from './onglets/reglages.js';
 import { direTouche } from './raccourci.js';
+import { RISQUE } from './textes.js';
 import { RACCOURCIS } from '../moteur/etat.js';
 
 export function vueAccueil({ etat, infos, vue, maj, agir, commander }) {
-  const a = { jours: 0, heures: 0, connu: true, donne: false, ...vue.accueil };
+  const a = { jours: 0, heures: 0, connu: true, donne: false, suivi: false, ...vue.accueil };
   const sur = (v) => maj({ accueil: { ...a, ...v } });
   const p = etat.profil;
   const profil = (k) => (v) => agir('profil/maj', { valeurs: { [k]: v } });
@@ -20,6 +21,7 @@ export function vueAccueil({ etat, infos, vue, maj, agir, commander }) {
       e.preventDefault();
       // Sans réponse, on ne devine pas : le plan proposera d'indiquer la date plus tard.
       if (a.connu && a.donne) agir('serveur/age', { jours: a.jours, heures: a.heures });
+      agir('reglages/maj', { valeurs: { suivi: { vu: true, ecran: a.suivi, journal: a.suivi } } });
       agir('demarrage/fini');
     }}>
       ${champsMode(p.mode, profil('mode'))}
@@ -28,11 +30,12 @@ export function vueAccueil({ etat, infos, vue, maj, agir, commander }) {
       <label class="champ">Argent en poche ${champMontant({ valeur: etat.argent.liquide, nom: 'Argent en poche', sur: (liquide) => agir('argent/maj', { valeurs: { liquide } }) })}</label>
       <label class="champ">Heures de jeu par jour ${champNombre({ valeur: p.heuresParJour, min: 0.5, max: 24, pas: 0.5, nom: 'Heures de jeu par jour', sur: profil('heuresParJour') })}</label>
       <label class="champ">Années déjà purgées ${champNombre({ valeur: p.anneesTotales, max: 100000, nom: 'Années déjà purgées', sur: profil('anneesTotales') })}</label>
+      ${coche({ valeur: a.suivi, nom: html`Suivre ma partie automatiquement<small>Perpète lit l’écran et le journal du jeu pour noter seul tes ventes, tes billets, ton blanchiment et ton temps en ville. ${RISQUE} Ça se change dans les réglages.</small>`, sur: (suivi) => sur({ suivi }) })}
       <div class="boutons"><button class="fort">Commencer</button></div>
     </form>
     <section><h2>Cinq touches à retenir</h2>
       <ul class="lignes">${Object.entries(RACCOURCIS).map(([k, r]) => html`<li><span>${r.nom}${infos.raccourcisEnEchec.includes(k) ? html`<small class="rate">Déjà prise par une autre application. Tu pourras la changer dans les réglages.</small>` : nothing}</span><kbd>${direTouche(etat.reglages.raccourcis[k])}</kbd></li>`)}</ul>
       <p class="usee">Elles se changent dans les réglages. Règle ROB RUN en « fenêtré sans bordure », sinon l’overlay peut rester caché derrière.</p>
-      <p class="usee">Perpète ne touche pas au jeu, mais Kefir peut bannir pour un overlay jugé trop avantageux. Le risque paraît faible, pas nul.</p>
+      <p class="usee">Perpète ne modifie pas le jeu, mais Kefir peut bannir pour un overlay jugé trop avantageux. Le risque paraît faible, pas nul.</p>
       <p class="usee"><button type="button" class="lien" @click=${async () => { const r = await commander('importer'); if (r) annoncer(r.message); }}>Reprendre une sauvegarde</button></p></section></main></div>`;
 }

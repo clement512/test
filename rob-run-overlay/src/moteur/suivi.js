@@ -6,7 +6,7 @@ import { NOMS_MACHINES } from './etat.js';
 import { court } from './format.js';
 import { HORS_LIEU, INDICES } from '../donnees/journal.js';
 import { CIBLES } from '../donnees/cibles.js';
-import { MINUTE } from '../donnees/regles.js';
+import { MINUTE, VILLE } from '../donnees/regles.js';
 
 /** Ce que le suivi retient entre deux faits. Rien n'est enregistré : on repart de zéro à chaque lancement. */
 export const creerMemoire = () => ({
@@ -47,6 +47,12 @@ function indiquer(m, ou, poids, t) {
 /** On n'agit que lorsque le lieu change : si le joueur corrige à la main entre-temps, il garde raison. */
 function direLeLieu(m, etat, t) {
   if (m.lieu === m.dit) return [];
+  // Une visite dure 40 min : un indice plus vieux que ça ne prouve plus rien, on en attend un autre.
+  if (m.lieu === 'ville' && t - m.depuis > VILLE.duree) {
+    m.lieu = null;
+    m.dit = null;
+    return [];
+  }
   m.dit = m.lieu;
   if (m.lieu !== 'ville') {
     if (!etat.ville.debut) return [];
@@ -204,9 +210,10 @@ const NOM_CIBLE = new Map(CIBLES.map((c) => [c.id, c.nom]));
  * sorte : deux phrases de la même sorte à la suite n'en font qu'une dans l'historique.
  */
 export function raconter(avant, apres, { type }) {
+  if (avant === apres) return null;
   if (type === 'ville/entrer') return { sorte: 'ville', texte: 'Entrée en ville' };
   if (type === 'ville/sortir') return { sorte: 'ville', texte: 'Sortie de la ville' };
-  if (type === 'session/terminer') return { sorte: 'session', texte: 'Jeu fermé, session terminée' };
+  if (type === 'session/terminer') return { sorte: 'session', texte: 'Jeu fermé : session terminée' };
   if (type === 'circuit/fini') {
     const { etapes, index } = avant.circuit;
     return { sorte: 'circuit', texte: `Braquage compté : ${NOM_CIBLE.get(etapes[index])}` };
@@ -218,7 +225,7 @@ export function raconter(avant, apres, { type }) {
   const gain = apres.session.gains.find((g) => !avant.session.gains.includes(g));
   if (gain && type !== 'suivi/bureau') {
     if (gain.methode === 'billets') return { sorte: 'billets', texte: `Billets ramassés : ${court(gain.montant)}` };
-    return { sorte: 'vente', texte: `Vente comptée : ${court(gain.montant)}` };
+    return { sorte: `vente ${gain.id}`, texte: `Vente comptée : ${court(gain.montant)}` };
   }
   if (type === 'suivi/bureau') {
     const { sale, propre, banque } = apres.suivi.bureau;

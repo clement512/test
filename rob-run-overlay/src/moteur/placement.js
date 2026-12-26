@@ -31,6 +31,15 @@ export function accrocher(cadre, zone) {
   };
 }
 
+/**
+ * Taille d'un écran en points réels. Electron la donne divisée par l'agrandissement de Windows, arrondie au-dessus.
+ * Le nombre pair juste en dessous est le vrai : demandée à cette taille, l'image de l'écran n'est pas déformée.
+ */
+export function taillePhysique({ size, scaleFactor }) {
+  const pair = (n) => 2 * Math.floor((n * scaleFactor) / 2);
+  return { width: pair(size.width), height: pair(size.height) };
+}
+
 /** Décale un cadre juste à côté d'un obstacle, s'il y a la place. Sinon, il reste où il est. */
 export function degager(cadre, obstacle, zone, marge = 16) {
   const croise = cadre.x < obstacle.x + obstacle.width && obstacle.x < cadre.x + cadre.width

@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cadre, lireBillets, lireEcran, montant } from '../../src/moteur/lecture.js';
+import { cadre, endroitsCaches, lireEcran, montant, toutNoir } from '../../src/moteur/lecture.js';
 import { ouvrir } from '../ecrans/ouvrir.js';
 
 // Les écrans de tests/ecrans sont des maquettes aux cotes du jeu, dessinées par outils/chiffres/ecrans.py.
-const lu = (nom) => {
-  const img = ouvrir(nom);
-  return { ...lireEcran(img), billets: lireBillets(img) };
-};
+const lu = (nom) => lireEcran(ouvrir(nom));
 
 test('un montant mal formé est refusé, jamais deviné', () => {
   for (const [texte, n] of [['$0', 0], ['$12.694', 12_694], ['4.141.691', 4_141_691], ['$8.169.600', 8_169_600]]) assert.equal(montant(texte), n);
@@ -44,10 +41,21 @@ test('le bureau de blanchiment, dans ses deux onglets', () => {
 });
 
 test('sans fenêtre ouverte, il n’invente rien', () => {
-  assert.deepEqual(lu('ville'), { fenetre: null, sac: null, zone: 'ville', billets: 0 });
-  assert.deepEqual(lu('desert'), { fenetre: null, sac: null, zone: 'desert', billets: 0 });
-  assert.deepEqual(lu('menu'), { fenetre: null, sac: null, zone: null, billets: 0 });
+  assert.deepEqual(lu('ville'), { fenetre: null, sac: null, billets: null, zone: 'ville' });
+  assert.deepEqual(lu('desert'), { fenetre: null, sac: null, billets: null, zone: 'desert' });
+  assert.deepEqual(lu('menu'), { fenetre: null, sac: null, billets: null, zone: null });
   // Un écran noir, comme quand le plein écran exclusif refuse la capture.
   const noir = { l: 1920, h: 1080, d: new Uint8Array(1920 * 1080 * 4) };
-  assert.deepEqual(lireEcran(noir), { fenetre: null, sac: null, zone: null });
+  assert.deepEqual(lireEcran(noir), { fenetre: null, sac: null, billets: null, zone: null });
+  assert.equal(toutNoir(noir), true);
+  assert.equal(toutNoir(ouvrir('menu')), false);
+});
+
+test('ce que l’overlay cache au lecteur, selon sa place et sa taille', () => {
+  const poser = (x0, y0, l, h) => ({ x0, y0, x1: x0 + l, y1: y0 + h });
+  assert.deepEqual(endroitsCaches(poser(1604, 16, 300, 260), 1920, 1080), [], 'sa place d’origine ne gêne pas');
+  assert.deepEqual(endroitsCaches(poser(1446, 24, 450, 390), 1920, 1080), ['sac'], 'agrandi par Windows à 150 %, si');
+  assert.deepEqual(endroitsCaches(poser(24, 24, 300, 260), 1920, 1080), ['carte']);
+  assert.deepEqual(endroitsCaches(poser(24, 780, 450, 290), 1920, 1080), [], 'en bas à gauche, jamais');
+  assert.deepEqual(endroitsCaches(poser(3124, 16, 300, 260), 3440, 1440), []);
 });

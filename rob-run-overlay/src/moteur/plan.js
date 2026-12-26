@@ -284,7 +284,7 @@ export function faireLePlan(etat, maintenant) {
     const reserve = vise ? coutSuivant(vise.etapes[0], etat.possede) : 0;
     const surplus = etat.argent.liquide - (reserve <= etat.argent.liquide ? reserve : 0);
     if (surplus >= 100_000) {
-      alerte('blanchir', 0, 'Pose ton argent sur le bureau', 'Il continue de se blanchir quand tu joues ailleurs, et personne ne peut plus te le voler.', { type: 'blanchir', somme: surplus });
+      alerte('blanchir', 0, 'Pose ton argent sur le bureau', 'Il se blanchit même quand tu joues ailleurs, et tu ne le perds pas si tu te fais prendre en ville.', { type: 'blanchir', somme: surplus });
     }
   }
 

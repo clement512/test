@@ -83,14 +83,14 @@ function ensuite({ etat, plan, agir }) {
   </section>`;
 }
 
-function rythme({ plan, aller }) {
+function rythme({ etat, plan, aller }) {
   const r = plan.rythme;
   if (plan.objectifAtteint) return nothing;
   return html`<section><h2>Ton rythme</h2>
     ${r.heures === null ? html`<p>Donne la durée de vie du serveur pour savoir si tu es dans les temps. <button class="lien" @click=${() => aller('reglages')}>L’indiquer</button></p>` : html`
       <p>Il reste <strong>${heures(r.heures)}</strong> de jeu avant le raid. Pour tes ${PEINE.plafondServeur} ans, il te faut <strong>${parHeure(r.requis ?? 0)}</strong>.</p>`}
     <p>${r.mesure === null
-      ? html`Avec ton équipement, j’estime <strong>${parHeure(r.estime)}</strong>. Note tes ventes pendant 20 min et je me servirai de ton vrai rythme.`
+      ? html`Avec ton équipement, j’estime <strong>${parHeure(r.estime)}</strong>. ${etat.reglages.suivi.ecran ? 'Joue' : 'Note tes ventes pendant'} 20 min et je me servirai de ton vrai rythme.`
       : html`Tu fais <strong>${parHeure(r.mesure)}</strong>, mesuré sur ta session.`}
       ${r.projection === null ? nothing : html`À ce rythme, tu finiras à <strong>${r.projection} ans</strong>.`}</p>
     <details><summary>Comment c’est estimé</summary>

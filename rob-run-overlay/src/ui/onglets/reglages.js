@@ -2,7 +2,7 @@ import { html, nothing } from '../vendor/lit-html/lit-html.js';
 import { champNombre, choix, coche } from '../champs.js';
 import { annoncer } from '../annonces.js';
 import { direTouche, lireTouche } from '../raccourci.js';
-import { heureLocale, quand } from '../textes.js';
+import { direEcran, direJournal, heureLocale, quand, RISQUE } from '../textes.js';
 import { RACCOURCIS, raccourciValide } from '../../moteur/etat.js';
 import { hypotheses } from '../../moteur/plan.js';
 import { prochaineOuverture } from '../../moteur/calculs.js';
@@ -83,6 +83,33 @@ function raccourcis(ctx) {
     <p class="usee">Ces touches marchent pendant que tu joues, et le jeu ne les reçoit plus. Dans le panneau : 1 à 7 pour les onglets, G pour noter un gain, / pour chercher, Échap pour fermer.</p></section>`;
 }
 
+const temoin = ({ etat, texte }) => html`<p class="temoin ${etat ?? ''}">${texte}</p>`;
+
+function suivi({ etat, infos, agir, commander, t }) {
+  const r = etat.reglages.suivi;
+  const s = infos.suivi;
+  const regler = (valeurs) => agir('reglages/maj', { valeurs: { suivi: { vu: true, ...valeurs } } });
+  return html`<section><h2>Suivi automatique</h2>
+    ${coche({ valeur: r.ecran, nom: html`Lire l’écran du jeu<small>Il donne tes ventes, tes billets, ton bureau de blanchiment, et quand tu entres en ville ou en sors. Chaque image est lue puis oubliée.</small>`, sur: (ecran) => regler({ ecran }) })}
+    ${s.ecran ? temoin(direEcran(s, t)) : nothing}
+    ${coche({ valeur: r.journal, nom: html`Lire le journal du jeu<small>Un fichier texte que ROB RUN écrit sur ton disque. Il lance les minuteurs de ta base et compte les braquages finis.</small>`, sur: (journal) => regler({ journal }) })}
+    ${s.journal ? temoin(direJournal(s, t)) : nothing}
+    ${r.journal ? coche({ valeur: r.circuit, nom: html`Passer seul au bâtiment suivant<small>Quand tu remontes en voiture après avoir fouillé au moins 4 rangements en ville.</small>`, sur: (circuit) => regler({ circuit }) }) : nothing}
+    <p class="usee">${RISQUE} Perpète ne lit pas la mémoire du jeu, ne touche ni à ses fichiers ni à son réseau, et n’appuie sur aucune touche.</p>
+    ${r.ecran || r.journal ? html`<p class="usee">Le reste ne se voit pas tout seul. Continue à noter tes achats, tes plants, tes collections et la date du raid.</p>
+      ${s.histoire.length ? html`<h3>Noté tout seul</h3><ul class="lignes">${s.histoire.slice(-8).reverse().map((h) => html`<li><span>${h.texte}</span><span class="usee n">${heureLocale(h.quand)}</span></li>`)}</ul>` : nothing}
+      <details><summary>Il manque quelque chose ?</summary>
+        <p>Deux fichiers montrent ce que je n’ai pas reconnu. Rien ne part tout seul : regarde-les avant de les partager.</p>
+        <div class="boutons">
+          ${r.journal ? html`<button @click=${async () => { const x = await commander('suivi/extrait'); if (x) annoncer(x.message); }}>Enregistrer un extrait du journal</button>` : nothing}
+          ${r.ecran ? html`<button @click=${() => commander('suivi/image')}>Prendre une image dans 10 s</button>` : nothing}
+          ${s.image ? html`<button @click=${() => commander('suivi/images')}>Voir l’image</button>` : nothing}
+        </div>
+        ${r.journal ? html`<p class="usee chemin">${s.journal?.fichier ?? 'Journal introuvable.'}</p>
+          <div class="boutons"><button @click=${() => commander('suivi/dossier')}>Choisir le dossier du journal</button>${r.dossier ? html`<button @click=${() => regler({ dossier: null })}>Reprendre le dossier habituel</button>` : nothing}</div>` : nothing}
+      </details>` : nothing}</section>`;
+}
+
 const COINS = [['haut-gauche', 'En haut à gauche'], ['haut-droite', 'En haut à droite'], ['bas-gauche', 'En bas à gauche'], ['bas-droite', 'En bas à droite']];
 const MODULES = { peine: 'Peine et date du raid', action: 'Ce qu’il faut faire', ville: 'Temps en ville et prochain bâtiment', minuteurs: 'Minuteurs de la base' };
 
@@ -120,9 +147,9 @@ function sauvegarde({ infos, commander }) {
     <div class="boutons"><button @click=${faire('exporter')}>Enregistrer une copie</button><button @click=${faire('importer')}>Reprendre une copie</button><button @click=${() => commander('dossier')}>Ouvrir le dossier</button></div>
     <h3>À propos</h3>
     <p>Perpète ${infos.version} est un outil de fan. Kefir, l’éditeur de ROB RUN, ne l’a ni créé ni approuvé.</p>
-    <p>Il ne lit ni la mémoire, ni l’écran, ni le réseau du jeu et n’appuie sur aucune touche : tu saisis tout toi-même. Kefir peut toutefois bannir pour un overlay qui donne un avantage que le jeu ne prévoit pas, et ne publie pas de liste d’overlays autorisés. Le risque paraît faible, mais pas nul. Avec deux écrans, tu peux tout afficher sur le second : plus rien ne se superpose au jeu.</p>
+    <p>Il ne lit ni la mémoire ni le réseau du jeu, ne modifie aucun de ses fichiers et n’appuie sur aucune touche. Il ne regarde l’écran et le journal du jeu que si tu actives le suivi automatique. Même sans lui, Kefir peut bannir pour un overlay qui donne un avantage que le jeu ne prévoit pas, et ne publie pas de liste d’overlays autorisés. Avec deux écrans, tu peux tout afficher sur le second : plus rien ne se superpose au jeu.</p>
     <details><summary>Sources, vérifiées le ${VERIFIE_LE}</summary><ul class="sources">${SOURCES.map((s, i) => html`<li><button class="lien" @click=${() => commander('source', i)}>${s.nom}</button><small>${s.sert}</small></li>`)}</ul></details>
     <div class="boutons"><button @click=${() => commander('quitter')}>Quitter Perpète</button></div></section>`;
 }
 
-export const vueReglages = (ctx) => html`<div class="deux"><div>${serveur(ctx)}${partie(ctx)}${raccourcis(ctx)}${sauvegarde(ctx)}</div><div>${affichage(ctx)}${hypothesesDuPlan(ctx)}</div></div>`;
+export const vueReglages = (ctx) => html`<div class="deux"><div>${serveur(ctx)}${partie(ctx)}${raccourcis(ctx)}${sauvegarde(ctx)}</div><div>${suivi(ctx)}${affichage(ctx)}${hypothesesDuPlan(ctx)}</div></div>`;

@@ -38,8 +38,9 @@ async function lireMorceau(fichier, debut, longueur) {
 }
 
 /**
- * dossiers : fonction qui donne les dossiers à regarder. surMessages : reçoit [{ heure, texte }], dans l'ordre,
- * avec l'heure de cet ordinateur. À appeler une fois par seconde environ avec tic().
+ * dossiers : fonction qui donne les dossiers à regarder. surMessages(liste, passe) : reçoit [{ heure, texte }],
+ * dans l'ordre, avec l'heure de cet ordinateur. passe : c'est ce que le journal contenait avant qu'on le suive.
+ * À appeler une fois par seconde environ avec tic().
  */
 export function creerSuiveur({ dossiers, surMessages, maintenant = Date.now }) {
   let cours = null; // { fichier, position, numero, lire, decoder, decalage }
@@ -93,7 +94,7 @@ export function creerSuiveur({ dossiers, surMessages, maintenant = Date.now }) {
     }
     if (!premier && lus.length) ecrit = maintenant();
     messages += lus.length;
-    if (lus.length) surMessages(dater(lus, premier ? Math.min(s.mtimeMs, maintenant()) : maintenant()));
+    if (lus.length) surMessages(dater(lus, premier ? Math.min(s.mtimeMs, maintenant()) : maintenant()), premier);
   }
 
   return {

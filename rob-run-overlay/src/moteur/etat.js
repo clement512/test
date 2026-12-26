@@ -43,7 +43,7 @@ const reglagesInitiaux = () => ({
   accelerationMaterielle: false,
   hypotheses: {},
   // Suivi automatique, éteint au départ : lire l'écran ou le journal du jeu, c'est au joueur de l'accepter.
-  suivi: { ecran: false, journal: false, circuit: true, vu: false, dossier: null, machines: {}, ignorees: [] },
+  suivi: { ecran: false, journal: false, circuit: true, vu: false, dossier: null, machines: {} },
 });
 
 /**
@@ -132,7 +132,6 @@ function assainirReglages(brut) {
   for (const [nom, genre] of Object.entries(objet(s.machines)).slice(0, 50)) {
     if (/^[\w.-]{1,80}$/.test(nom) && (genre === 'rien' || MACHINES_SUIVIES.includes(genre))) r.suivi.machines[nom] = genre;
   }
-  r.suivi.ignorees = [...new Set(liste(s.ignorees).filter((x) => typeof x === 'string' && x).map((x) => x.slice(0, 200)))].slice(0, 30);
   return r;
 }
 

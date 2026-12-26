@@ -20,9 +20,10 @@ const ligne = (t, texte) => {
 
 function suivre(t, d) {
   const recus = [];
+  const passes = [];
   let maintenant = Date.now();
-  const s = creerSuiveur({ dossiers: async () => [d], surMessages: (m) => recus.push(...m), maintenant: () => maintenant });
-  return { s, recus, textes: () => recus.map((m) => m.texte.replace('[Info] ', '')), avancer: (ms) => { maintenant += ms; }, get maintenant() { return maintenant; } };
+  const s = creerSuiveur({ dossiers: async () => [d], surMessages: (m, passe) => { recus.push(...m); passes.push(passe); }, maintenant: () => maintenant });
+  return { s, recus, passes, textes: () => recus.map((m) => m.texte.replace('[Info] ', '')), avancer: (ms) => { maintenant += ms; }, get maintenant() { return maintenant; } };
 }
 
 test('suit le journal au fil de l’écriture, même coupé au milieu d’un accent', async (t) => {
@@ -62,6 +63,7 @@ test('le jeu redémarre : le nouveau journal est repris au début', async (t) =>
   fs.writeFileSync(f, ligne(x.maintenant, 'vidé'));
   await x.s.tic();
   assert.equal(x.textes().at(-1), 'vidé', 'même fichier, reparti de zéro');
+  assert.deepEqual(x.passes, [true, true, false], 'seul ce qui était déjà écrit appartient au passé');
 });
 
 test('retrouve la bonne heure même si le jeu écrit dans un autre fuseau', async (t) => {

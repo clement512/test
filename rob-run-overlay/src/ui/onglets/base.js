@@ -23,7 +23,7 @@ function production({ etat, t, agir }) {
       ${m.fin <= t && m.type !== 'blanchiment' ? html`<button class="fort" @click=${() => agir('minuteur/valider', { id: m.id, relancer: true })}>Relancer</button>` : nothing}
       ${m.fin <= t && m.type === 'blanchiment' ? html`<button class="fort" @click=${() => agir('minuteur/valider', { id: m.id })}>Argent transféré</button>` : nothing}
       <button aria-label="Retirer ${m.nom}" @click=${() => agir('minuteur/retirer', { id: m.id })}>Retirer</button></li>`)}</ul>`
-      : html`<p class="usee">Rien ne tourne. Lance un minuteur en même temps que la machine dans le jeu.</p>`}
+      : html`<p class="usee">Rien ne tourne. ${etat.reglages.suivi.journal ? 'Je lance le minuteur quand je te vois utiliser une machine. Si j’en rate une, lance-le ici : je te demanderai si je dois la retenir.' : 'Lance un minuteur en même temps que la machine dans le jeu.'}</p>`}
     <h3>Lancer un minuteur</h3>
     <ul class="lancer">
       ${p.culture ? lancer('recolte', c.duree, 'Récolte', c.plantes ? `${court(c.parRecolte)} par récolte` : 'Note tes plants plus bas') : nothing}
