@@ -2,7 +2,7 @@
 // Il compare chaque achat par « temps pour le payer + temps pour le rembourser ».
 import { ACHATS, HYPOTHESES } from '../donnees/achats.js';
 import { BOUCLES } from '../donnees/cibles.js';
-import { PEINE, VILLE, NOTORIETE, HEURE, MINUTE } from '../donnees/regles.js';
+import { CARGAISON, HEURE, LABO, MINUTE, NOTORIETE, PEINE, VILLE } from '../donnees/regles.js';
 import {
   anneesPour, resteAvantAnnee, culture, contrebande, labo, prix, heuresDeJeu, dureeBlanchiment, blanchissableEn, borner,
 } from './calculs.js';
@@ -165,6 +165,18 @@ export function classerAchats(etat, maintenant) {
   }
   liste.sort((x, y) => x.score - y.score);
   return { liste, base, parHeure, mesure, dispo, heures };
+}
+
+/** Durée des machines de la base avec le matériel possédé, en ms. */
+export function dureesMachines({ possede: p, plants, profil }) {
+  const { notoriete } = profil;
+  return {
+    recolte: culture({ nbTables: p.table, ventilateurs: p.ventilateur, pompes: p.pompe, lampes: p.lampe, plants, notoriete }).duree,
+    contrebande: contrebande({ etiquettes: p.etiquettes1 ? 1 : 0, notoriete }).duree,
+    cargaison: CARGAISON.duree,
+    congelateur: LABO.congelation,
+    reacteur: LABO.reacteurs[0].minutes * MINUTE,
+  };
 }
 
 /** Quand lancer le blanchiment au plus tard pour qu'il soit fini avant le raid. */

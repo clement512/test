@@ -4,9 +4,9 @@ import { ACHATS, METHODES, HYPOTHESES } from '../donnees/achats.js';
 import { CIBLES, BOUCLES } from '../donnees/cibles.js';
 import { COLLECTIONS, TABLES } from '../donnees/collections.js';
 import { OBJETS } from '../donnees/objets.js';
-import { MODES, PEINE, REAPPARITION, SERVEUR, MINUTE, HEURE } from '../donnees/regles.js';
+import { MODES, PEINE, REAPPARITION, SERVEUR, VILLE, MINUTE, HEURE } from '../donnees/regles.js';
 import { anneesPour, bonusCentre, borner, dureeBlanchiment, prix, raidDepuisAge } from './calculs.js';
-import { bonusCompteuses, coutSuivant, district, enBlanchiment, fortune } from './plan.js';
+import { bonusCompteuses, coutSuivant, district, dureesMachines, enBlanchiment, fortune } from './plan.js';
 
 const VERSION = 1;
 
@@ -15,8 +15,10 @@ const CIBLE = new Map(CIBLES.map((c) => [c.id, c]));
 const OBJET = new Map(OBJETS.map((o) => [o[0], o]));
 const COLLECTION = new Map(COLLECTIONS.map((c) => [c.id, c]));
 const METHODE = new Set(METHODES.map((m) => m.id));
+const AUTO = new Set(METHODES.filter((m) => m.auto).map((m) => m.id));
 
 const TYPES_MINUTEUR = ['recolte', 'contrebande', 'cargaison', 'congelateur', 'blanchiment', 'cible', 'perso'];
+export const MACHINES_SUIVIES = ['recolte', 'contrebande', 'cargaison', 'congelateur', 'reacteur'];
 export const COINS = ['haut-gauche', 'haut-droite', 'bas-gauche', 'bas-droite'];
 export const RACCOURCIS = {
   affichage: { touche: 'F6', nom: 'Afficher ou masquer l’overlay' },
@@ -40,7 +42,17 @@ const reglagesInitiaux = () => ({
   fenetreNormale: false,
   accelerationMaterielle: false,
   hypotheses: {},
+  // Suivi automatique, éteint au départ : lire l'écran ou le journal du jeu, c'est au joueur de l'accepter.
+  suivi: { ecran: false, journal: false, circuit: true, vu: false, dossier: null, machines: {}, ignorees: [] },
 });
+
+/**
+ * Ce que la lecture de l'écran sait de l'argent.
+ * porte : billets dans le sac. attendu : ventes conclues, billets pas encore ramassés.
+ * retour : rentré de la ville, sac pas encore revu. avant : billets vus juste avant une baisse.
+ * bureau : dernière lecture du bureau de blanchiment. sur : l'argent propre a été lu, pas déduit.
+ */
+const suiviInitial = () => ({ porte: null, attendu: 0, retour: false, avant: null, bureau: null });
 
 const sessionVide = () => ({ debut: null, fin: null, gains: [] });
 
@@ -64,6 +76,7 @@ export const etatInitial = () => ({
   session: sessionVide(),
   sessions: [],
   serveurs: [],
+  suivi: suiviInitial(),
   reglages: reglagesInitiaux(),
 });
 
@@ -72,6 +85,8 @@ export const etatInitial = () => ({
 const ARGENT_MAX = 1e10;
 const nombre = (v, min, max, defaut) => (typeof v === 'number' && Number.isFinite(v) ? borner(v, min, max) : defaut);
 const entier = (v, min, max, defaut) => Math.round(nombre(v, min, max, defaut));
+/** Une somme lue à l'écran, ou null si elle manque. */
+const somme = (v) => (typeof v === 'number' && Number.isFinite(v) ? entier(v, 0, ARGENT_MAX, 0) : null);
 const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const liste = (v) => (Array.isArray(v) ? v : []);
 const instant = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 8.64e15 ? v : null);
@@ -111,7 +126,27 @@ function assainirReglages(brut) {
     const v = objet(b.hypotheses)[k];
     if (typeof v === 'number' && Number.isFinite(v)) r.hypotheses[k] = borner(v, 0, k === 'presence' ? 1 : 10_000_000);
   }
+  const s = objet(b.suivi);
+  for (const k of ['ecran', 'journal', 'circuit', 'vu']) if (typeof s[k] === 'boolean') r.suivi[k] = s[k];
+  if (typeof s.dossier === 'string' && s.dossier) r.suivi.dossier = s.dossier.slice(0, 1000);
+  for (const [nom, genre] of Object.entries(objet(s.machines)).slice(0, 50)) {
+    if (/^[\w.-]{1,80}$/.test(nom) && (genre === 'rien' || MACHINES_SUIVIES.includes(genre))) r.suivi.machines[nom] = genre;
+  }
+  r.suivi.ignorees = [...new Set(liste(s.ignorees).filter((x) => typeof x === 'string' && x).map((x) => x.slice(0, 200)))].slice(0, 30);
   return r;
+}
+
+function assainirSuivi(brut) {
+  const b = objet(brut);
+  const s = suiviInitial();
+  s.porte = somme(b.porte);
+  s.attendu = somme(b.attendu) ?? 0;
+  s.retour = b.retour === true;
+  const a = objet(b.avant);
+  if (instant(a.quand)) s.avant = { porte: somme(a.porte) ?? 0, quand: a.quand };
+  const d = objet(b.bureau);
+  if (instant(d.quand)) s.bureau = { sale: somme(d.sale) ?? 0, propre: somme(d.propre) ?? 0, banque: somme(d.banque) ?? 0, quand: d.quand, sur: d.sur === true, arrete: d.arrete === true };
+  return s;
 }
 
 const assainirMinuteur = (m) => {
@@ -126,11 +161,12 @@ const assainirMinuteur = (m) => {
   return r.id ? r : null;
 };
 
-const assainirGain = (g) => {
-  const b = objet(g);
+const assainirGain = (brut) => {
+  const b = objet(brut);
   const quand = instant(b.quand);
   if (!quand || !METHODE.has(b.methode) || typeof b.montant !== 'number' || !Number.isFinite(b.montant)) return null;
-  return { id: entier(b.id, 1, 1e9, 1), montant: entier(b.montant, 0, ARGENT_MAX, 0), methode: b.methode, quand };
+  const g = { id: entier(b.id, 1, 1e9, 1), montant: entier(b.montant, 0, ARGENT_MAX, 0), methode: b.methode, quand };
+  return b.vu === true ? { ...g, vu: true } : g;
 };
 
 /** Reconstruit un état sûr à partir de n'importe quoi : tout ce qui est inconnu ou absurde est ignoré. */
@@ -196,6 +232,7 @@ export function assainir(brut) {
     const fin = instant(y.fin);
     return fin ? { fin, ans: entier(y.ans, 0, 100, 0), total: entier(y.total, 0, ARGENT_MAX, 0) } : null;
   }).filter(Boolean).slice(0, 100);
+  e.suivi = assainirSuivi(b.suivi);
   e.reglages = assainirReglages(b.reglages);
 
   // Les identifiants doivent rester uniques après une reprise.
@@ -212,6 +249,8 @@ export function reprendre(etat, maintenant) {
     e.session = { ...etat.session, fin: Math.max(etat.session.debut, etat.vuA || etat.session.debut) };
   }
   if (etat.ville.debut && maintenant - etat.ville.debut > 50 * MINUTE) e.ville = { debut: null };
+  // Le sac a pu changer sans nous : la prochaine lecture sert de point de départ, pas de gain.
+  if (absence > 30 * MINUTE) e.suivi = { ...suiviInitial(), bureau: etat.suivi.bureau };
   e.minuteurs = etat.minuteurs.filter((m) => m.type !== 'cible' || m.fin > maintenant - HEURE);
   return e;
 }
@@ -263,6 +302,48 @@ function ajouterGain(e, montant, methode, maintenant) {
   };
 }
 
+/** Change ou retire un gain de la session, et l'argent avec lui. */
+function corrigerGain(e, gain, valeurs) {
+  const neuf = { ...gain, ...valeurs };
+  return {
+    ...e,
+    session: { ...e.session, gains: e.session.gains.flatMap((g) => (g !== gain ? [g] : neuf.montant > 0 ? [neuf] : [])) },
+    argent: { ...e.argent, liquide: Math.max(0, e.argent.liquide + neuf.montant - gain.montant) },
+  };
+}
+
+const PROCHE = 10 * MINUTE;
+/** Un gain du même ordre, noté il y a peu par le suivi (auto) ou par le joueur, et pas encore rapproché de l'autre. */
+const gainRecent = (e, montant, auto, t) => e.session.gains.findLast((g) => !g.vu && AUTO.has(g.methode) === auto
+  && t - g.quand < PROCHE && Math.abs(g.montant - montant) <= 0.1 * Math.max(g.montant, montant));
+
+/** Le joueur note un gain que le suivi vient de compter : on le range à son idée, sans le compter deux fois. */
+export const dejaCompte = (e, montant, t) => gainRecent(e, montant, true, t) ?? null;
+
+function noterGain(e, montant, methode, t) {
+  const vu = dejaCompte(e, montant, t);
+  return vu ? corrigerGain(e, vu, { methode, vu: true }) : ajouterGain(e, montant, methode, t);
+}
+
+/** Le suivi compte un gain. Si le joueur vient de le noter, le montant lu remplace le sien. */
+function compter(e, montant, methode, t) {
+  const note = gainRecent(e, montant, false, t);
+  if (note) return corrigerGain(e, note, { montant, vu: true });
+  const dernier = e.session.gains.at(-1);
+  // Les petites sommes ramassées à la suite font une seule ligne.
+  if (methode === 'billets' && sessionActive(e) && dernier?.methode === 'billets' && t - dernier.quand < PROCHE) {
+    return corrigerGain(e, dernier, { montant: dernier.montant + montant, quand: t });
+  }
+  return ajouterGain(e, montant, methode, t);
+}
+
+/** On ne possède jamais moins que ce qu'on voit : le sac, le bureau, et les ventes à ramasser. */
+function auMoins(e) {
+  const { porte, attendu, bureau } = e.suivi;
+  const vu = (porte || 0) + attendu + (bureau ? bureau.sale + bureau.propre : 0);
+  return vu > e.argent.liquide ? { ...e, argent: { ...e.argent, liquide: vu } } : e;
+}
+
 function payer(argent, cout) {
   const duLiquide = Math.min(argent.liquide, cout);
   const reste = cout - duLiquide;
@@ -272,6 +353,8 @@ function payer(argent, cout) {
 function ajouterMinuteur(e, m) {
   return { ...e, compteur: e.compteur + 1, minuteurs: [...e.minuteurs, { id: e.compteur, sonne: false, ...m }].slice(-60) };
 }
+
+export const NOMS_MACHINES = { recolte: 'Récolte', contrebande: 'Contrebande', cargaison: 'Cargaison', congelateur: 'Congélateur', reacteur: 'Réacteur chimique' };
 
 const ACTIONS = {
   'demarrage/fini': (e) => ({ ...e, pret: true }),
@@ -328,19 +411,15 @@ const ACTIONS = {
   'gain/ajouter'(e, a, t) {
     const montant = entier(a.montant, 0, ARGENT_MAX, 0);
     if (!montant || !METHODE.has(a.methode)) return e;
-    return ajouterGain(e, montant, a.methode, t);
+    return noterGain(e, montant, a.methode, t);
   },
   'gain/retirer'(e, a) {
     const g = e.session.gains.find((x) => x.id === a.id);
-    if (!g) return e;
-    return {
-      ...e,
-      session: { ...e.session, gains: e.session.gains.filter((x) => x !== g) },
-      argent: { ...e.argent, liquide: Math.max(0, e.argent.liquide - g.montant) },
-    };
+    return g ? corrigerGain(e, g, { montant: 0 }) : e;
   },
   'session/commencer': (e, a, t) => demarrerSession(e, t),
-  'session/terminer': (e, a, t) => (sessionActive(e) ? { ...e, session: { ...e.session, fin: t } } : e),
+  /** fin : quand le jeu s'est arrêté, si on ne s'en aperçoit qu'après. */
+  'session/terminer': (e, a, t) => (sessionActive(e) ? { ...e, session: { ...e.session, fin: borner(instant(a.fin) ?? t, e.session.debut, t) } } : e),
 
   'achat/ajouter'(e, a) {
     const achat = ACHAT.get(a.id);
@@ -373,8 +452,7 @@ const ACTIONS = {
     const type = a.genre;
     const duree = nombre(a.duree, 0, 30 * 24 * HEURE, 0);
     if (!TYPES_MINUTEUR.includes(type) || type === 'cible' || type === 'blanchiment' || duree < 1000) return e;
-    const noms = { recolte: 'Récolte', contrebande: 'Contrebande', cargaison: 'Cargaison', congelateur: 'Congélateur' };
-    return ajouterMinuteur(e, { type, nom: texteCourt(a.nom) || noms[type] || 'Minuteur', debut: t, fin: t + duree });
+    return ajouterMinuteur(e, { type, nom: texteCourt(a.nom) || NOMS_MACHINES[type] || 'Minuteur', debut: t, fin: t + duree });
   },
   'minuteur/retirer': (e, a) => ({ ...e, minuteurs: e.minuteurs.filter((m) => m.id !== a.id) }),
   'minuteur/sonne': (e, a) => ({ ...e, minuteurs: e.minuteurs.map((m) => (m.id === a.id ? { ...m, sonne: true } : m)) }),
@@ -420,8 +498,12 @@ const ACTIONS = {
     return { ...e, blanchiment: { correction: borner(reel / calcule, 0.05, 20) } };
   },
 
-  'ville/entrer': (e, a, t) => ({ ...demarrerSession(e, t), ville: { debut: t } }),
-  'ville/sortir': (e) => ({ ...e, ville: { debut: null } }),
+  /** debut : l'heure d'arrivée, si on ne s'en aperçoit qu'après. */
+  'ville/entrer'(e, a, t) {
+    const debut = borner(instant(a.debut) ?? t, t - VILLE.duree, t);
+    return { ...demarrerSession(e, debut), ville: { debut }, suivi: { ...e.suivi, retour: false } };
+  },
+  'ville/sortir': (e) => (e.ville.debut ? { ...e, ville: { debut: null }, suivi: { ...e.suivi, retour: e.suivi.porte !== null } } : e),
   'ville/basculer': (e, a, t) => (e.ville.debut ? ACTIONS['ville/sortir'](e) : ACTIONS['ville/entrer'](e, a, t)),
   'ville/ajuster'(e, a, t) {
     if (!e.ville.debut) return e;
@@ -470,7 +552,7 @@ const ACTIONS = {
     if (a.acheteur !== 'r' && a.acheteur !== 'c') return e;
     const { total } = valeurSac(e, a.acheteur, a.centre === true);
     if (!total) return e;
-    const vendu = ajouterGain(e, total, a.acheteur === 'c' ? 'cargaisons' : 'magasins', t);
+    const vendu = noterGain(e, total, a.acheteur === 'c' ? 'cargaisons' : 'magasins', t);
     return { ...vendu, sac: e.sac.filter((x) => OBJET.get(x.id)[6] !== a.acheteur) };
   },
 
@@ -498,11 +580,109 @@ const ACTIONS = {
     return { ...e, profil: { ...e.profil, dette: true }, argent: { ...e.argent, banque: Math.max(0, e.argent.banque - PEINE.dette.cout) } };
   },
 
+  // --- Suivi automatique : ce que le programme a vu à l'écran ou dans le journal du jeu ---
+
+  /** Une vente vient d'être conclue. Ses billets attendent sur la table de l'acheteur. */
+  'suivi/vente'(e, a, t) {
+    const total = somme(a.total);
+    if (!total) return e;
+    return { ...compter(e, total, 'ventes', t), suivi: { ...e.suivi, attendu: e.suivi.attendu + total } };
+  },
+
+  /** Billets vus dans le sac. vente : on sort de chez un acheteur. retrait : on sort d'un distributeur. */
+  'suivi/billets'(e, a, t) {
+    const porte = somme(a.billets);
+    if (porte === null) return e;
+    const s = e.suivi;
+    const suivi = { ...s, porte, retour: false };
+    if (s.porte === null) return auMoins({ ...e, suivi });
+    let ecart = porte - s.porte;
+    if (ecart < 0) suivi.avant = { porte: s.porte, quand: t };
+    if (s.attendu && (s.retour || ecart >= s.attendu / 2)) {
+      // Les billets de la vente sont dans le sac. S'il en manque, ils ont été dépensés ou perdus.
+      ecart -= s.attendu;
+      suivi.attendu = 0;
+    }
+    if (!ecart) return { ...e, suivi };
+    const liquide = Math.max(0, e.argent.liquide + ecart);
+    let r = { ...e, argent: { ...e.argent, liquide } };
+    // Exactement la somme d'avant une baisse : des billets cachés un instant, pas un gain.
+    const cache = s.avant?.porte === porte && t - s.avant.quand < PROCHE;
+    if (ecart > 0 && !cache) {
+      // Le premier coup d'œil au sac après la ville montre encore ce qu'on y a ramassé.
+      const deLaVille = Boolean(e.ville.debut) || s.retour;
+      if (a.retrait === true && e.argent.banque >= ecart) r.argent.banque -= ecart;
+      else if (a.vente === true) r = compter(e, ecart, 'ventes', t);
+      else if (deLaVille) r = compter(e, ecart, 'billets', t);
+      else r = e;
+    }
+    return auMoins({ ...r, suivi });
+  },
+
+  /**
+   * Bureau de blanchiment, sac ouvert à côté : la seule lecture qui donne tout l'argent d'un coup.
+   * propre manque quand le jeu montre l'onglet du dépôt : on le déduit.
+   */
+  'suivi/bureau'(e, a, t) {
+    const [sale, banque, billets] = [a.sale, a.banque, a.billets].map(somme);
+    if (sale === null || banque === null || billets === null) return e;
+    const s = e.suivi;
+    const b = s.bureau;
+    const enMain = (s.porte ?? billets) + s.attendu;
+    const transfere = b ? Math.max(0, banque - b.banque) : 0;
+    let propre = somme(a.propre);
+    const sur = propre !== null;
+    if (!sur) {
+      const blanchi = b ? borner(b.sale - sale + enMain - billets, 0, b.sale) : 0;
+      propre = b ? borner(b.propre + blanchi - transfere, 0, b.propre + b.sale) : 0;
+    }
+    let r = e;
+    // On rentre de la ville : ce qu'on a en plus depuis le dernier passage y a été ramassé.
+    const enPlus = b && s.retour ? billets + sale + propre + transfere - enMain - b.sale - b.propre : 0;
+    if (enPlus > 0) r = compter(r, enPlus, 'billets', t);
+    let { blanchiment } = e;
+    const temps = b ? t - b.quand : 0;
+    if (b?.sur && sur && sale > 0 && temps >= 10 * MINUTE && b.sale - sale === propre - b.propre + transfere && b.sale > sale) {
+      // Rien n'a bougé à part le blanchiment : on connaît sa vraie vitesse.
+      const bonus = bonusCompteuses(e.possede);
+      const prevu = dureeBlanchiment(b.sale, bonus) - dureeBlanchiment(sale, bonus);
+      if (prevu > 0) blanchiment = { correction: borner(temps / prevu, 0.05, 20) };
+    }
+    // L'onglet du dépôt ne dit pas si le blanchiment tourne : on garde ce qu'on savait.
+    const arrete = typeof a.actif === 'boolean' ? !a.actif : Boolean(b?.arrete);
+    r = {
+      ...r,
+      blanchiment,
+      argent: { ...r.argent, banque, liquide: billets + sale + propre },
+      minuteurs: r.minuteurs.filter((m) => m.type !== 'blanchiment'),
+      suivi: { porte: billets, attendu: 0, retour: false, avant: null, bureau: { sale, propre, banque, quand: t, sur, arrete } },
+    };
+    if (!(sale + propre) || (arrete && sale)) return r;
+    const fin = t + dureeBlanchiment(sale, bonusCompteuses(e.possede), blanchiment.correction);
+    return ajouterMinuteur(r, { type: 'blanchiment', nom: 'Blanchiment', somme: sale + propre, debut: t, fin, sonne: !sale });
+  },
+
+  /** Une machine de la base vient de servir. */
+  'suivi/machine'(e, a, t) {
+    if (!MACHINES_SUIVIES.includes(a.genre)) return e;
+    const type = a.genre === 'reacteur' ? 'perso' : a.genre;
+    const nom = NOMS_MACHINES[a.genre];
+    const duree = dureesMachines(e)[a.genre];
+    const enCours = e.minuteurs.find((m) => m.type === type && m.nom === nom);
+    // Une machine qui tourne depuis un moment : on vient juste la regarder. Moins de 5 min, c'est la table d'à côté.
+    if (enCours && enCours.fin > t && (t - enCours.debut > 5 * MINUTE || enCours.fin - enCours.debut !== duree)) return e;
+    const sans = { ...e, minuteurs: e.minuteurs.filter((m) => m !== enCours) };
+    return ajouterMinuteur(sans, { type, nom, debut: t, fin: t + duree });
+  },
+
   'reglages/maj'(e, a) {
     const v = objet(a.valeurs);
     const fusion = { ...e.reglages, ...v };
-    for (const k of ['raccourcis', 'modules', 'hypotheses']) if (v[k]) fusion[k] = { ...e.reglages[k], ...objet(v[k]) };
-    return { ...e, reglages: assainirReglages(fusion) };
+    for (const k of ['raccourcis', 'modules', 'hypotheses', 'suivi']) if (v[k]) fusion[k] = { ...e.reglages[k], ...objet(v[k]) };
+    const reglages = assainirReglages(fusion);
+    // On rallume la lecture de l'écran : ce qu'elle savait est peut-être périmé.
+    const suivi = reglages.suivi.ecran && !e.reglages.suivi.ecran ? suiviInitial() : e.suivi;
+    return { ...e, suivi, reglages };
   },
   'reglages/defaut': (e) => ({ ...e, reglages: reglagesInitiaux() }),
 
@@ -518,3 +698,6 @@ export function reduire(etat, action, maintenant) {
 
 /** Actions qu'on peut annuler : celles qui changent des données saisies, pas l'affichage ni l'horloge. */
 export const annulable = (type) => !/^(reglages|minuteur\/sonne|demarrage)/.test(type);
+
+/** Le suivi agit souvent sans rien changer de visible : on ne garde alors pas de quoi revenir en arrière. */
+export const visible = (avant, apres) => ['argent', 'session', 'minuteurs', 'ville', 'circuit', 'sac'].some((k) => avant[k] !== apres[k]);

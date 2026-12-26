@@ -41,6 +41,7 @@ export const ACHATS = [
 ];
 
 // Activités pour ranger les gains et comparer les méthodes entre elles.
+// auto : gains notés par le suivi automatique. Il voit l'argent arriver, pas d'où il vient.
 export const METHODES = [
   { id: 'magasins', nom: 'Braquages', type: 'actif' },
   { id: 'outils', nom: 'Caméras et outils pleins', type: 'actif' },
@@ -52,6 +53,8 @@ export const METHODES = [
   { id: 'contrebande', nom: 'Contrebande', type: 'passif' },
   { id: 'labo', nom: 'Labo', type: 'passif' },
   { id: 'autre', nom: 'Autre', type: 'actif' },
+  { id: 'ventes', nom: 'Ventes', type: 'actif', auto: true },
+  { id: 'billets', nom: 'Billets ramassés', type: 'actif', auto: true },
 ];
 
 // Hypothèses de rythme, faute de chiffres publiés. Modifiables dans les réglages.
