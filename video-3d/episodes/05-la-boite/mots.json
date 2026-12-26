@@ -1,0 +1,682 @@
+[
+ {
+  "text": "Dans",
+  "start": 0.08,
+  "end": 0.24
+ },
+ {
+  "text": "cette",
+  "start": 0.28,
+  "end": 0.4
+ },
+ {
+  "text": "ville,",
+  "start": 0.48,
+  "end": 1.04
+ },
+ {
+  "text": "n'ouvre",
+  "start": 1.28,
+  "end": 1.68
+ },
+ {
+  "text": "jamais",
+  "start": 1.76,
+  "end": 2.08
+ },
+ {
+  "text": "une",
+  "start": 2.16,
+  "end": 2.24
+ },
+ {
+  "text": "boîte",
+  "start": 2.32,
+  "end": 2.48
+ },
+ {
+  "text": "à",
+  "start": 2.56,
+  "end": 2.6
+ },
+ {
+  "text": "ton",
+  "start": 2.64,
+  "end": 2.8
+ },
+ {
+  "text": "nom.",
+  "start": 2.88,
+  "end": 3.28
+ },
+ {
+  "text": "Mais",
+  "start": 3.6,
+  "end": 3.76
+ },
+ {
+  "text": "celle-là",
+  "start": 3.84,
+  "end": 4.12
+ },
+ {
+  "text": "tremblait.",
+  "start": 4.16,
+  "end": 4.92
+ },
+ {
+  "text": "Comme",
+  "start": 5.2,
+  "end": 5.36
+ },
+ {
+  "text": "si",
+  "start": 5.44,
+  "end": 5.52
+ },
+ {
+  "text": "quelqu'un",
+  "start": 5.64,
+  "end": 5.92
+ },
+ {
+  "text": "frappait...",
+  "start": 5.96,
+  "end": 6.72
+ },
+ {
+  "text": "de",
+  "start": 6.96,
+  "end": 7.04
+ },
+ {
+  "text": "l'intérieur.",
+  "start": 7.12,
+  "end": 7.88
+ },
+ {
+  "text": "Ne",
+  "start": 8.16,
+  "end": 8.24
+ },
+ {
+  "text": "l'ouvre",
+  "start": 8.28,
+  "end": 8.64
+ },
+ {
+  "text": "pas...",
+  "start": 8.72,
+  "end": 9.16
+ },
+ {
+  "text": "a",
+  "start": 9.36,
+  "end": 9.44
+ },
+ {
+  "text": "supplié",
+  "start": 9.52,
+  "end": 9.92
+ },
+ {
+  "text": "la",
+  "start": 10.0,
+  "end": 10.08
+ },
+ {
+  "text": "petite",
+  "start": 10.16,
+  "end": 10.32
+ },
+ {
+  "text": "fille.",
+  "start": 10.4,
+  "end": 11.12
+ },
+ {
+  "text": "Sacha",
+  "start": 11.6,
+  "end": 11.92
+ },
+ {
+  "text": "l'a",
+  "start": 11.947,
+  "end": 12.0
+ },
+ {
+  "text": "ouverte.",
+  "start": 12.08,
+  "end": 12.8
+ },
+ {
+  "text": "Dedans,",
+  "start": 13.04,
+  "end": 13.6
+ },
+ {
+  "text": "pas",
+  "start": 13.76,
+  "end": 13.84
+ },
+ {
+  "text": "de",
+  "start": 13.92,
+  "end": 14.0
+ },
+ {
+  "text": "flamme.",
+  "start": 14.04,
+  "end": 14.64
+ },
+ {
+  "text": "Juste",
+  "start": 14.88,
+  "end": 15.12
+ },
+ {
+  "text": "une",
+  "start": 15.2,
+  "end": 15.28
+ },
+ {
+  "text": "vieille",
+  "start": 15.32,
+  "end": 15.52
+ },
+ {
+  "text": "photo.",
+  "start": 15.72,
+  "end": 16.4
+ },
+ {
+  "text": "Dessus,",
+  "start": 16.48,
+  "end": 17.12
+ },
+ {
+  "text": "il",
+  "start": 17.28,
+  "end": 17.36
+ },
+ {
+  "text": "y",
+  "start": 17.44,
+  "end": 17.467
+ },
+ {
+  "text": "avait",
+  "start": 17.493,
+  "end": 17.68
+ },
+ {
+  "text": "lui.",
+  "start": 17.72,
+  "end": 18.24
+ },
+ {
+  "text": "Et",
+  "start": 18.48,
+  "end": 18.56
+ },
+ {
+  "text": "elle.",
+  "start": 18.64,
+  "end": 19.2
+ },
+ {
+  "text": "Main",
+  "start": 19.44,
+  "end": 19.6
+ },
+ {
+  "text": "dans",
+  "start": 19.68,
+  "end": 19.76
+ },
+ {
+  "text": "la",
+  "start": 19.8,
+  "end": 19.84
+ },
+ {
+  "text": "main.",
+  "start": 19.92,
+  "end": 20.32
+ },
+ {
+  "text": "Alors",
+  "start": 20.64,
+  "end": 20.96
+ },
+ {
+  "text": "tout",
+  "start": 21.04,
+  "end": 21.2
+ },
+ {
+  "text": "est",
+  "start": 21.24,
+  "end": 21.28
+ },
+ {
+  "text": "revenu.",
+  "start": 21.36,
+  "end": 22.04
+ },
+ {
+  "text": "C'était",
+  "start": 22.32,
+  "end": 22.64
+ },
+ {
+  "text": "sa",
+  "start": 22.72,
+  "end": 22.8
+ },
+ {
+  "text": "petite",
+  "start": 22.88,
+  "end": 23.04
+ },
+ {
+  "text": "sœur.",
+  "start": 23.12,
+  "end": 23.72
+ },
+ {
+  "text": "Un",
+  "start": 24.0,
+  "end": 24.08
+ },
+ {
+  "text": "soir",
+  "start": 24.12,
+  "end": 24.32
+ },
+ {
+  "text": "de",
+  "start": 24.36,
+  "end": 24.4
+ },
+ {
+  "text": "neige,",
+  "start": 24.48,
+  "end": 24.92
+ },
+ {
+  "text": "sa",
+  "start": 25.04,
+  "end": 25.12
+ },
+ {
+  "text": "lanterne",
+  "start": 25.2,
+  "end": 25.52
+ },
+ {
+  "text": "s'était",
+  "start": 25.56,
+  "end": 25.84
+ },
+ {
+  "text": "éteinte.",
+  "start": 25.92,
+  "end": 26.52
+ },
+ {
+  "text": "Et",
+  "start": 26.72,
+  "end": 26.8
+ },
+ {
+  "text": "dans",
+  "start": 26.84,
+  "end": 26.96
+ },
+ {
+  "text": "cette",
+  "start": 27.0,
+  "end": 27.12
+ },
+ {
+  "text": "ville,",
+  "start": 27.2,
+  "end": 27.52
+ },
+ {
+  "text": "sans",
+  "start": 27.76,
+  "end": 27.92
+ },
+ {
+  "text": "flamme,",
+  "start": 28.0,
+  "end": 28.52
+ },
+ {
+  "text": "on",
+  "start": 28.72,
+  "end": 28.8
+ },
+ {
+  "text": "t'oublie.",
+  "start": 28.84,
+  "end": 29.48
+ },
+ {
+  "text": "Même",
+  "start": 29.76,
+  "end": 29.92
+ },
+ {
+  "text": "ton",
+  "start": 30.0,
+  "end": 30.08
+ },
+ {
+  "text": "grand",
+  "start": 30.16,
+  "end": 30.24
+ },
+ {
+  "text": "frère.",
+  "start": 30.32,
+  "end": 30.92
+ },
+ {
+  "text": "Alors",
+  "start": 31.2,
+  "end": 31.44
+ },
+ {
+  "text": "elle",
+  "start": 31.52,
+  "end": 31.6
+ },
+ {
+  "text": "lui",
+  "start": 31.627,
+  "end": 31.68
+ },
+ {
+  "text": "avait",
+  "start": 31.76,
+  "end": 31.92
+ },
+ {
+  "text": "envoyé",
+  "start": 32.0,
+  "end": 32.24
+ },
+ {
+  "text": "un",
+  "start": 32.32,
+  "end": 32.4
+ },
+ {
+  "text": "géant.",
+  "start": 32.48,
+  "end": 33.0
+ },
+ {
+  "text": "Une",
+  "start": 33.2,
+  "end": 33.36
+ },
+ {
+  "text": "quête.",
+  "start": 33.44,
+  "end": 33.92
+ },
+ {
+  "text": "Un",
+  "start": 34.08,
+  "end": 34.16
+ },
+ {
+  "text": "rang.",
+  "start": 34.24,
+  "end": 34.72
+ },
+ {
+  "text": "Juste",
+  "start": 34.96,
+  "end": 35.2
+ },
+ {
+  "text": "pour",
+  "start": 35.28,
+  "end": 35.36
+ },
+ {
+  "text": "qu'il",
+  "start": 35.44,
+  "end": 35.6
+ },
+ {
+  "text": "la",
+  "start": 35.64,
+  "end": 35.68
+ },
+ {
+  "text": "regarde.",
+  "start": 35.76,
+  "end": 36.44
+ },
+ {
+  "text": "Sacha",
+  "start": 36.72,
+  "end": 36.96
+ },
+ {
+  "text": "s'est",
+  "start": 37.04,
+  "end": 37.2
+ },
+ {
+  "text": "mis",
+  "start": 37.24,
+  "end": 37.28
+ },
+ {
+  "text": "à",
+  "start": 37.36,
+  "end": 37.44
+ },
+ {
+  "text": "genoux.",
+  "start": 37.52,
+  "end": 38.04
+ },
+ {
+  "text": "Et",
+  "start": 38.24,
+  "end": 38.28
+ },
+ {
+  "text": "il",
+  "start": 38.32,
+  "end": 38.4
+ },
+ {
+  "text": "a",
+  "start": 38.48,
+  "end": 38.52
+ },
+ {
+  "text": "dit",
+  "start": 38.56,
+  "end": 38.64
+ },
+ {
+  "text": "son",
+  "start": 38.72,
+  "end": 38.8
+ },
+ {
+  "text": "prénom...",
+  "start": 38.88,
+  "end": 39.48
+ },
+ {
+  "text": "Nour.",
+  "start": 39.76,
+  "end": 40.28
+ },
+ {
+  "text": "Son",
+  "start": 40.56,
+  "end": 40.72
+ },
+ {
+  "text": "point",
+  "start": 40.8,
+  "end": 40.88
+ },
+ {
+  "text": "d'interrogation",
+  "start": 40.907,
+  "end": 41.52
+ },
+ {
+  "text": "a",
+  "start": 41.6,
+  "end": 41.76
+ },
+ {
+  "text": "explosé",
+  "start": 41.84,
+  "end": 42.32
+ },
+ {
+  "text": "de",
+  "start": 42.36,
+  "end": 42.4
+ },
+ {
+  "text": "lumière !",
+  "start": 42.44,
+  "end": 43.1
+ },
+ {
+  "text": "À",
+  "start": 43.333,
+  "end": 43.36
+ },
+ {
+  "text": "la",
+  "start": 43.44,
+  "end": 43.52
+ },
+ {
+  "text": "place,",
+  "start": 43.68,
+  "end": 44.0
+ },
+ {
+  "text": "il",
+  "start": 44.04,
+  "end": 44.08
+ },
+ {
+  "text": "y",
+  "start": 44.16,
+  "end": 44.187
+ },
+ {
+  "text": "avait",
+  "start": 44.213,
+  "end": 44.4
+ },
+ {
+  "text": "son",
+  "start": 44.48,
+  "end": 44.56
+ },
+ {
+  "text": "nom.",
+  "start": 44.64,
+  "end": 45.12
+ },
+ {
+  "text": "Mais",
+  "start": 45.253,
+  "end": 45.28
+ },
+ {
+  "text": "derrière",
+  "start": 45.36,
+  "end": 45.68
+ },
+ {
+  "text": "eux,",
+  "start": 45.733,
+  "end": 46.16
+ },
+ {
+  "text": "la",
+  "start": 46.24,
+  "end": 46.32
+ },
+ {
+  "text": "photo",
+  "start": 46.4,
+  "end": 46.64
+ },
+ {
+  "text": "brillait",
+  "start": 46.72,
+  "end": 46.96
+ },
+ {
+  "text": "encore.",
+  "start": 47.04,
+  "end": 47.84
+ },
+ {
+  "text": "Car",
+  "start": 47.92,
+  "end": 48.0
+ },
+ {
+  "text": "dessus...",
+  "start": 48.08,
+  "end": 48.8
+ },
+ {
+  "text": "ils",
+  "start": 48.88,
+  "end": 48.96
+ },
+ {
+  "text": "n'étaient",
+  "start": 49.0,
+  "end": 49.28
+ },
+ {
+  "text": "pas",
+  "start": 49.36,
+  "end": 49.44
+ },
+ {
+  "text": "deux.",
+  "start": 49.48,
+  "end": 50.0
+ },
+ {
+  "text": "Ils",
+  "start": 50.08,
+  "end": 50.24
+ },
+ {
+  "text": "étaient",
+  "start": 50.28,
+  "end": 50.48
+ },
+ {
+  "text": "trois.",
+  "start": 50.56,
+  "end": 51.04
+ }
+]

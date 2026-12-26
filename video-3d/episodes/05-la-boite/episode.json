@@ -1,0 +1,31 @@
+{
+  "titre": "La boîte à ton nom",
+  "decalageVoix": 0.15,
+  "duree": 54.2,
+  "plans": {
+    "boite": 0,
+    "tremblait": 3.5,
+    "frappait": 5.15,
+    "supplie": 8.05,
+    "ouverte": 11.4,
+    "dedans": 13,
+    "vieille": 14.8,
+    "elle": 16.45,
+    "revenu": 20.55,
+    "soeur": 22.25,
+    "neige": 23.9,
+    "oublie": 26.7,
+    "frere": 29.7,
+    "geant": 31.1,
+    "quete": 33.15,
+    "rang": 34.05,
+    "regarde": 34.9,
+    "genoux": 36.65,
+    "prenom": 38.2,
+    "lumiere": 40.5,
+    "nom": 43.3,
+    "brillait": 45.25,
+    "deux": 47.9,
+    "trois": 50.05
+  }
+}

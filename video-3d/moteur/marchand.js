@@ -1,4 +1,4 @@
-// Le marchand d'allumettes (épisodes 3 et 4) : personnage, allumette et regard rouge.
+// Le marchand d'allumettes (épisodes 3 à 5) : personnage, allumette et regard rouge.
 import * as T from 'three';
 import { box, badge, halo } from './moteur.js';
 import { N } from './rangs.js';
