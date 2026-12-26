@@ -32,7 +32,17 @@ Essayer sur des captures : convertir en `.ppm` de 1280 px de large, puis `CAPTUR
 - Images des bâtiments du wiki Clash of Clans (Fandom), utilisées seulement à l'entraînement ; elles appartiennent à Supercell.
 - Réseau de départ : `mobilenetv4_conv_small` de timm (Apache 2.0).
 
-Modèle provisoire : entraînement en cours, précision pas encore mesurée.
+Le modèle fourni a été entraîné en deux fois (4 époques de `train.py 13 200`, puis `train.py 8 200 vue.pt`).
+
+Précision au seuil 0,35, sur des images jamais vues à l'entraînement (trouvés / total) :
+
+| Images | HDV | Déf. aériennes | Tours de l'enfer | Arcs-X |
+|---|---|---|---|---|
+| 3 repérages, oct. 2026 | 3/3 | 12/12 | 9/9 | 12/12 |
+| 3 combats en cours, oct. 2026 | 3/3 | 9/11 | 7/9 | 7/10 |
+| 37 villages HDV 13 | 37/37 | 148/148 | 111/111 | 147/148 |
+
+Les villages récents sont peu nombreux, et les HDV 18 et 19 n'ont pas été mesurés à part.
 
 ## Mettre à jour les armées
 
