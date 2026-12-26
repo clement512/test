@@ -121,7 +121,7 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
         val la = SystemClock.uptimeMillis(); val lire = la >= prochaineLecture
         if (lire) prochaineLecture = la + 480
         if (t.l < t.h) { if (lire) main.post { sorties.lu(RIEN) }; return }
-        pisteur?.let { p -> if (neuve) pister(p, t, la) }
+        pisteur?.let { p -> if (neuve || p.hesite) pister(p, t, la, neuve) }
         if (!lire) return
         val a = lecture.lire(t)
         main.post { if (!fini) sorties.lu(a) }
@@ -136,9 +136,9 @@ class Oeil(private val c: Context, private val projection: MediaProjection, priv
         }
     }
 
-    private fun pister(p: Pisteur, t: Trame, la: Long) {
-        if (!p.suivre(t, cache)) { pisteur = null; arecaler = false; main.post { if (!fini) sorties.perdu() }; return }
-        if (p.bouge) { dernierGeste = la; arecaler = true; val q = p.position; main.post { if (!fini) sorties.suit(q) } }
+    private fun pister(p: Pisteur, t: Trame, la: Long, neuve: Boolean) {
+        if (!(if (neuve) p.suivre(t, cache) else p.patienter())) { pisteur = null; arecaler = false; main.post { if (!fini) sorties.perdu() }; return }
+        if (neuve && p.bouge) { dernierGeste = la; arecaler = true; val q = p.position; main.post { if (!fini) sorties.suit(q) } }
     }
 
     private fun etudier(t: Trame) {

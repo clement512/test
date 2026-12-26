@@ -28,12 +28,19 @@ class Pisteur(t: Trame, cache: IntArray? = null) {
             var a = l; var b = h
             etages = List(3) { n ->
                 if (n > 0) { val (la, ga) = a to g; a /= 2; b /= 2; g = FloatArray(a * b) { i -> val o = i / a * 2 * la + i % a * 2; (ga[o] + ga[o + 1] + ga[o + la] + ga[o + la + 1]) / 4 } }
-                Etage(a, b, relief(g, a, b))
+                Etage(a, b, relief(g, a, b).let { if (n == 2) adoucir(it, a, b) else it })
             }
         }
         internal fun l(n: Int) = etages[n].l
         internal fun h(n: Int) = etages[n].h
         internal fun v(n: Int) = etages[n].v
+
+        /** Au plus grossier, la recherche avance par grands pas : des taches plus larges évitent de sauter par-dessus la bonne place. */
+        private fun adoucir(v: FloatArray, l: Int, h: Int) = FloatArray(l * h) { i ->
+            val x = i % l; val y = i / l; var s = 0f; var n = 0
+            for (b in max(0, y - 1)..min(h - 1, y + 1)) for (a in max(0, x - 1)..min(l - 1, x + 1)) { val w = (2 - abs(a - x)) * (2 - abs(b - y)); s += w * v[b * l + a]; n += w }
+            s / n
+        }
 
         private fun relief(g: FloatArray, l: Int, h: Int): FloatArray {
             val w = l + 1; val s = DoubleArray(w * (h + 1))
@@ -55,9 +62,14 @@ class Pisteur(t: Trame, cache: IntArray? = null) {
     /** Vrai si la vue a changé depuis l'image précédente. */
     var bouge = false; private set
     private var perdus = 0
+    /** Vrai si la dernière image n'a pas permis de retrouver le village. */
+    val hesite get() = perdus > 0
 
     /** Repart d'une position mesurée autrement, sur l'image [t]. */
     fun caler(t: Trame, q: Recalage, cache: IntArray? = null) { cle = Vue(t, cache); cleVers = q; position = q; avant = Essai(1f, 0f, 0f, 1f); perdus = 0 }
+
+    /** Même image que la fois d'avant : inutile de chercher à nouveau. Faux quand il faut renoncer. */
+    fun patienter() = !hesite || ++perdus < PATIENCE
 
     /** Faux si le village n'est plus reconnaissable depuis plusieurs images : autre écran, autre village. [cache] : notre carte, à ignorer (x0, y0, x1, y1). */
     fun suivre(t: Trame, cache: IntArray? = null): Boolean {
@@ -72,7 +84,8 @@ class Pisteur(t: Trame, cache: IntArray? = null) {
         avant = m
         position = cleVers.puis(m.k, m.dx, m.dy)
         // L'image de référence change seulement quand la vue s'en éloigne : les petites erreurs ne s'accumulent pas.
-        if (m.k !in .8f..1.25f || abs(m.dx + (m.k - 1) * t.l / 2) > t.l * .22f || abs(m.dy + (m.k - 1) * t.h / 2) > t.h * .22f || m.note < BON && bouge) { cle = v; cleVers = position; avant = Essai(1f, 0f, 0f, 1f) }
+        // Une image douteuse ne sert jamais de référence, sinon son erreur resterait.
+        if (m.note >= BON && (m.k !in .8f..1.25f || abs(m.dx + (m.k - 1) * t.l / 2) > t.l * .22f || abs(m.dy + (m.k - 1) * t.h / 2) > t.h * .22f)) { cle = v; cleVers = position; avant = Essai(1f, 0f, 0f, 1f) }
         return true
     }
 
@@ -146,6 +159,6 @@ class Pisteur(t: Trame, cache: IntArray? = null) {
         const val BORNE = 24f
         /** Bandeaux du jeu, fixes à l'écran : on ne regarde que le milieu. */
         const val HAUT = .14f; const val BAS = .74f
-        const val BON = .55f; const val MIN = .28f; const val PATIENCE = 6
+        const val BON = .55f; const val MIN = .36f; const val PATIENCE = 6
     }
 }

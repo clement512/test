@@ -14,7 +14,7 @@ class PisteurTest {
     /** Un décor quelconque mais détaillé, comme un village vu de haut. */
     private fun decor(graine: Int, l: Int = 1280, h: Int = 576): Trame {
         val r = Random(graine); val p = IntArray(l * h) { 0x4C7A2E }
-        repeat(420) {
+        repeat(1100) {
             val x0 = r.nextInt(l); val y0 = r.nextInt(h); val a = r.nextInt(8, 34); val b = r.nextInt(6, 28); val c = r.nextInt(0x1000000)
             for (y in y0 until (y0 + b).coerceAtMost(h)) for (x in x0 until (x0 + a).coerceAtMost(l)) p[y * l + x] = c
         }
@@ -27,7 +27,10 @@ class PisteurTest {
             val x = i % t.l; val y = i / t.l
             if (y < t.h * .1f || y > t.h * .78f) t.pixels[i] else {
                 val u = ((x - dx) / k).toInt(); val v = ((y - dy) / k).toInt()
-                if (u in 0 until t.l && v in (t.h * .1f).toInt() until (t.h * .78f).toInt()) t.pixels[v * t.l + u] else 0x20301A + (u / 40 * 7 + v / 30 * 5 and 15) * 0x010101
+                if (u in 0 until t.l && v in (t.h * .1f).toInt() until (t.h * .78f).toInt()) t.pixels[v * t.l + u] else {
+                    // Autour du village, le jeu montre une forêt : plus sombre, mais pleine de détails.
+                    val a = Math.floorMod(u, t.l); val b = (t.h * .1f).toInt() + Math.floorMod(v, (t.h * .6f).toInt()); t.pixels[b * t.l + a] shr 1 and 0x7F7F7F
+                }
             }
         }
         // Troupes et effets qui bougent seuls.
@@ -35,15 +38,25 @@ class PisteurTest {
         return Trame(p, t.l, t.h)
     }
 
+    /** Nos ronds et nos traits, vus dans la capture là où le suivi précédent les a mis, et notre carte fixe en haut à gauche. */
+    private fun dessiner(t: Trame, q: Recalage) {
+        fun point(x: Float, y: Float, c: Int, e: Int) { for (b in -e..e) for (a in -e..e) { val u = x.toInt() + a; val v = y.toInt() + b; if (u in 0 until t.l && v in 0 until t.h) t.pixels[v * t.l + u] = c } }
+        for (n in 0 until 14) { val x = 250f + n * 61 % 780; val y = t.h * (.2f + n * 37 % 50 / 100f)
+            for (a in 0 until 90) { val w = a * .0698f; point(q.x(x + 30 * kotlin.math.cos(w)), q.y(y + 30 * kotlin.math.sin(w)), 0xF5C542, 2) } }
+        for (a in 0..300) { point(q.x(300f + a * 2), q.y(t.h * .7f - a * t.h * .0014f), 0xF4F1E8, 3); point(q.x(260f + a * 1.2f), q.y(t.h * .45f + a * t.h * .0009f), 0xF5C542, 3) }
+        for (y in 10 until t.h / 3) for (x in 10 until 400) t.pixels[y * t.l + x] = 0x1B2433 + (x / 9 + y / 14) % 3 * 0x303030
+    }
+
     /** Suit un geste de [n] images, renvoie l'erreur en pixels de chaque image, vers le milieu du village. */
     private fun geste(t: Trame, graine: Int, n: Int = 24): List<Float> {
-        val r = Random(graine); val p = Pisteur(t); var k = 1f; var dx = 0f; var dy = 0f; var vx = 0f; var vy = 0f; var vz = 1f; val e = ArrayList<Float>()
+        val r = Random(graine); val carte = intArrayOf(8, 8, 402, t.h / 3 + 2); val p = Pisteur(t, carte); var retard = p.position; var k = 1f; var dx = 0f; var dy = 0f; var vx = 0f; var vy = 0f; var vz = 1f; val e = ArrayList<Float>()
         for (i in 0 until n) {
             if (i % 6 == 0) { vx = r.nextInt(-90, 91).toFloat(); vy = r.nextInt(-50, 51).toFloat(); vz = 1 + r.nextInt(-6, 9) / 100f }
             if (i % 6 >= 4) { vx = 0f; vy = 0f; vz = 1f }
             val z = (k * vz).coerceIn(.85f, 2.2f) / k; k *= z
             dx = (640 + (dx - 640) * z + vx).coerceIn(640 - 900 * k, 640 - 380 * k); dy = (t.h / 2 + (dy - t.h / 2) * z + vy).coerceIn(t.h * (.45f - .62f * k), t.h * (.45f - .28f * k))
-            val la = p.suivre(vue(t, k, dx, dy, r)); assertTrue(la)
+            val image = vue(t, k, dx, dy, r); dessiner(image, retard); retard = p.position
+            assertTrue("perdu, geste $graine image $i : ${e.map { it.toInt() }}", p.suivre(image, carte))
             // Au milieu de ce que montre l'écran.
             val u = (640 - dx) / k; val v = (t.h * .45f - dy) / k
             e += hypot(p.position.x(u) - 640f, p.position.y(v) - t.h * .45f)
@@ -72,6 +85,12 @@ class PisteurTest {
             val e = geste(trame(f), f.name.hashCode()); println("GESTE ${f.name.take(20)} " + e.joinToString(" ") { "%.0f".format(it) }); e
         }.toList().flatten().sorted()
         println("GESTE TOTAL ${tout.size} images, médiane ${tout[tout.size / 2]}, 90 % ${tout[tout.size * 9 / 10]}, plus de 20 px : ${tout.count { it > 20 }}")
+        val villages = File(d).listFiles()!!.filter { it.extension == "ppm" }.sorted().map { trame(it) }; val r2 = Random(5); var vus = 0; var paires = 0
+        for ((i, a) in villages.withIndex()) for (b in villages.drop(i + 1)) if (a.h == b.h) { paires++; val c = intArrayOf(8, 8, 402, a.h / 3 + 2); val q = Pisteur(a, c)
+            // Nos repères sont encore dessinés sur l'ancien village quand le nouveau arrive.
+            val avec = vue(a, 1f, 0f, 0f, r2); dessiner(avec, q.position); q.suivre(avec, c); q.caler(avec, q.position, c)
+            if ((1..6).any { val n = vue(b, 1f, 0f, 0f, r2); dessiner(n, q.position); !q.suivre(n, c) }) vus++ }
+        println("GESTE changement de village vu : $vus / $paires")
         val t = trame(File(d).listFiles()!!.first { it.extension == "ppm" }); val r = Random(1); val vues = List(12) { vue(t, 1f, it * 8f, 0f, r) }
         val p = Pisteur(t); var s = 0L; for ((i, v) in vues.withIndex()) { val a = System.nanoTime(); p.suivre(v); if (i > 3) s += System.nanoTime() - a }
         println("GESTE temps ${s / 8000000} ms par image, cherche partout " + run { val q = Pisteur(t); val v = vue(t, 1.3f, -400f, -100f, r); val a = System.nanoTime(); q.suivre(v); (System.nanoTime() - a) / 1000000 } + " ms")
