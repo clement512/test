@@ -87,7 +87,7 @@ export function creerRegard({ titres, souris, capturer, cache, enVille, surLectu
   }
 
   async function regarder(lireLEcran) {
-    const noms = await titres();
+    const noms = await titres().catch(() => []);
     const rang = noms.findIndex((n) => JEU.test(n.trim()));
     ouvert = rang >= 0 || vivant();
     if (!ouvert) {

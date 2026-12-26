@@ -173,8 +173,8 @@ export function lireSignes(e, y0, y1, etirement) {
   return separer(signes).map((s) => ({ ...s, pas: s.x, x: e.x0 + s.x * ligne.px }));
 }
 
-/** Deux signes ne peuvent pas se chevaucher : s'ils sont trop proches, c'est le même, lu deux fois. */
-function separer(signes) {
+/** Deux signes ne peuvent pas se chevaucher : s'ils sont trop proches, c'est le même, lu deux fois. On garde le plus sûr. */
+export function separer(signes) {
   const r = [];
   for (const s of signes) {
     if (r.length && s.x - r.at(-1).x < 5) {

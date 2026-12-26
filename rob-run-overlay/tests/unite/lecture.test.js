@@ -1,14 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cadre, endroitsCaches, lireEcran, montant, toutNoir } from '../../src/moteur/lecture.js';
+import { cadre, endroitsCaches, lireEcran, montant, separer, toutNoir } from '../../src/moteur/lecture.js';
 import { ouvrir } from '../ecrans/ouvrir.js';
 
 // Les écrans de tests/ecrans sont des maquettes aux cotes du jeu, dessinées par outils/chiffres/ecrans.py.
 const lu = (nom) => lireEcran(ouvrir(nom));
 
+/** La même image à une autre définition, lissée comme le ferait un écran plus grand ou plus petit. */
+function redessiner({ l, h, d }, H) {
+  const L = Math.round((l * H) / h);
+  const r = new Uint8Array(L * H * 4);
+  const reperes = (n, N) => Array.from({ length: N }, (_, i) => {
+    const u = Math.max(0, ((i + 0.5) * n) / N - 0.5);
+    return { de: Math.floor(u), a: Math.min(n - 1, Math.floor(u) + 1), part: u % 1 };
+  });
+  const colonnes = reperes(l, L);
+  let p = 0;
+  for (const y of reperes(h, H)) for (const x of colonnes) for (let k = 0; k < 4; k++) {
+    const haut = d[(y.de * l + x.de) * 4 + k] * (1 - x.part) + d[(y.de * l + x.a) * 4 + k] * x.part;
+    const bas = d[(y.a * l + x.de) * 4 + k] * (1 - x.part) + d[(y.a * l + x.a) * 4 + k] * x.part;
+    r[p++] = Math.round(haut * (1 - y.part) + bas * y.part);
+  }
+  return { l: L, h: H, d: r };
+}
+
 test('un montant mal formé est refusé, jamais deviné', () => {
   for (const [texte, n] of [['$0', 0], ['$12.694', 12_694], ['4.141.691', 4_141_691], ['$8.169.600', 8_169_600]]) assert.equal(montant(texte), n);
   for (const t of ['', '$', '$1234', '12.34', '$1.2345', '$012', '$.500', '1..000', '$1.000.', '#', '$1.000#']) assert.equal(montant(t), null, t);
+});
+
+test('un signe lu deux fois au même endroit ne compte qu’une fois', () => {
+  const texte = (...signes) => separer(signes.map(([c, x, sur]) => ({ c, x, sur }))).map((s) => s.c).join('');
+  assert.equal(texte(['$', 0, 0.9], ['5', 11, 0.9], ['3', 13, 0.7], ['0', 22, 0.9]), '$50');
+  assert.equal(texte(['$', 0, 0.9], ['5', 11, 0.7], ['3', 13, 0.9], ['0', 22, 0.9]), '$30');
+  assert.equal(texte(['1', 0, 0.9], ['.', 7, 0.9], ['0', 13, 0.9]), '1.0', 'un point tout proche reste un signe');
 });
 
 test('le cadre du jeu : 16:9 au plus, collé à droite, centré en hauteur', () => {
@@ -23,6 +48,24 @@ test('le sac : total, billets et zone', () => {
   assert.deepEqual(lu('sac-ville'), { fenetre: 'sac', sac: 12_694, zone: 'ville', billets: 2_344 });
   assert.deepEqual(lu('sac-riche'), { fenetre: 'sac', sac: 51_844, zone: 'ville', billets: 51_844 });
   assert.deepEqual(lu('sac-4-3'), { fenetre: 'sac', sac: 1_325_344, zone: 'ville', billets: 159_621 });
+});
+
+test('les mêmes montants, du 900p au 1800p', () => {
+  for (const nom of ['sac-riche', 'vente', 'bureau', 'blanchiment']) {
+    const img = ouvrir(nom);
+    for (const H of [900, 1440, 1600, 1800]) assert.deepEqual(lireEcran(redessiner(img, H)), lireEcran(img), `${nom} en ${H}p`);
+  }
+});
+
+test('dans une case, seul un montant collé à droite compte : le dessin d’un objet ne vaut rien', () => {
+  const { l, h, d } = ouvrir('sac-ville');
+  // Le « $2.000 » de la case (3e rang, 2e colonne), décalé de 12 pixels vers la gauche.
+  const [x0, x1, y0, y1] = [1194, 1264, 394, 419];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const de = (y * l + Math.min(x + 12, x1)) * 4;
+    d.copyWithin((y * l + x) * 4, de, de + 4);
+  }
+  assert.deepEqual(lireEcran({ l, h, d }), { fenetre: 'sac', sac: 12_694, zone: 'ville', billets: 344 });
 });
 
 test('la vente : coût, bonus et montant, avant et après la poignée de main', () => {

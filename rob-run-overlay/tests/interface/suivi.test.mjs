@@ -120,6 +120,28 @@ test('l’overlay cache le sac : un clic le met sous la mini-carte', async (t) =
   assert.deepEqual([hud.cadre.x < 60, hud.cadre.y > 200], [true, true]);
 });
 
+test('machine inconnue : une question, et la réponse est retenue', async (t) => {
+  const d = dossierNeuf(t);
+  const journal = dossierNeuf(t);
+  const fichier = path.join(journal, 'Player.log');
+  fs.writeFileSync(fichier, lignes('Item switched: a -> b'));
+  fs.writeFileSync(path.join(d, 'partie.json'), JSON.stringify({ version: 1, pret: true, profil: {}, possede: { terrain1: 1, contrebande: 1 }, reglages: { suivi: { ecran: false, journal: true, vu: true } } }));
+  const a = await lancer(t, d, { PERPETE_JOURNAL: journal });
+  await a.app.evaluate(({ app }) => { app.emit('second-instance'); });
+  await a.panneau.getByRole('button', { name: 'Base' }).click();
+  await a.panneau.getByText('Je lance le minuteur quand je te vois utiliser une machine').waitFor();
+  await pause(1500);
+  fs.appendFileSync(fichier, lignes('Use target: bench_of_doom via CompositeTargetProvider'));
+  await pause(1500);
+  await a.panneau.getByRole('button', { name: 'Contrebande' }).click();
+  await a.panneau.getByText(/bench_of_doom.*Lancer le minuteur Contrebande à chaque fois/).waitFor();
+  await a.panneau.getByRole('button', { name: 'Oui' }).click();
+  await a.panneau.getByText('bench_of_doom').waitFor({ state: 'detached' });
+  assert.deepEqual(a.erreurs, []);
+  await a.fermer();
+  assert.deepEqual(lireSauvegarde(d).reglages.suivi.machines, { bench_of_doom: 'contrebande' });
+});
+
 test('ce que je n’ai pas reconnu : un extrait du journal sans nom, et une image prise à la demande', async (t) => {
   const d = dossierNeuf(t);
   const journal = dossierNeuf(t);

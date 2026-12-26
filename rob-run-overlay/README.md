@@ -43,7 +43,7 @@ Il est coupé au départ. Tu l’actives au premier lancement ou dans les régla
 | L’écran du jeu | Le montant de chaque vente, les billets de ton sac, le bureau de blanchiment, le compte en banque, l’entrée et la sortie de la ville |
 | Le journal du jeu, `Player.log` | Les minuteurs de ta base quand tu utilises une machine, et le braquage fini quand tu remontes en voiture |
 
-Le reste ne se voit pas tout seul : tes achats, tes plants, tes collections et la date du raid. Ta saisie passe toujours avant la sienne, et « Revenir en arrière » défait aussi ce qu’il a noté.
+Le reste ne se voit pas tout seul : tes achats, tes plants, tes collections et la date du raid. Tu peux corriger à la main à tout moment, et « Revenir en arrière » défait aussi ce qu’il a noté.
 
 S’il ne voit rien :
 
@@ -77,7 +77,7 @@ npm run test:interface    # vérifie la vraie application (il faut un écran)
 
 La version Windows se fabrique aussi depuis Linux ou macOS. Elle a été essayée sous Wine devant un faux jeu, pas encore avec ROB RUN.
 
-La lecture de l’écran a été vérifiée sur des captures publiques du jeu, de 576 à 2160 lignes, du 4:3 au 21:9. La lecture du journal repose sur des lignes citées par des joueurs : le nom exact des machines de la base reste à confirmer.
+La lecture de l’écran a été vérifiée sur des captures publiques du jeu, de 576 à 1600 lignes et du 4:3 au 21:9, puis sur ces mêmes images agrandies jusqu’à la 4K. La lecture du journal repose sur des lignes citées par des joueurs : le nom exact des machines de la base reste à confirmer.
 
 ## Mettre les données à jour
 
