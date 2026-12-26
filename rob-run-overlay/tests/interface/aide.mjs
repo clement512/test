@@ -26,10 +26,27 @@ export function dossierNeuf(t) {
   return d;
 }
 
-export async function lancer(t, dossier) {
+/** Lance un programme Electron. env : variables d'environnement en plus. */
+const demarrer = (programme, env) => _electron.launch({
+  executablePath: electron,
   // Linux refuse le bac à sable de Chromium quand on est administrateur.
-  const args = [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), RACINE];
-  const app = await _electron.launch({ executablePath: electron, args, env: { ...process.env, PERPETE_DONNEES: dossier }, locale: 'fr-FR' });
+  args: [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), programme],
+  env: { ...process.env, ...env },
+  locale: 'fr-FR',
+});
+
+/** Ouvre un faux jeu plein écran. montrer(nom) y affiche une maquette de tests/ecrans, ou du noir. */
+export async function ouvrirFauxJeu(t, titre = 'ROB RUN') {
+  const app = await demarrer(path.join(RACINE, 'tests', 'interface', 'faux-jeu.mjs'), { FAUX_JEU_DONNEES: dossierNeuf(t), FAUX_JEU_TITRE: titre });
+  let ouvert = true;
+  const fermer = async () => { if (ouvert) { ouvert = false; await app.close(); } };
+  t.after(fermer);
+  await jusqua(() => app.evaluate(() => global.pret), 'le faux jeu ouvert');
+  return { montrer: (nom) => app.evaluate((_e, n) => global.montrer(n), nom), fermer };
+}
+
+export async function lancer(t, dossier, env = {}) {
+  const app = await demarrer(RACINE, { PERPETE_DONNEES: dossier, ...env });
   const erreurs = [];
   const suivre = (page) => {
     page.setDefaultTimeout(8000);

@@ -359,3 +359,21 @@ test('reprise après une longue absence : le sac d’hier ne fait pas un gain d�
   p.agir({ type: 'reglages/maj', valeurs: { suivi: { ecran: true } } });
   assert.equal(p.etat.suivi.porte, null);
 });
+
+test('un vieux message du journal ne contredit pas la mini-carte', () => {
+  const m = creerMemoire();
+  let etat = { ...etatInitial(), pret: true };
+  const faire = (actions, t) => { for (const a of actions) etat = reduire(etat, a, t); return actions; };
+  const t0 = 1_800_000_000_000;
+  const ville = { fenetre: null, sac: null, billets: null, zone: 'ville' };
+  faire(surEcran(m, ville, t0, etat), t0);
+  faire(surEcran(m, ville, t0 + 700, etat), t0 + 700);
+  assert.equal(etat.ville.debut, t0);
+  // Le journal n'est lu qu'ensuite, et raconte ce qui a précédé.
+  faire(surJournal(m, { type: 'lieu', ou: 'ailleurs' }, t0 - 60_000, etat, true), t0 + 900);
+  assert.deepEqual(faire(surTemps(m, t0 + 1000, etat, true), t0 + 1000), []);
+  assert.equal(etat.ville.debut, t0, 'toujours en ville');
+  // En direct, en revanche, le journal sait avant tout le monde.
+  faire(surJournal(m, { type: 'lieu', ou: 'ailleurs' }, t0 + 5000, etat), t0 + 5000);
+  assert.equal(etat.ville.debut, null);
+});

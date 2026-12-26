@@ -82,7 +82,8 @@ export function surJournal(m, ev, t, etat, passe = false) {
     return [];
   }
   if (ev.type === 'lieu') {
-    if (ev.ou) indiquer(m, ev.ou, 2, t);
+    // Ce que la mini-carte a montré depuis compte plus qu'un vieux message.
+    if (ev.ou && !(passe && t < m.zoneVue)) indiquer(m, ev.ou, 2, t);
     return passe ? [] : direLeLieu(m, etat, t);
   }
   const enVille = Boolean(etat.ville.debut);

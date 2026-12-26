@@ -30,7 +30,7 @@ export function vueAccueil({ etat, infos, vue, maj, agir, commander }) {
       <label class="champ">Argent en poche ${champMontant({ valeur: etat.argent.liquide, nom: 'Argent en poche', sur: (liquide) => agir('argent/maj', { valeurs: { liquide } }) })}</label>
       <label class="champ">Heures de jeu par jour ${champNombre({ valeur: p.heuresParJour, min: 0.5, max: 24, pas: 0.5, nom: 'Heures de jeu par jour', sur: profil('heuresParJour') })}</label>
       <label class="champ">Années déjà purgées ${champNombre({ valeur: p.anneesTotales, max: 100000, nom: 'Années déjà purgées', sur: profil('anneesTotales') })}</label>
-      ${coche({ valeur: a.suivi, nom: html`Suivre ma partie automatiquement<small>Perpète lit l’écran et le journal du jeu pour noter seul tes ventes, tes billets, ton blanchiment et ton temps en ville. ${RISQUE} Ça se change dans les réglages.</small>`, sur: (suivi) => sur({ suivi }) })}
+      ${coche({ valeur: a.suivi, nom: html`Suivre ma partie automatiquement<small>Perpète lit l’écran et le journal du jeu, et note seul tes ventes, tes billets, ton blanchiment et ton temps en ville. ${RISQUE}</small>`, sur: (suivi) => sur({ suivi }) })}
       <div class="boutons"><button class="fort">Commencer</button></div>
     </form>
     <section><h2>Cinq touches à retenir</h2>

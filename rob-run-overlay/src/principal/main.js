@@ -163,11 +163,14 @@ async function capturer(ou) {
   return { l, h, d: image.toBitmap(), ecran: e.id, png: () => image.toPNG() };
 }
 
+/** Le panneau est ouvert devant le jeu : il n'y a rien à lire. */
+const panneauDevant = () => panneauVisible() && !etat.reglages.fenetreNormale;
+
 const regard = creerRegard({
   titres: async () => (await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 0, height: 0 } })).map((s) => s.name),
   souris: () => screen.getCursorScreenPoint(),
   capturer,
-  cache: () => panneauVisible() && !etat.reglages.fenetreNormale,
+  cache: panneauDevant,
   enVille: () => Boolean(etat.ville.debut),
   vivant: () => etat.reglages.suivi.journal && Date.now() - (suiveur.infos().ecrit ?? 0) < 30_000,
   surLecture(lu, t) {
@@ -198,6 +201,7 @@ function infosSuivi() {
   return {
     ...suivi.infos(),
     ouvert: vu.ouvert,
+    pause: panneauDevant(),
     ecran: ecran ? { statut: vu.statut, devant: vu.devant, lu: vu.lu } : null,
     journal: journal ? { fichier: j.fichier, ecrit: j.ecrit } : null,
     caches: endroitsSousLAffichage(),
@@ -219,7 +223,8 @@ let enMarche = false;
 function suivre(seconde) {
   const { ecran, journal } = etat.reglages.suivi;
   if (!etat.pret || !(ecran || journal)) return;
-  if (journal && (suiveur.infos().fichier || seconde % 5 === 0)) suiveur.tic();
+  const { regarde, fichier } = suiveur.infos();
+  if (journal && (!regarde || fichier || seconde % 5 === 0)) suiveur.tic();
   const { ouvert, statut } = regard.infos();
   suivi.battre(ouvert);
   // Une fois par partie, dire que ça marche : sinon on ne le découvre qu'à la première vente.
@@ -261,7 +266,7 @@ const auDessus = (f) => {
 /** Ordre des fenêtres : le jeu, l'affichage, puis le panneau (sauf quand on déplace l'affichage). */
 function remonter() {
   if (hud?.isVisible()) auDessus(hud);
-  if (panneauVisible() && !etat.reglages.fenetreNormale && !deplacement) auDessus(panneau);
+  if (panneauDevant() && !deplacement) auDessus(panneau);
 }
 
 /** Sur un petit écran, décale le panneau pour que l'affichage en jeu reste lisible à côté. */
@@ -342,7 +347,7 @@ function deplacerHud(actif) {
 function creerPanneau(onglet = 'plan') {
   const normale = etat.reglages.fenetreNormale;
   panneau = new BrowserWindow({
-    ...centrer({ width: 940, height: 640 }, ecranDuPanneau().workArea),
+    ...centrer({ width: 940, height: 680 }, ecranDuPanneau().workArea),
     title: 'Perpète',
     icon: path.join(RACINE, 'ui', 'icone.png'),
     frame: normale,
@@ -645,7 +650,8 @@ if (!app.requestSingleInstanceLock()) {
     setInterval(battre, 1000);
     setInterval(() => {
       const { ecran, journal } = etat.reglages.suivi;
-      if (etat.pret && (ecran || journal)) regard.tic(ecran);
+      // Le journal d'abord : il sait depuis quand on est en ville, l'écran non.
+      if (etat.pret && (ecran || journal) && (!journal || suiveur.infos().regarde)) regard.tic(ecran);
     }, 250);
   });
 }

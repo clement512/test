@@ -47,6 +47,7 @@ export function creerSuiveur({ dossiers, surMessages, maintenant = Date.now }) {
   let occupe = false;
   let ecrit = null;
   let messages = 0;
+  let regarde = false; // un premier coup d'œil a eu lieu, qu'il y ait un journal ou non
 
   const ouvrir = (fichier, position, numero) => ({ fichier, position, numero, lire: creerLecteur(), decodeur: new StringDecoder('utf8'), decalage: 0 });
 
@@ -105,11 +106,12 @@ export function creerSuiveur({ dossiers, surMessages, maintenant = Date.now }) {
         await avancer();
       } catch { /* fichier verrouillé ou disparu entre deux gestes : on réessaie à la seconde suivante */ } finally {
         occupe = false;
+        regarde = true;
       }
     },
     /** Repart de zéro, par exemple après un changement de dossier. */
-    oublier() { cours = null; ecrit = null; messages = 0; },
-    infos: () => ({ fichier: cours?.fichier ?? null, ecrit, messages }),
+    oublier() { cours = null; ecrit = null; messages = 0; regarde = false; },
+    infos: () => ({ fichier: cours?.fichier ?? null, ecrit, messages, regarde }),
     /** Texte à partager pour améliorer la lecture : le journal en cours et le précédent, sans rien de personnel. */
     async extraire(noms) {
       const dossier = cours ? path.dirname(cours.fichier) : (await dossiers())[0];

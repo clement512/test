@@ -38,8 +38,10 @@ export const RISQUE = 'Kefir interdit les logiciels non autorisés et ceux qui e
 const ilYA = (ms) => (ms < 5000 ? 'à l’instant' : ms < MINUTE ? `il y a ${Math.round(ms / 1000)} s` : `il y a ${duree(ms)}`);
 
 /** Où en est la lecture de l'écran. etat : « bien », « souci », ou rien quand il n'y a qu'à attendre. */
-export function direEcran({ ecran }, t) {
+export function direEcran({ ecran, pause }, t) {
   if (ecran.statut === 'absent') return { texte: 'J’attends la fenêtre de ROB RUN.' };
+  if (pause && ecran.statut === 'lu') return { etat: 'bien', texte: 'Ça marche. En pause tant que ce panneau est devant le jeu.' };
+  if (pause && ['attente', 'derriere'].includes(ecran.statut)) return { texte: 'ROB RUN est ouvert. Je commencerai à lire quand tu fermeras ce panneau.' };
   if (ecran.statut === 'attente') return { texte: 'ROB RUN est ouvert. J’attends de voir la mini-carte ou ton sac.' };
   if (ecran.statut === 'derriere') return { texte: `« ${ecran.devant} » passe devant ROB RUN. Je lirai quand le jeu reviendra devant.` };
   if (ecran.statut === 'noir') return { etat: 'souci', texte: 'L’image du jeu reste noire. Dans ses options d’affichage, choisis « fenêtré sans bordure ».' };

@@ -174,10 +174,10 @@ summary:hover { color: var(--craie); }
 
 /* Premier lancement */
 .accueil { overflow: auto; height: 100%; }
-.accueil .mur { padding: 2rem 2.25rem 1.5rem; -webkit-app-region: drag; }
-.accueil .gravure { max-width: 34rem; margin-bottom: 1.25rem; }
+.accueil .mur { padding: 1.5rem 2.25rem 1.125rem; -webkit-app-region: drag; }
+.accueil .gravure { max-width: 34rem; margin-bottom: 1rem; }
 .accueil .mur p { margin-top: .5rem; font-size: 1rem; }
-.accueil main { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; padding: 1.5rem 2.25rem 2rem; }
+.accueil main { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; padding: 1.25rem 2.25rem 1.25rem; }
 
 /* Message bref */
 #annonce { position: fixed; left: 50%; bottom: 1rem; display: flex; align-items: center; gap: .75rem; max-width: calc(100% - 2rem); padding: .5rem .875rem; border-radius: .1875rem; background: var(--craie); color: var(--mur); font-weight: 500; transform: translate(-50%, .5rem); opacity: 0; visibility: hidden; }
