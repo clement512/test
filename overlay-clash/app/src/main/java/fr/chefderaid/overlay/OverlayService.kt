@@ -7,8 +7,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.hardware.input.InputManager
+import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -29,9 +33,12 @@ import android.widget.Toast
 import java.util.Locale
 import kotlin.math.hypot
 
-/** Affiche une seule fenêtre à la fois au-dessus du jeu : la bulle, le panneau de choix ou la carte de combat. */
-class OverlayService : Service() {
-    private enum class Vue { BULLE, LISTE, DETAIL, COMBAT }
+/**
+ * Affiche une seule fenêtre à la fois au-dessus du jeu : la bulle, le panneau de choix, la carte du village repéré ou le guide.
+ * Si le joueur l'autorise, [Oeil] regarde le jeu et remplit tout seul ce que l'on demandait à la main.
+ */
+class OverlayService : Service(), Oeil.Sorties {
+    private enum class Vue { BULLE, LISTE, DETAIL, DIRECT, COMBAT }
 
     private lateinit var wm: WindowManager
     private lateinit var memoire: Memoire
@@ -53,6 +60,18 @@ class OverlayService : Service() {
     private var tts: TextToSpeech? = null
     private var ttsPret = false
 
+    private var oeil: Oeil? = null
+    private var suivi = Suivi()
+    private var carte: Carte? = null
+    private var attaque: Attaque? = null
+    private var marques: View? = null
+    private var manuelle = false // analyse demandée par le joueur, par exemple sur une carte de guerre
+    private var refuse = false // carte fermée par le joueur pour ce village
+    private var alerte = false
+    private var daDebout: Int? = null
+    private var derniereAnalyse = 0L
+    private var etat: TextView? = null
+
     override fun onBind(i: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -67,6 +86,7 @@ class OverlayService : Service() {
 
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         when (i?.action) {
+            VOIR -> voir(i)
             ARRETER -> stopSelf()
             RAFRAICHIR -> { village = memoire.village; choix = null; if (vue != Vue.BULLE) montrer(Vue.BULLE) }
         }
@@ -76,6 +96,7 @@ class OverlayService : Service() {
     override fun onDestroy() {
         actif = false
         main.removeCallbacksAndMessages(null)
+        oeil?.fermer(); oeil = null; effacer()
         fenetre?.let { wm.removeView(it) }; fenetre = null
         tts?.shutdown()
         super.onDestroy()
@@ -83,7 +104,7 @@ class OverlayService : Service() {
 
     // Les dimensions dépendent de l'orientation : on reconstruit la fenêtre.
     override fun onConfigurationChanged(c: Configuration) {
-        super.onConfigurationChanged(c); posCarte = null; montrer(vue)
+        super.onConfigurationChanged(c); posCarte = null; effacer(); oeil?.tourne(); montrer(vue)
     }
 
     private fun notifier() {
@@ -92,9 +113,144 @@ class OverlayService : Service() {
         val drapeaux = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val ouvrir = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), drapeaux)
         val arret = PendingIntent.getService(this, 1, Intent(this, OverlayService::class.java).setAction(ARRETER), drapeaux)
-        startForeground(1, Notification.Builder(this, "bulle").setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("Chef de Raid est affiché").setContentText("Touche la bulle pour voir tes armées.")
-            .setContentIntent(ouvrir).addAction(Notification.Action.Builder(null, "Arrêter", arret).build()).setOngoing(true).build())
+        val n = Notification.Builder(this, "bulle").setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle("Chef de Raid est affiché").setContentText(if (oeil != null) "Il regarde le jeu en direct. Rien n'est enregistré ni envoyé." else "Touche la bulle pour voir tes armées.")
+            .setContentIntent(ouvrir).addAction(Notification.Action.Builder(null, "Arrêter", arret).build()).setOngoing(true).build()
+        // Android 14 exige d'annoncer la capture une fois l'accord donné, et jamais avant.
+        val capture = if (accord) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
+        when {
+            Build.VERSION.SDK_INT >= 34 -> startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or capture)
+            Build.VERSION.SDK_INT >= 29 && accord -> startForeground(1, n, capture)
+            else -> startForeground(1, n)
+        }
+    }
+
+    // ---- Vision en direct
+
+    private var accord = false
+
+    private fun voir(i: Intent) {
+        @Suppress("DEPRECATION") val donnees = i.getParcelableExtra<Intent>("donnees") ?: return
+        oeil?.fermer(); oeil = null
+        accord = true
+        try {
+            notifier()
+            val p = getSystemService(MediaProjectionManager::class.java).getMediaProjection(i.getIntExtra("code", 0), donnees) ?: return ferme()
+            suivi = Suivi(); oeil = Oeil(this, p, this)
+        } catch (e: SecurityException) { return ferme() }
+        notifier(); montrer(vue)
+    }
+
+    override fun ferme() {
+        val avant = oeil != null
+        oeil = null; accord = false; suivi = Suivi(); effacer()
+        notifier()
+        if (avant) Toast.makeText(this, "Le direct est arrêté. Touche la bulle pour le relancer.", Toast.LENGTH_LONG).show()
+        montrer(if (vue == Vue.DIRECT) Vue.BULLE else vue)
+    }
+
+    override fun lu(a: Affichage) {
+        if (suivi.avancer(a)) when (suivi.phase) {
+            Phase.REPERAGE -> { carte = null; attaque = null; refuse = false; manuelle = false; if (vue == Vue.COMBAT) { etape = 0; montrer(vue) }; analyser() }
+            Phase.COMBAT -> {
+                effacer(); alerte = false; daDebout = carte?.nombre(Batiment.DA); derniereAnalyse = SystemClock.elapsedRealtime()
+                if (choix != null && (vue == Vue.BULLE && !refuse || vue == Vue.DIRECT)) guider() else if (vue == Vue.DIRECT) montrer(Vue.BULLE)
+            }
+            Phase.AUCUNE -> { effacer(); oeil?.oublier(); fin = 0; if (vue == Vue.DIRECT || vue == Vue.COMBAT) montrer(Vue.BULLE) }
+        }
+        if (suivi.phase == Phase.COMBAT) {
+            val t = SystemClock.elapsedRealtime(); val f = t + suivi.secondes * 1000L
+            if (kotlin.math.abs(f - fin) > 1500) { fin = f; tic() }
+            if (t - derniereAnalyse > 4000) { derniereAnalyse = t; analyser() }
+            if (!alerte && suivi.secondes in 5..40 && suivi.restes.sum() > 0) { alerte = true; dire("Plus que ${suivi.secondes} secondes. Pose tout ce qui te reste.") }
+        }
+        afficherEtat()
+    }
+
+    private fun analyser() { oeil?.analyser() }
+
+    override fun analyse(carte: Carte?) {
+        if (suivi.phase == Phase.COMBAT) { carte?.let { daDebout = it.nombre(Batiment.DA) }; afficherEtat(); return }
+        if (suivi.phase == Phase.AUCUNE && !manuelle) return
+        if (carte == null) {
+            if (manuelle) { manuelle = false; Toast.makeText(this, "Je ne vois pas de village entier. Dézoome au maximum et réessaie.", Toast.LENGTH_LONG).show() }
+            else main.postDelayed({ if (suivi.phase == Phase.REPERAGE && this.carte == null) analyser() }, 1500)
+            return
+        }
+        this.carte = carte
+        contexte = contexte.copy(base = contexte.base.filter { it == "compacte" || it == "etalee" }.toSet() + carte.base)
+        attaque = carte.attaque(armeeDirecte().plan.aerien)
+        if (refuse || vue == Vue.LISTE || vue == Vue.DETAIL) return
+        marquer()
+        if (vue == Vue.BULLE || vue == Vue.DIRECT) montrer(Vue.DIRECT) else montrer(vue)
+        // Deux images plus tard, tout est à l'écran, même sur un téléphone lent.
+        fenetre?.let { f -> f.postOnAnimation { f.postOnAnimation { oeil?.posee() } } }
+    }
+
+    override fun bouge() {
+        effacer()
+        if (suivi.phase != Phase.REPERAGE) return
+        // La carte cacherait des bâtiments à la nouvelle analyse : elle se replie en attendant.
+        if (vue == Vue.DIRECT) montrer(Vue.BULLE)
+        analyser()
+    }
+
+    private fun armeeDirecte(): Armee {
+        choix?.let { return it }
+        val hdv = memoire.hdv.coerceAtLeast(1); val v = village?.takeIf { it.hdv == hdv }
+        return (moteur.conseiller(hdv, v, contexte).ifEmpty { moteur.conseiller(hdv, v, contexte.copy(mode = 'b')) }).first().armee
+    }
+
+    private fun marquer() {
+        effacer()
+        val c = carte ?: return; val a = attaque ?: return
+        val (l, h) = if (Build.VERSION.SDK_INT >= 30) wm.maximumWindowMetrics.bounds.let { it.width() to it.height() }
+            else android.graphics.Point().also { @Suppress("DEPRECATION") wm.defaultDisplay.getRealSize(it) }.let { it.x to it.y }
+        val p = LayoutParams(l, h, LayoutParams.TYPE_APPLICATION_OVERLAY,
+            LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
+        p.gravity = Gravity.TOP or Gravity.START
+        // Au-delà de cette opacité, Android bloque les touches destinées au jeu.
+        p.alpha = if (Build.VERSION.SDK_INT >= 31) getSystemService(InputManager::class.java).maximumObscuringOpacityForTouch - .01f else .8f
+        if (Build.VERSION.SDK_INT >= 30) { p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; p.fitInsetsTypes = 0 }
+        else if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        marques = Marques(this, c, a).also { wm.addView(it, p) }
+    }
+
+    private fun effacer() { marques?.let { wm.removeView(it) }; marques = null }
+
+    private fun guider() { etape = 0; montrer(Vue.COMBAT); if (memoire.voix) parler() }
+
+    /** Ligne d'état du guide : ce que l'œil voit en ce moment. */
+    private fun afficherEtat() {
+        val v = etat ?: return
+        val s = when {
+            oeil == null -> ""
+            suivi.phase == Phase.COMBAT -> buildList {
+                add("${suivi.pourcent} % de dégâts")
+                daDebout?.let { add(if (it == 0) "aucune déf. aérienne visible" else "$it déf. aérienne${if (it > 1) "s visibles" else " visible"}") }
+                if (suivi.secondes <= 40 && suivi.restes.sum() > 0) add("il te reste " + suivi.restes.joinToString(", ") { "x$it" })
+            }.joinToString(" · ")
+            attaque != null -> "Attaque par ${attaque!!.cote.nom}"
+            else -> "En attente d'un village"
+        }
+        if (v.text.toString() != s) v.text = s
+        v.visibility = if (s.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** Carte affichée dès qu'un village est repéré. */
+    private fun direct(p: LayoutParams): View {
+        val at = attaque ?: return View(this); val c = carte ?: return View(this); val a = armeeDirecte()
+        val titre = texte("Attaque par ${at.cote.nom}", 17f, OR, titre = true).apply { minHeight = dp(40); gravity = Gravity.CENTER_VERTICAL }
+        deplacable(titre, p, { x, y -> posCarte = x to y }, null)
+        return colonne(titre, texte(at.raison, 14f, TEXTE_JEU),
+            texte("Vu : ${c.resume}.", 13f, DISCRET).plein(3),
+            texte((if (choix != null) "Ton armée : " else "Armée conseillée : ") + a.plan.nom, 13f, DISCRET).plein(3),
+            ligne(
+                bouton("Guide", true) { choix = a; effacer(); guider() }.marges(poids = 1f),
+                bouton("Armées") { montrer(Vue.LISTE) }.marges(g = 6),
+                bouton("✕") { refuse = true; effacer(); montrer(Vue.BULLE) }.apply { contentDescription = "Fermer" }.marges(g = 6),
+            ).plein(8),
+        ).apply { background = forme(FOND and 0x00FFFFFF or (0xE6 shl 24), 14); setPadding(dp(12), dp(6), dp(12), dp(10)) }
     }
 
     // ---- Fenêtres
@@ -103,7 +259,10 @@ class OverlayService : Service() {
 
     private fun montrer(v: Vue) {
         fenetre?.let { f -> (f.findViewWithTag<ScrollView>("defile"))?.let { if (vue == Vue.LISTE) defilement = it.scrollY }; wm.removeView(f) }
-        fenetre = null; chrono = null
+        fenetre = null; chrono = null; etat = null
+        // On ne lit pas le jeu à travers un panneau, et les repères gêneraient la lecture du panneau.
+        val panneau = v == Vue.LISTE || v == Vue.DETAIL
+        oeil?.pause = panneau; if (panneau) effacer()
         if (vue == Vue.COMBAT && v != Vue.COMBAT) tts?.stop()
         vue = v
         val (l, h) = ecran()
@@ -114,13 +273,14 @@ class OverlayService : Service() {
             Vue.BULLE -> bulle(p)
             Vue.LISTE -> panneau(::liste)
             Vue.DETAIL -> panneau(::detail)
+            Vue.DIRECT -> direct(p)
             Vue.COMBAT -> combat(p)
         }
         when (v) {
-            Vue.BULLE -> { p.x = posBulle.first.coerceIn(0, l - dp(56)); p.y = posBulle.second.coerceIn(0, h - dp(56)) }
-            Vue.COMBAT -> {
+            Vue.BULLE -> { p.x = posBulle.first.coerceIn(0, l - dp(56)); p.y = sousChrono(p.x, posBulle.second.coerceIn(0, h - dp(56)), dp(56), l, h) }
+            Vue.COMBAT, Vue.DIRECT -> {
                 p.width = dp(300).coerceAtMost(l)
-                val (x, y) = posCarte ?: (0 to dp(8)); p.x = x; p.y = y
+                val (x, y) = posCarte ?: (0 to dp(8)); p.x = x; p.y = sousChrono(x, y, p.width, l, h)
             }
             else -> { // panneau latéral en paysage, feuille en bas en portrait
                 if (l > h) { p.width = dp(380).coerceAtMost(l * 6 / 10); p.height = h; p.gravity = Gravity.TOP or Gravity.END }
@@ -129,6 +289,10 @@ class OverlayService : Service() {
         }
         wm.addView(contenu, p); fenetre = contenu
     }
+
+    /** L'œil lit le chrono en haut au centre : nos fenêtres ne se posent jamais dessus. */
+    private fun sousChrono(x: Int, y: Int, largeur: Int, l: Int, h: Int) =
+        if (oeil != null && l > h && x < l * .64f && x + largeur > l * .36f) y.coerceAtLeast((h * .15f).toInt()) else y
 
     /** Permet de déplacer la fenêtre depuis [poignee]. Un appui sans déplacement déclenche [appui]. */
     @SuppressLint("ClickableViewAccessibility") // performClick est appelé dans ACTION_UP
@@ -145,7 +309,7 @@ class OverlayService : Service() {
                     if (glisse && f != null) {
                         val (l, h) = ecran()
                         p.x = (px + (e.rawX - x0).toInt()).coerceIn(0, (l - f.width).coerceAtLeast(0))
-                        p.y = (py + (e.rawY - y0).toInt()).coerceIn(0, (h - f.height).coerceAtLeast(0))
+                        p.y = sousChrono(p.x, (py + (e.rawY - y0).toInt()).coerceIn(0, (h - f.height).coerceAtLeast(0)), f.width, l, h)
                         wm.updateViewLayout(f, p); bouge(p.x, p.y)
                     }
                 }
@@ -160,7 +324,7 @@ class OverlayService : Service() {
         background = forme(OR, 28); setPadding(dp(14), dp(14), dp(14), dp(14)); elevation = dp(6).toFloat()
         contentDescription = "Ouvrir les conseils d'attaque"
         minimumWidth = dp(56); minimumHeight = dp(56)
-        deplacable(this, p, { x, y -> posBulle = x to y }) { montrer(if (fin > 0) Vue.COMBAT else if (choix != null) Vue.DETAIL else Vue.LISTE) }
+        deplacable(this, p, { x, y -> posBulle = x to y }) { refuse = false; montrer(if (fin > 0 && choix != null) Vue.COMBAT else if (suivi.phase == Phase.REPERAGE && attaque != null) { marquer(); Vue.DIRECT } else if (choix != null) Vue.DETAIL else Vue.LISTE) }
     }
 
     private fun panneau(remplir: (LinearLayout, LinearLayout) -> Unit): View {
@@ -182,13 +346,20 @@ class OverlayService : Service() {
         entete.addView(texte("Armées HDV $hdv", 20f, OR, titre = true).marges(poids = 1f))
         entete.addView(bouton("Réduire") { montrer(Vue.BULLE) })
 
+        if (oeil != null) corps.addView(bouton("Analyser le village à l'écran") {
+            // Le panneau se ferme d'abord, pour ne pas cacher le village.
+            carte = null; attaque = null; refuse = false; manuelle = suivi.phase == Phase.AUCUNE; montrer(Vue.BULLE); analyser()
+        }.plein())
+        else corps.addView(bouton("Voir le jeu en direct") {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("voir", true)); montrer(Vue.BULLE)
+        }.plein())
         val modes = Flux(this)
         for ((c, n) in listOf('g' to "Guerre", 'c' to "Classé", 'b' to "Butin"))
             modes.addView(pastille(n, contexte.mode == c) { filtrer(contexte.copy(mode = c)) })
-        corps.addView(modes.plein())
+        corps.addView(modes.plein(10))
 
         if (contexte.mode != 'b') {
-            corps.addView(texte("Décris le village que tu attaques", 14f, DISCRET).plein(12))
+            corps.addView(texte(carte?.let { "Vu à l'écran : ${it.resume}. Corrige si besoin." } ?: "Décris le village que tu attaques", 14f, DISCRET).plein(12))
             val q = Flux(this)
             for ((a, b) in QUESTIONS) for ((cle, nom) in listOf(a, b)) q.addView(pastille(nom, cle in contexte.base) {
                 val autre = if (cle == a.first) b.first else a.first
@@ -250,7 +421,7 @@ class OverlayService : Service() {
         corps.addView(texte(a.plan.nom, 22f, OR, titre = true))
         corps.addView(texte(a.plan.quand, 14f, DISCRET).plein(2))
         if (c.manques.isNotEmpty()) corps.addView(texte("Il te manque : ${c.manques.joinToString()}", 14f, ROUGE).plein(6))
-        corps.addView(bouton("Attaquer avec le guide", fort = true) { etape = 0; fin = 0; montrer(Vue.COMBAT); if (memoire.voix) parler() }.plein(12))
+        corps.addView(bouton("Attaquer avec le guide", fort = true) { if (suivi.phase != Phase.COMBAT) fin = 0; guider() }.plein(12))
         corps.addView(bouton("Copier l'armée dans le jeu") { copier(a, true) }.plein(8))
 
         fun titre(t: String) = corps.addView(texte(t, 16f, titre = true).plein(18))
@@ -315,7 +486,7 @@ class OverlayService : Service() {
             touche(SURFACE_HAUTE) { fin = if (fin > 0) 0 else SystemClock.elapsedRealtime() + DUREE; tic() }
         }
         chrono = temps
-        val poignee = texte("${etape + 1}/${etapes.size}  $t", 17f, TEXTE, titre = true).apply { minHeight = dp(44); gravity = Gravity.CENTER_VERTICAL }
+        val poignee = texte("${etape + 1}/${etapes.size}  $t", 17f, TEXTE_JEU, titre = true).apply { minHeight = dp(44); gravity = Gravity.CENTER_VERTICAL }
         deplacable(poignee, p, { px, py -> posCarte = px to py }, null)
         fun petit(s: String, desc: String, f: Boolean = false, act: () -> Unit) = bouton(s, f, act).apply { minHeight = dp(44); contentDescription = desc }
         val barre = ligne(
@@ -326,8 +497,10 @@ class OverlayService : Service() {
             }.marges(g = 6),
             petit("✕", "Quitter le guide") { terminer() }.marges(g = 6),
         )
+        // Ces textes évitent le blanc pur, que la lecture du jeu recherche.
+        val e = texte("", 13f, OR, titre = true); etat = e; afficherEtat()
         main.post { tic() }
-        return colonne(ligne(poignee.marges(poids = 1f), temps), texte(x, 14f).plein(2), barre.plein(8)).apply {
+        return colonne(ligne(poignee.marges(poids = 1f), temps), e, texte(x, 14f, TEXTE_JEU).plein(2), barre.plein(8)).apply {
             background = forme(FOND and 0x00FFFFFF or (0xE6 shl 24), 14); setPadding(dp(12), dp(6), dp(12), dp(10))
         }
     }
@@ -350,7 +523,12 @@ class OverlayService : Service() {
 
     private fun parler() {
         val a = choix ?: return
-        val dire = { moteur.etapes(a, village?.takeIf { it.hdv == a.hdv }).getOrNull(etape)?.let { (t, x) -> tts?.speak("$t. $x", TextToSpeech.QUEUE_FLUSH, null, "etape") }; Unit }
+        moteur.etapes(a, village?.takeIf { it.hdv == a.hdv }).getOrNull(etape)?.let { (t, x) -> dire("$t. $x") }
+    }
+
+    private fun dire(s: String) {
+        if (!memoire.voix) return
+        val dire = { tts?.speak(s, TextToSpeech.QUEUE_FLUSH, null, "etape"); Unit }
         if (ttsPret) return dire()
         if (tts != null) return
         // Sans moteur vocal, Android répond pendant la construction : on attend que tts soit affecté.
@@ -371,6 +549,7 @@ class OverlayService : Service() {
     companion object {
         const val ARRETER = "arreter"
         const val RAFRAICHIR = "rafraichir"
+        const val VOIR = "voir"
         private const val DUREE = 180_000L
         @Volatile var actif = false
         private val DIFFICULTES = listOf("Facile", "Moyen", "Difficile")

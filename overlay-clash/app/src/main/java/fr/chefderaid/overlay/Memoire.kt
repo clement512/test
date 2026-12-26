@@ -17,6 +17,10 @@ class Memoire(private val c: Context) {
     var voix: Boolean
         get() = p.getBoolean("voix", false)
         set(v) = p.edit().putBoolean("voix", v).apply()
+    /** Demander la capture d'écran au lancement. */
+    var vision: Boolean
+        get() = p.getBoolean("vision", true)
+        set(v) = p.edit().putBoolean("vision", v).apply()
     val export: String get() = p.getString("export", "")!!
     val village: Village? get() = export.takeIf { it.isNotEmpty() }?.let(Moteur::lireExport)
 

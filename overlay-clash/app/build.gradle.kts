@@ -17,8 +17,10 @@ android {
         applicationId = "fr.chefderaid.overlay"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
+        // Le moteur de reconnaissance est propre à chaque processeur : on ne garde que ceux des téléphones.
+        ndk { abiFilters += (findProperty("abis") as String? ?: "arm64-v8a,armeabi-v7a").split(",") }
     }
     signingConfigs {
         if (!signature.isEmpty) create("perso") {
@@ -32,7 +34,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("perso") ?: signingConfigs.getByName("debug")
         }
     }
@@ -43,7 +45,12 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
+// Les tests lisent aussi les fichiers embarqués.
+tasks.withType<Test>().configureEach { inputs.dir("src/main/assets") }
+
 dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.22.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

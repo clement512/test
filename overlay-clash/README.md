@@ -1,8 +1,8 @@
 # Chef de Raid
 
-Overlay Android (Kotlin, sans dépendance) pour Clash of Clans : une bulle au-dessus du jeu qui classe les armées selon l'hôtel de ville et les niveaux du joueur, puis affiche l'attaque étape par étape.
+Overlay Android (Kotlin) pour Clash of Clans : une bulle au-dessus du jeu qui classe les armées selon l'hôtel de ville et les niveaux du joueur, regarde le village adverse à l'écran, montre par où attaquer, puis suit l'attaque étape par étape.
 
-L'appli ne lit pas l'écran, n'automatise rien et n'a pas la permission internet. Le joueur décrit lui-même le village adverse.
+L'appli n'automatise rien, ne touche pas au jeu et n'a pas la permission internet. Les images de l'écran restent en mémoire le temps d'être lues.
 
 ## Construire
 
@@ -11,6 +11,28 @@ Il faut JDK 17+ et le SDK Android 35 (chemin dans `local.properties`, clé `sdk.
     ./gradlew testReleaseUnitTest assembleRelease
 
 La signature vient de `signature.properties` (non versionné, voir `app/build.gradle.kts`). Un APK signé avec une autre clé oblige à désinstaller l'ancien.
+
+## Voir le jeu en direct
+
+1. `Oeil.kt` : capture officielle d'Android (`MediaProjection`, accord demandé à chaque lancement), une image toutes les 500 ms, ramenée à 1280 px.
+2. `Lecture.kt` : lit le chrono, les dégâts et les troupes restantes par comparaison avec les chiffres du jeu (`chiffres.txt`).
+3. `Suivi.kt` : en déduit repérage, combat ou rien.
+4. `Detecteur.kt` : repère les bâtiments avec `village.onnx` (ONNX Runtime, sur le téléphone).
+5. `Carte.kt` : juge si l'HDV et les défenses aériennes sont au bord ou au centre, et choisit le meilleur des quatre côtés. C'est une règle simple, pas une simulation du combat.
+
+Essayer sur des captures : convertir en `.ppm` de 1280 px de large, puis `CAPTURES=/dossier ./gradlew testReleaseUnitTest --tests '*CapturesTest' -i`.
+
+### Refaire le modèle
+
+`vision/` contient les scripts, à lancer dans un dossier où les données sont rangées sous `dl/` : `sprites.py`, `prep.py`, `train.py 13 200`, `eval.py`, `export.py village.onnx`. Les données ne sont pas versionnées :
+
+- Clash of Clans Village Detection (Find This Base, keremberke, Hugging Face), CC BY 4.0.
+- Jeu d'images 5wybysbth, CC BY 4.0.
+- Échantillon nihatxp (Hugging Face) : évaluation, recherche et entraînement permis, mais pas pour des outils de triche, des bots ou des outils contraires aux conditions du jeu.
+- Images des bâtiments du wiki Clash of Clans (Fandom), utilisées seulement à l'entraînement ; elles appartiennent à Supercell.
+- Réseau de départ : `mobilenetv4_conv_small` de timm (Apache 2.0).
+
+Modèle provisoire : entraînement en cours, précision pas encore mesurée.
 
 ## Mettre à jour les armées
 
@@ -26,5 +48,8 @@ Compositions de décembre 2026 (HDV 19 inclus). Les scores sont une estimation, 
 
 ## Limites
 
+- Le direct a été essayé dans un émulateur avec de vraies captures du jeu, pas dans le jeu lui-même.
+- Supercell n'a pas approuvé cette appli. Ses règles interdisent les logiciels tiers qui modifient le jeu ou y interfèrent ; la lecture passive de l'écran n'y est pas citée, donc un risque pour le compte ne peut pas être exclu.
+- Une fenêtre de l'appli posée sur le village cache les bâtiments dessous si tout l'écran est partagé.
 - Les liens « Copier l'armée » et l'import ont été écrits d'après les formats connus, sans essai dans le jeu réel.
 - Projet non affilié à Supercell, ni approuvé ni sponsorisé par Supercell.

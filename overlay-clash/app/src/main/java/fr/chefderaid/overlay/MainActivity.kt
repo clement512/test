@@ -3,6 +3,7 @@ package fr.chefderaid.overlay
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -31,7 +32,25 @@ class MainActivity : Activity() {
         setContentView(racine)
     }
 
-    override fun onResume() { super.onResume(); afficher() }
+    override fun onResume() {
+        super.onResume(); afficher()
+        // Demande venue de la bulle : relancer le direct.
+        if (intent?.getBooleanExtra("voir", false) == true) { intent = Intent(this, MainActivity::class.java); demanderVision() }
+    }
+
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i }
+
+    @Suppress("DEPRECATION") // l'équivalent récent demande une bibliothèque de plus
+    private fun demanderVision() = startActivityForResult(getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent(), 2)
+
+    @Deprecated("Voir demanderVision")
+    override fun onActivityResult(code: Int, r: Int, d: Intent?) {
+        if (code != 2) return
+        val i = Intent(this, OverlayService::class.java)
+        if (r == RESULT_OK && d != null) i.setAction(OverlayService.VOIR).putExtra("code", r).putExtra("donnees", d)
+        else Toast.makeText(this, "Sans ton accord, la bulle marche mais ne voit pas le jeu.", Toast.LENGTH_LONG).show()
+        demarrer(i)
+    }
 
     private fun afficher() {
         val autorise = Settings.canDrawOverlays(this)
@@ -63,6 +82,15 @@ class MainActivity : Activity() {
             bouton("Importer depuis le presse-papiers") { importer() }.plein(12),
         ))
 
+        val choixVision = Flux(this)
+        for ((v, n) in listOf(true to "Oui", false to "Non")) choixVision.addView(pastille(n, memoire.vision == v) { memoire.vision = v; afficher() })
+        col.addView(carte(
+            texte("Voir le jeu en direct", 18f, titre = true),
+            texte("L'appli regarde l'écran pendant tes attaques : elle repère l'HDV et les défenses, montre par où attaquer et suit le chrono et les dégâts. Au lancement, Android te demande ton accord : choisis Clash of Clans, ou tout l'écran.", 14f, DISCRET).plein(4),
+            choixVision.plein(10),
+            texte("Les images restent sur le téléphone et ne sont pas enregistrées. L'appli ne touche pas au jeu, mais Supercell ne l'a pas approuvée : un risque pour ton compte ne peut pas être exclu.", 13f, DISCRET).plein(10),
+        ))
+
         // 2. Lancement
         if (!autorise) col.addView(carte(
             texte("Autoriser l'affichage par-dessus le jeu", 18f, titre = true),
@@ -77,7 +105,7 @@ class MainActivity : Activity() {
             }.plein(8))
         }
 
-        col.addView(texte("L'appli ne lit pas l'écran, ne joue pas à ta place et n'a pas accès à internet. Compositions de décembre 2026.\n\nCe contenu n'est ni affilié, ni approuvé, ni sponsorisé par Supercell, qui n'en est pas responsable.", 12f, DISCRET).plein(20))
+        col.addView(texte("L'appli ne joue pas à ta place et n'a pas accès à internet. Compositions de décembre 2026.\n\nCe contenu n'est ni affilié, ni approuvé, ni sponsorisé par Supercell, qui n'en est pas responsable.", 12f, DISCRET).plein(20))
         racine.removeAllViews(); racine.addView(col)
     }
 
@@ -97,7 +125,11 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
             return
         }
-        startForegroundService(Intent(this, OverlayService::class.java))
+        if (memoire.vision) demanderVision() else demarrer(Intent(this, OverlayService::class.java))
+    }
+
+    private fun demarrer(i: Intent) {
+        startForegroundService(i)
         if (!Memoire.ouvrirJeu(this)) Toast.makeText(this, "Clash of Clans n'est pas installé. La bulle reste affichée.", Toast.LENGTH_LONG).show()
     }
 
