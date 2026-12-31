@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ragnablox Studio</title>
+<meta name="claude:search" content="Studio de prévisualisation 3D pour combats d'animé mythologiques. On y met en scène deux combattants en blocs façon Roblox, on règle les plans, la caméra et les effets, puis on exporte les vidéos MP4 et les prompts qui servent de base à une IA vidéo. Page blanche en cases de manga, encre noire et rouge.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mp4-muxer":"https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs","fflate":"https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js"}}</script>
+</head>
+<body>
+<header>
+  <h1>Ragnablox</h1>
+  <input id="titre" aria-label="Titre du projet" maxlength="80">
+  <div class="acts">
+    <button id="undo" title="Annuler (Ctrl+Z)">Annuler</button>
+    <button id="redo" title="Rétablir (Ctrl+Maj+Z)">Rétablir</button>
+    <button id="ouvrir">Ouvrir</button>
+    <button id="sauver">Sauver</button>
+    <button id="exporter" class="red">Exporter la vidéo</button>
+  </div>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+</header>
+<main>
+  <section id="scene" aria-label="Scène">
+    <div id="cadre"><canvas id="vue" tabindex="0" aria-label="Aperçu 3D. Glisser pour tourner la caméra."></canvas><p id="attente">Chargement du moteur 3D…</p>
+      <div id="libre" hidden><span>Caméra libre</span><button id="cam-a">Fixer le début</button><button id="cam-b">Fixer la fin</button><button id="cam-x">Quitter</button></div>
+    </div>
+    <div id="barre">
+      <button id="jouer" class="ink">Lecture</button>
+      <label class="tick"><input type="checkbox" id="boucle"><span>Ce plan seul</span></label>
+      <input type="range" id="temps" min="0" max="1" step="0.001" value="0" aria-label="Position dans la vidéo">
+      <output id="chrono">0,0 / 0,0 s</output>
+      <div class="seg" id="modes" role="group" aria-label="Rendu affiché"></div>
+    </div>
+    <div id="bande" role="list" aria-label="Plans"></div>
+  </section>
+  <aside>
+    <nav id="onglets" role="tablist"></nav>
+    <div id="panneau" role="tabpanel"></div>
+  </aside>
+</main>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<p id="toast" role="status" aria-live="polite"></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
