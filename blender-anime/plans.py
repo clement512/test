@@ -49,7 +49,7 @@ def poursuite(T, t, u):
     st = X.poser_voiture(e, t)
     regler(NUIT, avance=st["s"])
     X.camera(X.repere(st, -5.6 + .7 * u, 1.5 - 2.6 * smooth(u), .62), X.repere(st, 0, 0, 1.55), 24, -3 + 5 * u, .022, t)
-    X.feux(T, False)
+    X.feux(T, False, .6)
     P.rayons(T, int(t * 12), 0, -1.0, 34, 7.2, (1, 1, 1), .55, epais=.06)
 
 
@@ -232,6 +232,7 @@ def poser(T, f):
     for x, y in X.VOL:
         x.hide_render = y.hide_render = True
     X.gomme(None, 0, 1)
+    X.bpy.data.objects["Faisceau"].hide_render = False
     p[2](T, t, (f - a) / max(1, n - 1))
     X.poser_toile(T, p[3] == 1)
     T.flush()

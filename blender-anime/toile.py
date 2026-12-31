@@ -123,6 +123,8 @@ class Toile:
 
     def rect(self, x0, y0, x1, y1, bas, haut=None, a=1.0):
         haut = haut or bas
+        x0, x1 = (x * 1.05 if abs(x) >= W else x for x in (x0, x1))      # déborde du cadre : pas de liseré
+        y0, y1 = (y * 1.03 if abs(y) >= H else y for y in (y0, y1))
         self._add([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [(0, 1, 2, 3)], [bas, bas, haut, haut], a)
 
     def trait(self, pts, w, col=INK, bouts=(0, 0), a=1.0, closed=False, brut=False):

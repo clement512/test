@@ -196,7 +196,7 @@ def gomme(etat, t, debut):
         for i in range(n + 1):
             st = etat(debut + (t - debut) * i / n)
             p = roue(st, r)
-            w = min(1, abs(st["beta"]) / .4) * (.15 if r[0] == "R" else .07)
+            w = min(1, abs(st["beta"]) / .4) * (.10 if r[0] == "R" else .05)
             la = Vector((math.cos(st["cap"]), math.sin(st["cap"]), 0)) * w
             for q in (p - la, p + la):
                 V.append((q.x, q.y, -.0045 * abs(st["d"]) + .008))
@@ -267,6 +267,7 @@ def feux(T, avant, force=1.0):
     """Éclats en étoile sur les phares ou les feux arrière, placés par projection."""
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
+    bpy.data.objects["Faisceau"].hide_render = avant      # de face, les éclats suffisent
     bpy.context.view_layer.update()
     body, cam = bpy.data.objects["Car_Body"].matrix_world, sc.camera
     regard = cam.matrix_world.translation
